@@ -47,6 +47,7 @@ Architecture notes and the constraints that shape the codebase: [AGENTS.md](./AG
 
 ## Licence
 
-[PolyForm Strict 1.0.0](./LICENSE.md) — read it, audit it, use it noncommercially. No
-redistribution and no derivative works. The source is public so the claim above can be verified,
-which is not the same as being open source. "UtilDock" and the logo are not covered.
+[PolyForm Noncommercial 1.0.0](./LICENSE.md) — fork it, change it, run it, and pull requests are
+welcome. Any commercial use is not permitted, including hosting a copy that carries advertising.
+That is source-available rather than open source in the OSI sense, and deliberately so.
+"UtilDock" and the logo are not covered by the licence.
