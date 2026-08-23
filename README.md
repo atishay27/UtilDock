@@ -44,6 +44,7 @@ Astro 7 static output, React 19 islands, Tailwind 4 and CodeMirror 6. Parsing, v
 diffing run in a Web Worker so large documents never block the page.
 
 Architecture notes and the constraints that shape the codebase: [AGENTS.md](./AGENTS.md).
+Contributing: [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Licence
 
