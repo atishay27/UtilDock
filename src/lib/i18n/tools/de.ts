@@ -263,12 +263,16 @@ export const toolsDe: ToolCopyOverrides = {
     name: 'Textzähler',
     tagline: 'Wörter, Zeichen, Sätze und Absätze auf einmal',
     does: ['Wörter und Zeichen', 'Sätze und Absätze', 'Lesedauer', 'Worthäufigkeit'],
-    title: 'Wortzähler — Wörter, Zeichen, Sätze',
+    title: 'Wortzähler — Wörter zählen, Zeichen, Sätze',
     description:
-      'Kostenloser Wort- und Zeichenzähler. Zählt Wörter, Zeichen, Sätze und Absätze beim Tippen, mit Lesedauer. Läuft in deinem Browser.',
+      'Kostenloser Wort- und Zeichenzähler. Wie viele Wörter, Zeichen, Sätze und Absätze — gezählt beim Tippen, mit Lesedauer. Läuft in deinem Browser.',
     overview:
       'Ein Wortzähler, der alles gleichzeitig zählt — Wörter, Zeichen mit und ohne Leerzeichen, Sätze, Absätze, Zeilen und UTF-8-Bytes — und sich beim Tippen aktualisiert. Er schätzt außerdem Lese- und Sprechdauer, verfolgt die Grenzen, gegen die tatsächlich geschrieben wird, und listet die am häufigsten genutzten Wörter. Gezählt wird mit der Unicode-Textsegmentierung des Browsers, sodass Japanisch und Chinesisch nach Wörtern gezählt werden statt als ein einziges riesiges Wort zu erscheinen.',
     faqs: [
+      {
+        q: 'Wie viele Wörter sind das — muss ich etwas anklicken?',
+        a: 'Nein. Der Wörterzähler zählt beim Tippen mit: Wörter, Zeichen, Sätze und Absätze aktualisieren sich bei jedem Anschlag, es gibt keinen Knopf und nichts abzusenden. Text einfügen genügt, das Ergebnis steht schon da. Worte zählen von Hand entfällt damit auch bei einem langen Dokument, weil die Zählung in einem Web Worker läuft und die Seite nicht blockiert.',
+      },
       {
         q: 'Wie zählt es Wörter auf Japanisch oder Chinesisch?',
         a: 'Richtig — was die meisten Wortzähler nicht tun. Japanisch und Chinesisch setzen keine Leerzeichen zwischen Wörter, also meldet eine Zählung per Leerzeichen-Trennung einen ganzen Absatz als ein Wort. Dieses Werkzeug nutzt die im Browser eingebaute Unicode-Textsegmentierung, die weiß, wo Wörter in jeder Schrift wirklich enden, und misst die Lesedauer für CJK in Zeichen statt in Wörtern pro Minute.',
@@ -288,6 +292,9 @@ export const toolsDe: ToolCopyOverrides = {
     ],
     keywords: [
       'wörter zählen',
+      'wörterzähler',
+      'worte zählen',
+      'wie viele wörter',
       'zeichen zählen',
       'wortzähler online',
       'zeichenzähler',

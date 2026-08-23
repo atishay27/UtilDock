@@ -268,11 +268,19 @@ export const TOOLS: Tool[] = [
     description:
       'Free online JWT decoder. Read a JSON Web Token’s header, payload and expiry, and verify its signature. Token and key never leave your browser.',
     overview:
-      'A JWT decoder that splits a token into its three parts, decodes the header and payload, and lists every claim in plain words — with expiry, not-before and issued-at shown as real dates rather than epoch seconds. It also verifies the signature: paste the shared secret for an HS algorithm or a public key for RS, PS or ES, and the check runs on your browser’s own WebCrypto. Neither the token nor the key is ever uploaded, and the key is never even saved to this browser.',
+      'A JWT decoder that splits a token into its three parts, decodes the header and payload, and lists every claim in plain words — with expiry, not-before and issued-at shown as real dates rather than epoch seconds. Access tokens and ID tokens from an OAuth 2.0 or OpenID Connect provider are JWTs too, so they read here exactly the same way. It also verifies the signature: paste the shared secret for an HS algorithm or a public key for RS, PS or ES, and the check runs on your browser’s own WebCrypto. Neither the token nor the key is ever uploaded, and the key is never even saved to this browser.',
     faqs: [
       {
         q: 'Is it safe to paste a real JWT into this decoder?',
         a: 'Yes. The token is decoded by JavaScript in your own tab and there is no backend to send it to — disconnect from the network and the decoder still works. That matters more for JWTs than for most data: a token is a live credential, and pasting one into a site that posts it to a server hands over whatever it grants.',
+      },
+      {
+        q: 'Can it decode an access token, an ID token or a bearer token?',
+        a: 'Usually, yes — those names say what a token is for, not how it is built. OAuth 2.0 and OpenID Connect define no format of their own, so the access token and ID token most providers issue are ordinary JWTs and decode here like any other. A Bearer prefix copied along with it out of an Authorization header is stripped for you, as are wrapping quotes and stray line breaks. Refresh tokens are the common exception — see the next question.',
+      },
+      {
+        q: 'My access token will not decode. What is wrong?',
+        a: 'It is most likely an opaque token rather than a JWT. Nothing in OAuth 2.0 requires an access token to be readable by the client, and many providers issue a random identifier that means something only to the issuer, which resolves it through a token introspection endpoint. The shape is the quick test: a JWT is three base64url segments separated by dots and almost always begins with eyJ. If yours carries no dots there are no claims inside to read, and no decoder can invent them. Refresh tokens and opaque session tokens behave the same way by design — they are meant to be presented, not inspected.',
       },
       {
         q: 'Does decoding a JWT mean it is valid?',
