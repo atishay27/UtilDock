@@ -6,19 +6,37 @@ Small, sharp developer tools that are free, ad-free, and run entirely in your br
 
 | Tool | What it does |
 | --- | --- |
-| [JSON Viewer](https://utildock.dev/json/viewer) | Collapsible tree with search and path copy |
-| [JSON Validator](https://utildock.dev/json/validator) | Syntax errors with line numbers, plus JSON Schema |
-| [JSON Comparator](https://utildock.dev/json/diff) | Structural diff that ignores key order |
-| [JSON Formatter](https://utildock.dev/json/formatter) | Pretty-print, minify, sort keys |
+| [JSON Viewer](https://utildock.dev/json/viewer/) | Collapsible tree with search and path copy |
+| [JSON Validator](https://utildock.dev/json/validator/) | Syntax errors with line numbers, plus JSON Schema |
+| [JSON Comparator](https://utildock.dev/json/diff/) | Structural diff that ignores key order |
+| [JSON Formatter](https://utildock.dev/json/formatter/) | Pretty-print, minify, sort keys |
+| [JWT Decoder](https://utildock.dev/jwt/decoder/) | Read a token's claims and verify its signature |
+| [JWT Encoder](https://utildock.dev/jwt/encoder/) | Build and sign a token |
+| [Word Counter](https://utildock.dev/text/counter/) | Words, characters, sentences, reading time |
+| [Text Formatter](https://utildock.dev/text/formatter/) | Clean up whitespace, case and wrapping |
 
 ## Nothing leaves your browser
 
 There is no backend. Every tool is JavaScript running in your tab, and the shipped
-Content-Security-Policy (`default-src 'self'`, `connect-src 'self'`) means the page *cannot* make
-an outbound request even if a dependency were compromised. No cookies, no analytics, no ads, no
-accounts, no third-party scripts, no hosted fonts.
+Content-Security-Policy is an allowlist — `default-src 'self'`, with `connect-src` naming this
+origin and Google's analytics endpoints and nothing else — so a compromised dependency has
+nowhere to send anything. No ads, no accounts, no hosted fonts, and no document you paste is ever
+part of any request.
+
+The one third-party script is a Google Tag Manager container for page-view counting. It is not
+loaded until a visitor grants consent, so declining — or never answering — makes zero third-party
+requests and sets no cookies. See [the privacy page](https://utildock.dev/privacy/) for exactly
+what it collects.
 
 You can check this in one move: load a tool, go offline, and keep using it.
+
+## Licence
+
+The source is published so that the privacy claim above can be verified, not as an invitation to
+reuse it. UtilDock is licensed under the [PolyForm Strict 1.0.0](./LICENSE.md) licence: you may
+read, inspect and audit this code, and use it for noncommercial purposes, but you may **not**
+redistribute it or make changes or new works based on it. "UtilDock" and the UtilDock logo are
+not covered by that licence.
 
 ## Development
 
