@@ -135,49 +135,54 @@ export function Share({
                 onPointerLeave={() => setHovered(false)}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}
-                className="fixed top-3 left-1/2 z-50 w-[min(27rem,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden border border-scribe-strong bg-anvil"
+                className="fixed top-3 left-1/2 z-50 w-[min(27rem,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden border border-t-0 border-scribe-strong bg-anvil"
               >
                 {/* The billet, struck once as the notice lands, then used up as its time runs
-                    out. A broken link is a crack in the bar. It is full while the timer is
-                    stopped, because the timer then starts over. */}
-                <div aria-hidden="true" className="ud-strike h-1.5">
+                    out, leaving an empty track. A broken link is a crack in the bar. It is full
+                    while the timer is stopped, because the timer then starts over. */}
+                <div aria-hidden="true" className="ud-strike h-1.5 bg-scribe">
                   <div
                     className={`h-full ${notice.kind === 'loaded' ? 'ud-billet' : 'bg-fault'} ${running ? 'ud-drain' : ''}`}
                     style={{ animationDuration: `${lasts}ms` }}
                   />
                 </div>
-                <div className="ud-scale flex items-center gap-3 py-2.5 pr-2 pl-3">
-                  <span
-                    className={`grid size-9 shrink-0 place-items-center border ${
-                      notice.kind === 'loaded' ? 'border-cherry text-cherry' : 'border-fault text-fault'
-                    }`}
-                  >
-                    <Icon name={notice.kind === 'loaded' ? 'check-shield' : 'x'} size={18} strokeWidth={2} />
-                  </span>
-                  <p className="ud-struck min-w-0 flex-1 text-lg text-chalk">
+                {/* One block, so that nothing below the bar competes with it: the way back
+                    is a line of text under the message, not a second orange slab. */}
+                <div className="ud-scale grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 py-1.5 pr-1.5 pl-3.5">
+                  <Icon
+                    name={notice.kind === 'loaded' ? 'check-shield' : 'x'}
+                    size={20}
+                    strokeWidth={2}
+                    className={`mt-3 shrink-0 ${notice.kind === 'loaded' ? 'text-cherry' : 'text-fault'}`}
+                  />
+                  {/* 11px above and below a 22px line: one line is as tall as the close
+                      button, and the icon stays level with the first of several. */}
+                  <p className="ud-struck min-w-0 py-[11px] text-lg leading-[22px] text-chalk">
                     {notice.kind === 'loaded' ? s.loaded : s.broken}
                   </p>
+                  <div className="col-span-2 col-start-2 row-start-2">
+                    {hadWork && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (notice.kind === 'loaded') onLoad(notice.previous);
+                          setNotice(null);
+                        }}
+                        className="-mt-2 inline-flex min-h-11 max-w-full items-center text-left text-sm text-temper underline decoration-scribe-strong underline-offset-4 transition-colors hover:text-cherry hover:decoration-cherry"
+                      >
+                        {s.restore}
+                      </button>
+                    )}
+                  </div>
                   <Button
                     icon="x"
                     variant="ghost"
                     aria-label={s.close}
                     title={s.close}
                     onClick={() => setNotice(null)}
+                    className="col-start-3 row-start-1 size-11 justify-center"
                   />
                 </div>
-                {hadWork && (
-                  <div className="flex justify-end border-t border-scribe bg-bench px-3 py-2">
-                    <Button
-                      variant="primary"
-                      onClick={() => {
-                        if (notice.kind === 'loaded') onLoad(notice.previous);
-                        setNotice(null);
-                      }}
-                    >
-                      {s.restore}
-                    </Button>
-                  </div>
-                )}
               </div>
             )}
           </>,
