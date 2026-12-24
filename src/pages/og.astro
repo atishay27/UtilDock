@@ -4,9 +4,9 @@
  * re-drawn in a build script — so it can never drift from the real thing.
  *
  * Capture it with:
- *   npm run dev
+ *   npm run build && npx astro preview --port 4500
  *   agent-browser set viewport 1200 630
- *   agent-browser open http://localhost:4321/og
+ *   agent-browser open http://localhost:4500/og/
  *   agent-browser screenshot public/og-default.png
  *
  * Kept out of the index and the sitemap.
@@ -31,17 +31,17 @@ import Logo from '../components/Logo.astro';
         </div>
 
         <h1 class="mt-10 text-[6.5rem] leading-[0.88] text-chalk">
-          JSON tools that<br />never <span class="text-cherry">touch a server</span>.
+          Developer tools that<br />never <span class="text-cherry">touch a server.</span>
         </h1>
 
-        <p class="mt-8 max-w-[46ch] text-[1.7rem] leading-snug text-temper">
-          Viewer, validator, comparator and formatter — free, ad-free, in your browser.
+        <p class="mt-8 max-w-[60ch] text-[1.7rem] leading-snug text-temper">
+          JSON, JWT, text, Base64 and URL tools — free, ad-free, in your browser.
         </p>
       </div>
 
       <div class="ud-billet relative flex h-[74px] shrink-0 items-center px-20">
         <span class="ud-struck text-[2rem] tracking-[0.14em] text-ground">
-          Your JSON stays in this tab
+          What you paste stays in this tab
         </span>
       </div>
       <div class="h-3 shrink-0 bg-anvil"></div>

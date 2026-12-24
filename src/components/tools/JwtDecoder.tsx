@@ -63,7 +63,7 @@ export default function JwtDecoder({ lang, strings }: { lang: string; strings: I
   );
 
   /**
-   * The verification key is the one input on this site held in memory only.
+   * The verification key is held in memory only, unlike the token.
    *
    * `usePersistentState` would put a signing secret in `localStorage`, where it
    * would outlive the tab and survive into whatever else can read this origin.

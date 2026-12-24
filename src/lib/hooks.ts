@@ -81,12 +81,21 @@ export function useCopy(resetAfter = 1600) {
  * text tools do not hand the operating system a `.txt` file labelled as JSON.
  */
 export function downloadText(text: string, filename: string) {
-  const type = /\.(txt|md|csv)$/i.test(filename)
-    ? 'text/plain;charset=utf-8'
-    : /\.jwt$/i.test(filename)
-      ? 'application/jwt'
-      : 'application/json;charset=utf-8';
-  const blob = new Blob([text], { type });
+  const types: Record<string, string> = {
+    txt: 'text/plain;charset=utf-8',
+    md: 'text/plain;charset=utf-8',
+    // Its registered type is a video format.
+    ts: 'text/plain;charset=utf-8',
+    csv: 'text/csv;charset=utf-8',
+    tsv: 'text/tab-separated-values;charset=utf-8',
+    jwt: 'application/jwt',
+  };
+  const type = types[filename.split('.').pop()!.toLowerCase()] ?? 'application/json;charset=utf-8';
+  downloadBlob(new Blob([text], { type }), filename);
+}
+
+/** Save bytes to a file, the same way. */
+export function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -105,6 +114,13 @@ export function readFileAsText(file: File): Promise<string> {
  * currently hovering, so the drop target can highlight itself.
  */
 export function useFileDrop(onText: (text: string, filename: string) => void) {
+  return useRawFileDrop((file) => {
+    void readFileAsText(file).then((text) => onText(text, file.name));
+  });
+}
+
+/** The same, for a tool that needs the file itself and not its text. */
+export function useRawFileDrop(onFile: (file: File) => void) {
   const [isOver, setIsOver] = useState(false);
   const depth = useRef(0);
 
@@ -122,13 +138,16 @@ export function useFileDrop(onText: (text: string, filename: string) => void) {
       depth.current = Math.max(0, depth.current - 1);
       if (depth.current === 0) setIsOver(false);
     },
-    onDrop: (event: React.DragEvent) => {
+    /* Capture phase, and stopped: CodeMirror also reads a file dropped on it and
+       inserts its text, which would then arrive a second time beside ours. */
+    onDropCapture: (event: React.DragEvent) => {
       const file = event.dataTransfer.files[0];
       depth.current = 0;
       setIsOver(false);
       if (!file) return;
       event.preventDefault();
-      void readFileAsText(file).then((text) => onText(text, file.name));
+      event.stopPropagation();
+      onFile(file);
     },
   };
 

@@ -24,6 +24,8 @@ interface JsonEditorProps {
   placeholder?: string;
   readOnly?: boolean;
   wrap?: boolean;
+  /** `plain` is for text that is not JSON, such as CSV: no colours, folding or bracket pairing. */
+  language?: 'json' | 'plain';
   /** Accessible name — every editor on a page needs a distinct one. */
   label: string;
   className?: string;
@@ -37,10 +39,12 @@ export function JsonEditor({
   placeholder = '',
   readOnly = false,
   wrap = false,
+  language = 'json',
   label,
   className = '',
   editorRef,
 }: JsonEditorProps) {
+  const isJson = language === 'json';
   const extensions = useMemo(() => {
     const diagnostics: Diagnostic[] = markers.map((marker) => ({
       from: marker.from,
@@ -50,7 +54,7 @@ export function JsonEditor({
     }));
 
     const list = [
-      jsonc(),
+      ...(isJson ? [jsonc()] : []),
       editorTheme,
       editorHighlighting,
       lintGutter(),
@@ -61,7 +65,7 @@ export function JsonEditor({
     ];
     if (wrap) list.push(EditorView.lineWrapping);
     return list;
-  }, [markers, wrap, label]);
+  }, [markers, wrap, label, isJson]);
 
   return (
     <CodeMirror
@@ -77,11 +81,11 @@ export function JsonEditor({
       className={`ud-editor h-full ${className}`}
       basicSetup={{
         lineNumbers: true,
-        foldGutter: true,
+        foldGutter: isJson,
         highlightActiveLine: !readOnly,
         highlightActiveLineGutter: !readOnly,
-        bracketMatching: true,
-        closeBrackets: !readOnly,
+        bracketMatching: isJson,
+        closeBrackets: isJson && !readOnly,
         autocompletion: false,
         highlightSelectionMatches: false,
         searchKeymap: true,

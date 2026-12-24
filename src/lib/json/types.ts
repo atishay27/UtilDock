@@ -55,6 +55,25 @@ export function positionToOffset(text: string, line: number, column: number): nu
   return Math.min(offset + column - 1, text.length);
 }
 
+/**
+ * Offsets in `text` as the editor counts them. CodeMirror holds a CRLF line end
+ * as one character, so a marker drifts by one for every line above it.
+ */
+export function editorOffsets(text: string): (offset: number) => number {
+  const ends: number[] = [];
+  for (let at = text.indexOf('\r\n'); at !== -1; at = text.indexOf('\r\n', at + 2)) ends.push(at);
+  return (offset) => {
+    let low = 0;
+    let high = ends.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (ends[middle]! < offset) low = middle + 1;
+      else high = middle;
+    }
+    return offset - low;
+  };
+}
+
 /** Human-readable size, used in the tool status bars. */
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;

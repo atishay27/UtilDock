@@ -5,7 +5,7 @@ import { Share } from '../Share';
 import { Button, CopyButton, FileButton, Panel, Select, Status, Toggle } from '../ui';
 import { useDebounced, useFileDrop, usePersistentState, downloadText } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
-import { formatBytes, positionToOffset, type JsonError, type Extras, type JsonStats } from '../../lib/json/types';
+import { editorOffsets, formatBytes, positionToOffset, type JsonError, type Extras, type JsonStats } from '../../lib/json/types';
 import { looseNotice } from '../../lib/json/notice';
 import type { IndentStyle } from '../../lib/json/format';
 import { SAMPLE_DOCUMENT } from '../../lib/json/samples';
@@ -85,7 +85,7 @@ export default function JsonFormatter({
 
   const markers: Marker[] = useMemo(() => {
     if (!error) return [];
-    const from = error.offset ?? positionToOffset(input, error.line, error.column);
+    const from = editorOffsets(input)(error.offset ?? positionToOffset(input, error.line, error.column));
     return [{ from: Math.max(0, from - 1), to: from + 1, message: error.message }];
   }, [error, input]);
 

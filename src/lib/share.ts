@@ -12,7 +12,7 @@
 export interface SharedDocument {
   /** The document, or the first of the comparator's two. */
   a: string;
-  /** The second document, or the validator's schema. */
+  /** The second document, the validator's schema, or a converter's settings as JSON. */
   b?: string;
 }
 

@@ -8,7 +8,7 @@
 
 export type ToolStatus = 'live' | 'planned';
 
-export type CategoryId = 'json' | 'jwt' | 'text';
+export type CategoryId = 'json' | 'jwt' | 'text' | 'encode';
 
 export interface Category {
   id: CategoryId;
@@ -58,11 +58,16 @@ export type IconName =
   | 'tree'
   | 'check-shield'
   | 'diff'
+  | 'mend'
+  | 'table'
+  | 'types'
   | 'braces'
   | 'key'
   | 'key-stamp'
   | 'ruler'
   | 'plane'
+  | 'base64'
+  | 'percent'
   | 'convert';
 
 export const CATEGORIES: Category[] = [
@@ -70,7 +75,7 @@ export const CATEGORIES: Category[] = [
     id: 'json',
     name: 'JSON',
     href: '/json',
-    blurb: 'Read, check, compare and reshape JSON without leaving the page.',
+    blurb: 'Read, check, fix, compare and reshape JSON without leaving the page.',
   },
   {
     id: 'jwt',
@@ -83,6 +88,12 @@ export const CATEGORIES: Category[] = [
     name: 'Text',
     href: '/text',
     blurb: 'Measure a piece of writing, and dress it down to something tidy.',
+  },
+  {
+    id: 'encode',
+    name: 'Encode',
+    href: '/encode',
+    blurb: 'Turn text, files and URLs into a safe form for sending, and read them back.',
   },
 ];
 
@@ -212,6 +223,52 @@ export const TOOLS: Tool[] = [
     status: 'live',
   },
   {
+    id: 'json-fix',
+    href: '/json/fix',
+    category: 'json',
+    name: 'Fix JSON',
+    tagline: 'Repair broken JSON, and see every change',
+    does: ['Quotes and commas', 'Unquoted keys', 'Python literals', 'Every change listed'],
+    title: 'Fix JSON — repair invalid JSON online',
+    description:
+      'Free online JSON repair. Fixes quotes, commas, unquoted keys and missing closing brackets, and lists every change. Runs entirely in your browser.',
+    overview:
+      'A JSON repair tool that shows its work. Paste a document that will not parse and the fixed version appears beside it, with a list of every change, the line it was made on, and a mark on anything that had to be guessed. If the document cannot be followed, nothing is changed and you are told where it went wrong. The repair runs in this tab, so the document is never uploaded.',
+    faqs: [
+      {
+        q: 'What kinds of broken JSON can it fix?',
+        a: 'Single or curly quotes, unquoted keys and text, missing commas and colons, doubled commas, and Python’s True, False and None. It also escapes line breaks, tabs and stray backslashes inside strings, rewrites numbers such as .5 or +1, turns NaN, Infinity and undefined into null, and closes brackets left open at the end of the document.',
+      },
+      {
+        q: 'What can it not fix?',
+        a: 'Usually a missing quote mark, a key with no value, brackets that do not match, or anything outside the document itself, such as a Markdown fence, a function call around it or a second JSON value after it. In those cases it changes nothing and gives the line and column where it stopped.',
+      },
+      {
+        q: 'Can I trust the repaired JSON?',
+        a: 'The result always parses, but that does not prove it says what the author meant. Changes that rest on an assumption are marked as guesses, so check those first. Two mistakes are easy to miss: unescaped quotes inside a string can be read as the start of a new key, and a Windows path such as C:\\temp already contains a legal escape, \\t, so it stays a tab.',
+      },
+      {
+        q: 'What happens to comments and trailing commas?',
+        a: 'They are removed from the result and counted, because strict JSON allows neither. Turn off “Make strict” to keep them, for example in a tsconfig.json.',
+      },
+      {
+        q: 'Is my JSON uploaded to be repaired?',
+        a: 'No. The repair is a set of fixed rules in JavaScript running in your own tab. No server and no AI model is involved, and it works with the network disconnected.',
+      },
+    ],
+    keywords: [
+      'fix json',
+      'json repair',
+      'fix invalid json',
+      'json fixer',
+      'repair json online',
+      'fix broken json',
+      'fix json without uploading',
+    ],
+    icon: 'mend',
+    status: 'live',
+  },
+  {
     id: 'json-diff',
     href: '/json/diff',
     category: 'json',
@@ -250,6 +307,106 @@ export const TOOLS: Tool[] = [
       'json diff online free',
     ],
     icon: 'diff',
+    status: 'live',
+  },
+  {
+    id: 'json-csv',
+    href: '/json/csv',
+    category: 'json',
+    name: 'JSON CSV Converter',
+    tagline: 'Turn JSON into CSV, or CSV into JSON',
+    does: ['Both directions', 'Nested objects flattened', 'Exact numbers', 'Comma, semicolon or tab'],
+    title: 'JSON to CSV converter, and CSV to JSON',
+    description:
+      'Free online JSON to CSV and CSV to JSON converter. Flattens nested objects and keeps long numbers and leading zeros exact. Runs entirely in your browser.',
+    overview:
+      'A converter that works both ways and does not quietly change your data. JSON becomes a table with one row per object, and a CSV file becomes a list of objects. Long ids keep every digit, leading zeros stay, and whatever had to be renamed or skipped is listed with the result. The conversion runs in this tab, so the document is never uploaded.',
+    faqs: [
+      {
+        q: 'How is nested JSON turned into CSV?',
+        a: 'Nested objects are flattened into dotted columns, so {"customer": {"city": "Paris"}} becomes a column named customer.city. A list inside a row is written as JSON in one cell. Every key found in any object gets a column, in the order the keys first appear.',
+      },
+      {
+        q: 'Will it change long numbers or leading zeros?',
+        a: 'No. Numbers from JSON are copied digit for digit. From CSV, a column becomes numbers only if every filled cell in it is a number that can be written back exactly the same. A column with 007, +91, 1.50, 1e5 or an integer too large for JavaScript stays text. You can also turn type detection off.',
+      },
+      {
+        q: 'What is lost in the conversion?',
+        a: 'CSV cannot say what type a value has. Null, an empty string and a missing key all become an empty cell, and the text "5" looks the same as the number 5. Going back to JSON, dotted columns stay as flat keys such as customer.city, and lists stay as text.',
+      },
+      {
+        q: 'What happens to an untidy CSV file?',
+        a: 'Rows that are too short leave out the missing keys, and extra cells get columns of their own. Duplicate or empty column names are given new ones, and blank lines are skipped. All of it is reported above the result. A quoted cell that is never closed is an error, shown with its line and column.',
+      },
+      {
+        q: 'Is the CSV safe to open in Excel or another spreadsheet?',
+        a: 'A cell that starts with =, +, - or @ can run as a formula. The converter tells you when it finds text like that, and Escape formulas puts an apostrophe in front of it. Excel also rounds numbers beyond 15 digits and drops leading zeros when it opens a CSV file directly. To avoid that, import the file, choose UTF-8, and set those columns to text.',
+      },
+      {
+        q: 'Is my data uploaded?',
+        a: 'No. The conversion is JavaScript running in a Web Worker in your own tab. No server is involved, and it works with the network disconnected.',
+      },
+    ],
+    keywords: [
+      'json to csv',
+      'csv to json',
+      'json to csv converter',
+      'convert json to csv online',
+      'csv to json converter',
+      'nested json to csv',
+      'json to csv without uploading',
+    ],
+    icon: 'table',
+    status: 'live',
+  },
+  {
+    id: 'json-typescript',
+    href: '/json/typescript',
+    category: 'json',
+    name: 'JSON to TypeScript',
+    tagline: 'Turn a JSON document into TypeScript types',
+    does: ['Interfaces or types', 'Optional keys', 'Unions and null', 'Shared shapes named once'],
+    title: 'JSON to TypeScript — generate interfaces',
+    description:
+      'Free online JSON to TypeScript converter. Generates interfaces or types with optional keys, unions and readable names. Runs entirely in your browser.',
+    overview:
+      'Paste a JSON document, such as an API response, and get TypeScript declarations for it as you type. Every nested object gets a named type, objects in a list are merged into one, and a key that only some of them have is marked optional. The types say what the document shows and nothing more. They are generated in this tab, so the document is never uploaded.',
+    faqs: [
+      {
+        q: 'How does it decide that a key is optional?',
+        a: 'By comparing objects found in the same place, such as the items of a list. If at least one of them lacks a key that another has, the key gets a question mark. With only one object there is nothing to compare, so every key is required. A longer sample gives better types.',
+      },
+      {
+        q: 'What happens with null, empty lists and empty objects?',
+        a: 'A value that is sometimes null becomes a union such as string | null, and one that is only ever null is typed null. An empty list becomes unknown[] and an empty object Record<string, unknown>, because the document does not say what they would hold. Fill those in by hand, or paste an example that has them.',
+      },
+      {
+        q: 'How are the types named?',
+        a: 'After the key they were found under, in PascalCase, with the items of a list in the singular where that can be worked out from English rules: endpoints holds an Endpoint. Two objects with the same keys and types share one declaration, so billingAddress and shippingAddress both become Address. A name that is taken, or that TypeScript already uses, such as Date or Record, gets the parent’s name in front or a number behind.',
+      },
+      {
+        q: 'What can the types not tell me?',
+        a: 'Anything one document does not show. Dates are strings in JSON and stay string, a status field becomes string rather than a list of allowed values, and an object used as a lookup table is written out key by key instead of as a Record. The types also check nothing while your program runs. To check documents, use a JSON Schema and the validator.',
+      },
+      {
+        q: 'Should I choose interface or type?',
+        a: 'For describing JSON they work almost the same. An interface can be extended and gives slightly clearer error messages. A type alias cannot be reopened elsewhere by accident, and it can be passed where a Record<string, unknown> is expected. If your project already uses one of them, choose that.',
+      },
+      {
+        q: 'Is my JSON uploaded?',
+        a: 'No. The types are generated by JavaScript running in a Web Worker in your own tab. No server and no AI model is involved, and it works with the network disconnected.',
+      },
+    ],
+    keywords: [
+      'json to typescript',
+      'json to typescript interface',
+      'json to ts',
+      'convert json to typescript online',
+      'generate typescript types from json',
+      'json to interface',
+      'json to typescript without uploading',
+    ],
+    icon: 'types',
     status: 'live',
   },
   {
@@ -292,7 +449,7 @@ export const TOOLS: Tool[] = [
       },
       {
         q: 'Is my signing key or secret stored?',
-        a: 'No. Every other tool on this site saves your input to localStorage so a refresh does not lose your work; the verification key is deliberately excluded. It is held in memory, used for the check, and gone when you leave the page.',
+        a: 'No. Most tools on this site save your input to localStorage so a refresh does not lose your work; the verification key is deliberately excluded. It is held in memory, used for the check, and gone when you leave the page.',
       },
       {
         q: 'Why does my token show as expired?',
@@ -322,7 +479,7 @@ export const TOOLS: Tool[] = [
     description:
       'Free online JWT encoder. Build a JSON Web Token from your own claims and sign it with HS, RS, PS or ES. The key never leaves your browser.',
     overview:
-      'A JWT encoder that produces a genuinely signed token rather than a base64 lookalike. Write the header and payload as JSON, pick an algorithm, and paste the shared secret for an HS algorithm or a PKCS#8 private key for RS, PS or ES — the signature is computed by your browser’s own WebCrypto. Expiry, issued-at and not-before can be stamped from presets so you never hand-convert an epoch again, and the finished token is checked against the decoder before it is shown.',
+      'A JWT encoder that produces a genuinely signed token rather than a base64 lookalike. Write the header and payload as JSON, pick an algorithm, and paste the shared secret for an HS algorithm or a PKCS#8 private key for RS, PS or ES — the signature is computed by your browser’s own WebCrypto. Expiry, issued-at and not-before can be stamped from presets so you never hand-convert an epoch again.',
     faqs: [
       {
         q: 'Is it safe to paste a signing key into this encoder?',
@@ -449,6 +606,108 @@ export const TOOLS: Tool[] = [
     icon: 'plane',
     status: 'live',
   },
+  {
+    id: 'base64',
+    href: '/encode/base64',
+    category: 'encode',
+    name: 'Base64 Encode / Decode',
+    tagline: 'Turn text or a file into Base64, or back again',
+    does: [
+      'Text and files',
+      'Standard and URL-safe',
+      'Data URIs',
+      'Exact error position',
+    ],
+    title: 'Base64 Encode / Decode — text and files',
+    description: 'Free online Base64 encoder and decoder for text and files. Handles UTF-8, URL-safe Base64 and data: URIs. Runs entirely in your browser.',
+    overview: 'A Base64 converter that handles text and files in both directions. Accents, emoji and every script come through intact, a broken input is reported with its line and column, and a result that is not text is offered as a file and not shown as gibberish. The conversion runs in this tab, so nothing is uploaded.',
+    faqs: [
+      {
+        q: 'Is Base64 encryption?',
+        a: 'No. It writes the same data with 64 harmless characters, and anyone can reverse it without a key. A password in a Basic Authorization header is as good as readable. Use Base64 to move data through systems that only accept text, never to hide it.',
+      },
+      {
+        q: 'What is the difference between standard and URL-safe Base64?',
+        a: 'Two characters. The standard alphabet uses + and /, which have their own meaning in a URL. The URL-safe one uses - and _ instead, and often leaves out the = at the end. The decoder reads both without being told which it is.',
+      },
+      {
+        q: 'What does the decoder accept?',
+        a: 'Both alphabets, missing padding, spaces and line breaks. It also reads data: URIs, PEM blocks such as certificates, and a value copied with its Basic prefix. Anything else is an error, shown with its line and column. It does not skip characters it does not know, because the result would be wrong without a sign.',
+      },
+      {
+        q: 'Why is my decoded result not shown?',
+        a: 'Because it is not UTF-8 text. It may be an image, an archive, encrypted data or text in an older encoding such as Latin-1. Shown as text it would be gibberish, so you get the size and a download with the exact bytes.',
+      },
+      {
+        q: 'How large can a file be?',
+        a: 'Up to 100 MB. The work is done in a Web Worker, so the page stays responsive, and a long result is shown in part. Base64 is about a third larger than the original, so a data: URI makes sense only for small files.',
+      },
+      {
+        q: 'Is my input uploaded or saved?',
+        a: 'Neither. The conversion is JavaScript in your own tab and works with the network disconnected. Because Base64 often holds credentials, the input is not saved in this browser either: reloading the page clears it. Only the switches are remembered.',
+      },
+    ],
+    keywords: [
+      'base64 encode',
+      'base64 decode',
+      'base64 encoder',
+      'base64 decoder online',
+      'file to base64',
+      'base64url decode',
+      'base64 decode without uploading',
+    ],
+    icon: 'base64',
+    status: 'live',
+  },
+  {
+    id: 'url-encoder',
+    href: '/encode/url',
+    category: 'encode',
+    name: 'URL Encode / Decode',
+    tagline: 'Percent-encode a value or a URL, or decode one',
+    does: [
+      'Component or full URL',
+      '+ as space',
+      'Exact error position',
+      'Query parameters listed',
+    ],
+    title: 'URL Encode / Decode — percent-encoding online',
+    description: 'Free online URL encoder and decoder. Encode a value or a whole URL, decode it again and read its query parameters. Runs entirely in your browser.',
+    overview: 'A URL encoder and decoder that makes the usual question explicit: are you encoding one value or a whole URL? It follows the functions built into JavaScript, says where a broken % sequence is, and lists the query parameters of a URL in readable form. The conversion runs in this tab, so nothing is uploaded.',
+    faqs: [
+      {
+        q: 'Should I use encodeURI or encodeURIComponent?',
+        a: 'For a value that goes into a URL, use Component, which works like encodeURIComponent. It also escapes &, = and /, so the value cannot break the URL apart. For a complete URL that only contains spaces or accents, use Full URL, which works like encodeURI and leaves those characters alone.',
+      },
+      {
+        q: 'Is a space %20 or +?',
+        a: '%20 is right everywhere in a URL. A + means a space only in form data, which includes most query strings. In a path it is an ordinary plus sign. Turn on “+ as space” when you work with form data. A real plus sign is then written %2B.',
+      },
+      {
+        q: 'Why can my text not be decoded?',
+        a: 'Either a % is not followed by two hexadecimal digits, as in “100% sure”, or the escapes are not UTF-8. For example, %E9 is an é in the old Latin-1 encoding, while UTF-8 writes %C3%A9. The tool gives the line and column of the first one.',
+      },
+      {
+        q: 'Why do I see %2520 in my URL?',
+        a: 'It was encoded twice. A space became %20, and then the % itself became %25. Decode it twice to get the space back. When you encode text that already contains escapes, the tool points it out.',
+      },
+      {
+        q: 'Is my URL uploaded or saved?',
+        a: 'Neither. The conversion is JavaScript in your own tab, and the URL is never opened. Because query strings often hold tokens, the input is not saved in this browser either: reloading the page clears it. Only the switches are remembered.',
+      },
+    ],
+    keywords: [
+      'url encode',
+      'url decode',
+      'url encoder',
+      'url decoder online',
+      'percent encoding',
+      'encodeuricomponent online',
+      'query string parser',
+    ],
+    icon: 'percent',
+    status: 'live',
+  },
 ];
 
 export const LIVE_TOOLS = TOOLS.filter((t) => t.status === 'live');
@@ -492,10 +751,16 @@ export function getTool(id: string): Tool {
   return tool;
 }
 
-/** Sibling live tools, for the "related tools" rail at the bottom of a tool page. */
-export function relatedTools(id: string, limit = 3): Tool[] {
-  const tool = getTool(id);
-  const sameCategory = LIVE_TOOLS.filter((t) => t.id !== id && t.category === tool.category);
-  const rest = LIVE_TOOLS.filter((t) => t.id !== id && t.category !== tool.category);
-  return [...sameCategory, ...rest].slice(0, limit);
+/**
+ * For the "related tools" rail at the bottom of a tool page: every live tool of
+ * the same category, then the first of each other one. No limit to raise as a
+ * category grows, and none of its tools can fall off the end.
+ */
+export function relatedTools(id: string): Tool[] {
+  const { category } = getTool(id);
+  const own = LIVE_TOOLS.filter((t) => t.id !== id && t.category === category);
+  const others = CATEGORIES.filter((c) => c.id !== category).flatMap(
+    (c) => LIVE_TOOLS.find((t) => t.category === c.id) ?? [],
+  );
+  return [...own, ...others];
 }

@@ -72,8 +72,15 @@ Astro 7 static output + React 19 islands + Tailwind 4 (CSS-first, no config file
 - **Share links** (`src/lib/share.ts`, `src/components/Share.tsx`) carry the document in the URL
   fragment, which browsers do not send to a server. The inline script at the top of
   `BaseLayout.astro` takes it out of the address and hands it to the island.
-- `src/lib/json/repair.ts` — Smart fix. Edits the original text, lists every change, and changes
-  nothing if the result would not parse. Never persist or report its input anywhere.
+- `src/lib/json/repair.ts` — the repair behind `/json/fix` and the validator's Smart fix. Edits
+  the original text, lists every change, and changes nothing if the result would not parse. Never
+  persist or report its input anywhere.
+- `src/lib/json/csv.ts` — both directions of `/json/csv`. It works on source text, never on parsed
+  numbers or objects, so digits, key order and `__proto__` survive. Anything it renames, skips or
+  leaves out must be counted in `CsvNotes` and shown.
+- `src/lib/json/typescript.ts` — `/json/typescript`. The output must compile and must accept the
+  document it came from, so a name may never collide with another, a reserved word or a global type
+  (`TAKEN`), and nothing is guessed that the document does not show.
 - `src/lib/text/` — the text tools follow the same worker arrangement: `ops.ts` is the protocol,
   `worker.ts` runs it, `src/lib/useTextWorker.ts` is the React side. `count.ts` segments by the
   *content's* detected language; `format.ts` and `typography.ts` follow the *page's* locale.
@@ -83,6 +90,11 @@ Astro 7 static output + React 19 islands + Tailwind 4 (CSS-first, no config file
   `algorithms.ts` is the one algorithm table, shared so signing and verifying cannot drift apart.
   Keys and secrets live only in React state: **never persist them** to `localStorage`.
   These modules return fault codes, not sentences, so islands can translate them.
+- `src/lib/encode/` — the Base64 and URL tools, with the same worker arrangement
+  (`src/lib/useEncodeWorker.ts`). Input is text or a `Blob`; a file is read in the worker. Faults
+  are codes with a line and column. `src/components/ConvertPanels.tsx` is the UI both tools share.
+  Their input is often a credential: **never persist it, and never add a share link.** Only the
+  switches are saved. Decoded bytes that are not UTF-8 are offered as a file, never shown as text.
 - `src/styles/global.css` — every colour is a `--fg-*` token declared twice (dark default, light
   override) and mapped into Tailwind via `@theme inline`. Components reference semantic names
   (`bg-anvil`, `text-temper`), never raw colours, so theming is a token swap. **Read DESIGN.md
@@ -124,8 +136,21 @@ visitors more than the whole rest of the page.
 ## Deploy
 
 Cloudflare Pages, build `npm run build`, output directory `dist`. `public/_headers` and
-`public/_redirects` ship as-is. `public/sw.js` is hand-written — bump `VERSION` in it when the
-caching strategy changes.
+`public/_redirects` ship as-is, apart from the tokens `scripts/csp-hashes.mjs` fills in.
+
+## Offline
+
+"Load a tool, disconnect, keep using it" is a promise the site makes in print. Two things hold it:
+
+- **Workers start on mount**, not on first use (`use*Worker.ts`), so a tool has every script it needs
+  once its page has loaded. For the same reason, **do not load anything lazily**: a dynamic
+  `import()` or a fetch on first click breaks the promise for a first-time visitor.
+- **`public/sw.js`** saves the whole build's assets and the visitor's language at install. It is
+  hand-written; `scripts/precache.mjs` fills in the file lists and a build hash after the build. Each
+  build gets its own caches and an incomplete install is refused, so saved HTML never points at
+  scripts that are gone. Bump `VERSION` when the strategy changes. New pages need no edit there.
+
+The service worker is not registered on `localhost`. Test it on `http://127.0.0.1:<port>`.
 
 ## Astro reference
 

@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolRow from '../ToolRow.astro';
 import Icon from '../Icon.astro';
+import Rich from '../Rich.astro';
 import { LIVE_TOOLS, populatedCategories } from '../../lib/tools';
 import { SITE, absoluteUrl } from '../../lib/site';
 import { itemListNode, WEBSITE_ID } from '../../lib/seo';
@@ -86,7 +87,11 @@ const groups = populatedCategories().map((group) => ({
         class="ud-strike mt-7 max-w-2xl text-lg leading-relaxed text-temper"
         style="--ud-delay: 220ms"
       >
-        {ui.home.lede}
+        <Rich
+          text={ui.home.lede}
+          locale={locale}
+          link="text-chalk underline decoration-scribe-strong underline-offset-4 transition-colors hover:text-cherry"
+        />
       </p>
     </div>
 

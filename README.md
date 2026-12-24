@@ -10,11 +10,16 @@ Published in eight languages.
 | [JSON Formatter](https://utildock.dev/json/formatter/) | Pretty-print an unreadable response, or minify it |
 | [JSON Viewer](https://utildock.dev/json/viewer/) | Explore a payload too big to scroll through |
 | [JSON Validator](https://utildock.dev/json/validator/) | Find the exact line something is rejecting |
+| [Fix JSON](https://utildock.dev/json/fix/) | Repair broken JSON, and see every change |
 | [JSON Comparator](https://utildock.dev/json/diff/) | See what actually changed between two documents |
+| [JSON CSV Converter](https://utildock.dev/json/csv/) | Turn JSON into CSV, or CSV into JSON |
+| [JSON to TypeScript](https://utildock.dev/json/typescript/) | Turn a JSON document into TypeScript types |
 | [JWT Decoder](https://utildock.dev/jwt/decoder/) | Read a token's claims, and prove its signature |
 | [JWT Encoder](https://utildock.dev/jwt/encoder/) | Build a token from claims, and really sign it |
 | [Word Counter](https://utildock.dev/text/counter/) | Words, characters, sentences and paragraphs at once |
 | [Text Formatter](https://utildock.dev/text/formatter/) | Strip the mess out of text somebody else wrote |
+| [Base64 Encode / Decode](https://utildock.dev/encode/base64/) | Turn text or a file into Base64, or back again |
+| [URL Encode / Decode](https://utildock.dev/encode/url/) | Percent-encode a value or a URL, or decode one |
 
 ## Nothing you paste leaves your browser
 
@@ -24,6 +29,16 @@ background requests to anywhere else. No analytics, no cookies, no ads, no accou
 fonts. Details on [/privacy](https://utildock.dev/privacy/).
 
 Check it in one move: load a tool, go offline, keep using it.
+
+### What works offline
+
+- **A tool that has loaded** keeps working when the connection goes, even if you had not used it yet.
+- **After the first visit**, a service worker saves every page in your language, with all scripts and
+  fonts. Every tool then opens and reloads offline, share links included. The save starts when the
+  first page has loaded and takes a few seconds.
+- **What cannot work offline:** the first visit itself; a language you have never opened; a forced
+  reload (Shift+Reload), which skips the service worker; and reloading in browsers or private windows
+  without service workers or after the browser has cleared its storage.
 
 ## Development
 

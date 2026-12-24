@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactCodeMirrorRef } from '@uiw/react-codemirror';
 
+import { FixList } from '../FixList';
 import { Icon } from '../Icon';
 import { Share } from '../Share';
 import { JsonEditor, type Marker } from '../JsonEditor';
-import { Button, FileButton, Panel, Status, Toggle } from '../ui';
+import { Button, Empty, FileButton, Panel, Status, Toggle } from '../ui';
 import { useDebounced, useFileDrop, usePersistentState } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
 import { looseNotice } from '../../lib/json/notice';
-import { formatBytes, positionToOffset, type JsonError } from '../../lib/json/types';
+import { editorOffsets, formatBytes, positionToOffset, type JsonError } from '../../lib/json/types';
 import type { SchemaIssue, ValidationResult } from '../../lib/json/validate';
 import type { RepairResult } from '../../lib/json/repair';
 import { SAMPLE_BROKEN, SAMPLE_DOCUMENT, SAMPLE_SCHEMA } from '../../lib/json/samples';
@@ -53,33 +54,38 @@ export default function JsonValidator({
     result && !result.syntax.ok ? result.syntax.error : null;
   const issues: SchemaIssue[] = result?.schema?.status === 'invalid' ? result.schema.issues : [];
 
+  const toEditor = useMemo(() => editorOffsets(input), [input]);
+
   const markers: Marker[] = useMemo(() => {
     if (syntaxError) {
-      const from = syntaxError.offset ?? positionToOffset(input, syntaxError.line, syntaxError.column);
+      const from = toEditor(
+        syntaxError.offset ?? positionToOffset(input, syntaxError.line, syntaxError.column),
+      );
       return [{ from: Math.max(0, from - 1), to: from + 1, message: syntaxError.message }];
     }
     return issues
       .filter((issue) => issue.from && issue.to)
       .map((issue) => ({
-        from: issue.from!.offset,
-        to: issue.to!.offset,
+        from: toEditor(issue.from!.offset),
+        to: toEditor(issue.to!.offset),
         message: `${issue.path} ${issue.message}`,
       }));
-  }, [syntaxError, issues, input]);
+  }, [syntaxError, issues, input, toEditor]);
 
   /** Jump the editor to an issue and put the cursor on it. */
   const revealIssue = useCallback((issue: SchemaIssue) => {
     const view = editor.current?.view;
     if (!view || !issue.from) return;
-    const from = Math.min(issue.from.offset, view.state.doc.length);
-    const to = Math.min(issue.to?.offset ?? from, view.state.doc.length);
+    const length = view.state.doc.length;
+    const from = Math.min(toEditor(issue.from.offset), length);
+    const to = issue.to ? Math.min(toEditor(issue.to.offset), length) : from;
     view.dispatch({
       selection: { anchor: from, head: to },
       effects: [],
       scrollIntoView: true,
     });
     view.focus();
-  }, []);
+  }, [toEditor]);
 
   const { isOver, dropHandlers } = useFileDrop((text) => setInput(text));
   const isEmpty = !input.trim();
@@ -246,7 +252,7 @@ export default function JsonValidator({
               repair={repair}
               onApply={applyFix}
               onCancel={() => setProposal(null)}
-              strings={s}
+              strings={strings}
             />
           ) : (
           <ResultBody
@@ -370,16 +376,17 @@ function Proposal({
   repair: RepairResult;
   onApply: () => void;
   onCancel: () => void;
-  strings: IslandStrings['validator'];
+  strings: IslandStrings;
 }) {
+  const s = strings.validator;
   if (!repair.ok) {
     return (
       <div className="h-full overflow-auto p-4">
         <p className="border border-warn/40 bg-warn/8 p-3 text-sm text-chalk">
-          {fill(strings.noFix, { line: repair.line, column: repair.column })}
+          {fill(s.noFix, { line: repair.line, column: repair.column })}
         </p>
         <div className="mt-3">
-          <Button onClick={onCancel}>{strings.cancel}</Button>
+          <Button onClick={onCancel}>{s.cancel}</Button>
         </div>
       </div>
     );
@@ -389,43 +396,15 @@ function Proposal({
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-scribe px-4 py-2">
         <span className="ud-legend mr-auto text-chalk">
-          {plural(lang, strings.fixesFound, repair.fixes.length)}
+          {plural(lang, s.fixesFound, repair.fixes.length)}
         </span>
         <Button icon="check" variant="primary" onClick={onApply}>
-          {strings.apply}
+          {s.apply}
         </Button>
-        <Button onClick={onCancel}>{strings.cancel}</Button>
+        <Button onClick={onCancel}>{s.cancel}</Button>
       </div>
-      <ul className="min-h-0 flex-1 divide-y divide-scribe overflow-auto">
-        {repair.fixes.map((fix, index) => (
-          <li key={index} className="flex items-baseline gap-3 px-4 py-2 text-sm">
-            <span className="shrink-0 font-mono text-xs text-faint">
-              {fill(strings.atLine, { line: fix.line })}
-            </span>
-            <span className="min-w-0 flex-1 break-words text-chalk">
-              {fill(strings.fixes[fix.kind], { detail: fix.detail })}
-            </span>
-            {fix.guess && <span className="ud-legend shrink-0 text-warn">{strings.guess}</span>}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function Empty({ icon, children }: { icon: 'check' | 'check-shield'; children: React.ReactNode }) {
-  const ok = icon === 'check';
-  return (
-    <div className="grid h-full place-items-center p-6 text-center">
-      <div>
-        <span
-          className={`mx-auto grid size-11 place-items-center border ${
-            ok ? 'border-sound/40 bg-sound/10 text-sound' : 'border-scribe bg-anvil-lit text-faint'
-          }`}
-        >
-          <Icon name={icon} size={20} />
-        </span>
-        <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-temper">{children}</p>
+      <div className="min-h-0 flex-1 overflow-auto">
+        <FixList fixes={repair.fixes} strings={strings} />
       </div>
     </div>
   );

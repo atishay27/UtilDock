@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import type { Request, Response, ResponseFor } from './text/ops';
 
 /**
- * Lazily starts the text worker and exposes a promise-based `run`.
+ * Starts the text worker and exposes a promise-based `run`.
  *
  * A deliberate copy of `useJsonWorker` rather than a shared generic. The two
  * hooks are structurally identical today, but they own different protocols and
@@ -30,18 +30,26 @@ export function useTextWorker() {
         if (resolve && response) resolve(response);
       },
     );
+    // A worker whose script could not be fetched never answers. Drop it, so the
+    // next request starts a new one.
+    worker.addEventListener('error', () => {
+      worker.terminate();
+      if (workerRef.current === worker) workerRef.current = null;
+    });
     workerRef.current = worker;
     return worker;
   }, []);
 
-  useEffect(
-    () => () => {
+  // On mount, not on first use: the script has to be here before the visitor
+  // disconnects, or a tool that has loaded would still be dead offline.
+  useEffect(() => {
+    ensureWorker();
+    return () => {
       workerRef.current?.terminate();
       workerRef.current = null;
       pending.current.clear();
-    },
-    [],
-  );
+    };
+  }, [ensureWorker]);
 
   /**
    * Resolves with the operation result, or never resolves if a newer request

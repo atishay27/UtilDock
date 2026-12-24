@@ -28,6 +28,77 @@ export const SAMPLE_BROKEN = `{
   "owners": ["payments-team", "sre"],
 }`;
 
+/** Something to repair: twelve fixes of eleven kinds, a comment and a trailing comma. */
+export const SAMPLE_REPAIR = `{
+  // copied out of a deploy log
+  service: 'checkout-api',
+  "version": "2.4.1"
+  "healthy": True,
+  "timeoutSeconds": +30,
+  "p99Ms": NaN,
+  "region": eu-west-1,
+  "logs": "C:\\checkout\\logs",
+  "features": { "applePay": true, "splitPayment": None, },
+  "owners": ["payments-team",, "sre"],
+  "endpoints": [
+    { "id": "ep-1", "path" "/v2/checkout" }`;
+
+/** Rows for the CSV converter: nesting, a list, an id past 2^53 and a key only one row has. */
+export const SAMPLE_ROWS = `[
+  {
+    "order": 9007199254740993,
+    "customer": { "name": "Lovelace, Ada", "city": "London" },
+    "items": ["keyboard", "cable"],
+    "total": 84.5
+  },
+  {
+    "order": 9007199254740994,
+    "customer": { "name": "Grace \\"Amazing\\" Hopper", "city": "New York" },
+    "items": ["monitor"],
+    "total": 219,
+    "note": "Leave at the desk"
+  }
+]`;
+
+/** The other way: leading zeros, a phone number, a line break in a cell and a short row. */
+export const SAMPLE_CSV = `id,name,postcode,phone,active,score
+1,"Lovelace, Ada",02134,+442071234567,true,9.5
+2,"Hopper, Grace",10001,+12125550100,false,8
+3,"Turing, Alan
+(Bletchley)",00501,+441908640404,true,7.25
+4,Unknown,30301
+`;
+
+/** For the TypeScript tool: a key only one order has, a mixed type, a null and a shape used twice. */
+export const SAMPLE_TYPES = `{
+  "orders": [
+    {
+      "id": 1042,
+      "status": "shipped",
+      "customer": { "name": "Ada Lovelace", "email": "ada@example.com" },
+      "billingAddress": { "city": "London", "postcode": "W1J 7NT" },
+      "shippingAddress": { "city": "London", "postcode": "EC1A 1BB" },
+      "items": [
+        { "sku": "KB-87", "quantity": 1, "price": 84.5 },
+        { "sku": "CB-02", "quantity": 2, "price": 6, "giftWrap": true }
+      ],
+      "trackingNumber": "RM123456785GB"
+    },
+    {
+      "id": "draft-7",
+      "status": "draft",
+      "customer": { "name": "Grace Hopper", "email": null },
+      "billingAddress": { "city": "New York", "postcode": "10001" },
+      "shippingAddress": { "city": "Arlington", "postcode": "22202" },
+      "items": [],
+      "trackingNumber": null,
+      "note": "Leave at the desk"
+    }
+  ],
+  "next-page": null,
+  "warnings": []
+}`;
+
 export const SAMPLE_DIFF_LEFT = `{
   "service": "checkout-api",
   "version": "2.4.0",

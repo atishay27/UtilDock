@@ -5,7 +5,9 @@ interface Props {
 }
 
 const { size = 26, class: className = '' } = Astro.props;
-const id = `heat-${Math.random().toString(36).slice(2, 8)}`;
+/* From the size, which no page uses twice. A random id would make every build
+   differ, and the service worker would fetch the whole site again each deploy. */
+const id = `heat-${size}`;
 ---
 
 {/* Three bars racked on the anvil: the top one at working heat, the rest cold

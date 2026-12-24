@@ -22,6 +22,12 @@
     { "name": "JSON Viewer", "url": "/json/viewer/" },
     { "name": "JSON Validator", "url": "/json/validator/" },
     { "name": "JSON Comparator", "url": "/json/diff/" },
-    { "name": "JSON Formatter", "url": "/json/formatter/" }
+    { "name": "JSON Formatter", "url": "/json/formatter/" },
+    { "name": "Fix JSON", "url": "/json/fix/" },
+    { "name": "JSON CSV Converter", "url": "/json/csv/" },
+    { "name": "JSON to TypeScript", "url": "/json/typescript/" },
+    { "name": "JWT Decoder", "url": "/jwt/decoder/" },
+    { "name": "Base64 Encode / Decode", "url": "/encode/base64/" },
+    { "name": "URL Encode / Decode", "url": "/encode/url/" }
   ]
 }

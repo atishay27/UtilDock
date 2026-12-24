@@ -2,9 +2,8 @@
  * JWT signature verification, done in the visitor's own tab with WebCrypto.
  *
  * The key is held in a React state variable, passed to
- * `crypto.subtle.importKey`, and dropped. Unlike every other input on this
- * site it is deliberately *not* persisted to `localStorage`, and never sent
- * anywhere.
+ * `crypto.subtle.importKey`, and dropped. Unlike the token it is
+ * deliberately *not* persisted to `localStorage`, and never sent anywhere.
  *
  * Returns codes rather than sentences; the island holds the eight translations.
  */

@@ -6,7 +6,7 @@ import { JsonEditor, type Marker } from '../JsonEditor';
 import { Button, FileButton, Panel, Status } from '../ui';
 import { useCopy, useDebounced, useFileDrop, usePersistentState } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
-import { formatBytes, positionToOffset, type JsonError, type Extras, type JsonStats } from '../../lib/json/types';
+import { editorOffsets, formatBytes, positionToOffset, type JsonError, type Extras, type JsonStats } from '../../lib/json/types';
 import { looseNotice } from '../../lib/json/notice';
 import { allContainerPaths, buildRows, pathsToDepth, search, type Row } from '../../lib/json/tree';
 import { SAMPLE_DOCUMENT } from '../../lib/json/samples';
@@ -85,7 +85,7 @@ export default function JsonViewer({ lang, strings }: { lang: string; strings: I
 
   const markers: Marker[] = useMemo(() => {
     if (!error) return [];
-    const from = error.offset ?? positionToOffset(input, error.line, error.column);
+    const from = editorOffsets(input)(error.offset ?? positionToOffset(input, error.line, error.column));
     return [{ from: Math.max(0, from - 1), to: from + 1, message: error.message }];
   }, [error, input]);
 

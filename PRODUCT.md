@@ -39,7 +39,8 @@ accepts:
 - there is no backend to receive a document;
 - the shipped Content-Security-Policy names this origin and no other. A compromised dependency has
   nowhere to send a document, because the browser blocks the request;
-- the whole site works with the network disconnected, which no server-backed tool can fake.
+- a tool that has loaded works with the network disconnected, and after the first visit so does every
+  other one in that language, which no server-backed tool can fake.
 
 The differentiator is verifiability, not the claim. Anyone can assert "your data never leaves your
 browser"; the value here is that a skeptical reviewer can check it in under a minute — open the
@@ -62,9 +63,10 @@ of the product, not marketing around it.
 
 ## Capabilities and Constraints
 
-Live today: eight tools. JSON formatter, viewer, validator and comparator; JWT decoder and
-encoder; word counter and text formatter. Longer term this is a **broad** developer-utility dock — encoding, hashing,
-identifiers, time, expressions — not a JSON-only site. Breadth is the intent; the tool registry
+Live today: thirteen tools. JSON formatter, viewer, validator, repair, comparator, CSV converter
+and TypeScript generator; JWT decoder and encoder; word counter and text formatter; Base64 and URL
+encoder/decoder. Longer term this is a **broad** developer-utility dock — hashing, identifiers,
+time, expressions — not a JSON-only site. Breadth is the intent; the tool registry
 (`src/lib/tools.ts`) exists to make adding one cheap.
 
 Durable technical constraints, all currently true and all load-bearing:
@@ -75,8 +77,11 @@ Durable technical constraints, all currently true and all load-bearing:
   of ajv (a code generator). Every future dependency faces the same test.
 - **Full offline operation is a protected property**, not a side effect of being static. A feature
   that only works online does not ship.
+  README.md lists the exact limits; keep it and `/privacy` in step with them.
 - **Heavy work runs in a Web Worker** so large documents never freeze the page.
-- Only client-side persistence: `localStorage` holds each tool's current input and preferences.
+- Only client-side persistence: `localStorage` holds a tool's current input and preferences.
+  Input that is usually a credential is held in memory only: JWT keys and secrets, and everything
+  entered in the Base64 and URL tools, which have no share links either.
 
 ### Permanent commitments
 

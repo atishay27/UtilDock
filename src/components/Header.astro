@@ -2,9 +2,13 @@
 /**
  * Category-grouped navigation.
  *
- * The bar names categories, not tools: "JSON tools" opens a panel of the four
- * under their full names. A flat list would not say which format each works on,
- * and would grow into the logo as the dock does.
+ * The bar names categories, not tools: "JSON" opens a panel of them under their
+ * full names. A flat list would not say which format each works on, and would
+ * grow into the logo as the dock does.
+ *
+ * The bare name, not "JSON tools": four categories with the word repeated do not
+ * fit beside the controls in Russian, German, Spanish or Portuguese. The full
+ * phrase is still the button's accessible name.
  *
  * Categories come from the registry, so a new one adds a menu with no edit here.
  * A category with nothing live renders as a marker rather than a trigger.
@@ -59,7 +63,7 @@ const menus = localizedCategories(locale).map((category) => {
 
     <nav aria-label={ui.chrome.navTools} class="ml-4 hidden items-center gap-1 md:flex">
       {
-        menus.map(({ category, live, planned }) => {
+        menus.map(({ category, live, planned }, index) => {
           /* Derived from the tools as well as the hub, so a category without a
              hub page still lights up on its own tool's page. */
           const within = [category.href, ...live.map((tool) => tool.href)].some(
@@ -82,19 +86,24 @@ const menus = localizedCategories(locale).map((category) => {
                 data-menu-trigger
                 aria-haspopup="true"
                 aria-expanded="false"
+                aria-label={fill(ui.chrome.categoryTools, { category: category.name })}
                 class:list={[
                   'ud-legend flex items-center gap-1.5 px-3 py-2 transition-colors',
                   within ? 'text-chalk' : 'text-temper hover:text-chalk',
                 ]}
               >
-                {fill(ui.chrome.categoryTools, { category: category.name })}
+                {category.name}
                 <Icon name="chevron-down" size={12} class="ud-menu-caret transition-transform" />
               </button>
 
               <div
                 data-menu-panel
                 hidden
-                class="ud-menu-panel absolute top-full left-0 w-[23rem] border-2 border-scribe-strong bg-anvil"
+                class:list={[
+                  'ud-menu-panel absolute top-full left-0 w-[23rem] border-2 border-scribe-strong bg-anvil',
+                  /* Hung from its left edge, the last panel runs off a narrow bar. */
+                  index === menus.length - 1 && 'max-lg:right-0 max-lg:left-auto',
+                ]}
               >
                 <p class="ud-legend border-b border-scribe bg-bench px-4 py-2.5 text-faint">
                   {category.blurb}
@@ -169,8 +178,12 @@ const menus = localizedCategories(locale).map((category) => {
     <div class="ml-auto flex items-center gap-2">
       {/* A link, not a badge. The outer element is the 44px target; the inner
           one is the visible box, sized to match ThemeToggle. Bordering the
-          target itself would draw an 11-high box beside the toggle's 8. */}
-      <a href={href('/privacy', locale)} class="hidden h-11 items-center lg:inline-flex">
+          target itself would draw an 11-high box beside the toggle's 8.
+          In Russian it takes two lines next to four menus, so it waits for xl. */}
+      <a
+        href={href('/privacy', locale)}
+        class="hidden h-11 items-center lg:inline-flex lg:max-xl:[&:lang(ru)]:hidden"
+      >
         <span
           class="ud-legend flex h-8 items-center gap-2 border border-scribe px-2.5 text-temper transition-colors hover:border-cherry hover:text-chalk"
         >

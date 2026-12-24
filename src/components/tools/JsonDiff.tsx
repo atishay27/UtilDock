@@ -7,7 +7,7 @@ import type { Marker } from '../JsonEditor';
 import { Button, FileButton, Select, Status, Toggle } from '../ui';
 import { useDebounced, usePersistentState, readFileAsText } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
-import { formatBytes, positionToOffset, type JsonError } from '../../lib/json/types';
+import { editorOffsets, formatBytes, positionToOffset, type JsonError } from '../../lib/json/types';
 import type { IndentStyle } from '../../lib/json/format';
 import type { ChangeKind, DiffResult } from '../../lib/json/diff';
 import { SAMPLE_DIFF_LEFT, SAMPLE_DIFF_RIGHT } from '../../lib/json/samples';
@@ -458,7 +458,7 @@ function useMarkers(sideError: SideError, side: Side, text: string): Marker[] {
   return useMemo(() => {
     if (!sideError || sideError.side !== side) return [];
     const { error } = sideError;
-    const from = error.offset ?? positionToOffset(text, error.line, error.column);
+    const from = editorOffsets(text)(error.offset ?? positionToOffset(text, error.line, error.column));
     return [{ from: Math.max(0, from - 1), to: from + 1, message: error.message }];
   }, [sideError, side, text]);
 }

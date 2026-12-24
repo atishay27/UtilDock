@@ -11,6 +11,17 @@ export const ICONS = {
   'check-shield':
     '<path d="M12 2.8 19 6v5.2c0 4.4-2.9 7.9-7 9.9-4.1-2-7-5.5-7-9.9V6l7-3.2Z"/><path d="m9 12 2.2 2.2L15.2 10"/>',
 
+  /* The formatter's braces with a crack between them: stock to be mended. */
+  mend: '<path d="M7.5 3.5h-.6a2 2 0 0 0-2 2V9a2.4 2.4 0 0 1-2.2 2.4v1.2A2.4 2.4 0 0 1 4.9 15v3.5a2 2 0 0 0 2 2h.6"/><path d="M16.5 3.5h.6a2 2 0 0 1 2 2V9a2.4 2.4 0 0 0 2.2 2.4v1.2a2.4 2.4 0 0 0-2.2 2.4v3.5a2 2 0 0 1-2 2h-.6"/><path d="m13.2 6-3 6h3.6l-3 6"/>',
+
+  /* Rows and columns: what the CSV converter turns a document into. */
+  table:
+    '<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 9.5h19M2.5 14.75h19M9 4v16"/>',
+
+  /* A T and an S on a plate: the types a document is stamped with. */
+  types:
+    '<rect x="2.5" y="2.5" width="19" height="19" rx="2"/><path d="M5.8 11h6.4M9 11v7"/><path d="M18.4 12.1c-.4-.7-1.1-1.1-1.9-1.1-1.1 0-1.9.7-1.9 1.6 0 2.3 4 1.4 4 3.7 0 1-.9 1.7-2.1 1.7-.9 0-1.7-.4-2.1-1.2"/>',
+
   diff: '<rect x="2.5" y="3.5" width="19" height="17" rx="2"/><path d="M12 3.5v17M5.5 12h3.5M15 12h3.5M16.75 10.25v3.5"/>',
 
   braces:
@@ -34,6 +45,13 @@ export const ICONS = {
      to true rather than adding anything to it. */
   plane:
     '<path d="M3 15.5h18l-1.6 4a1.5 1.5 0 0 1-1.4 1H6a1.5 1.5 0 0 1-1.4-1L3 15.5Z"/><path d="M6.5 15.5V6a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 17.5 6v9.5"/><path d="M10 8.5h4"/>',
+
+  /* Sixty-four characters on a plate. */
+  base64:
+    '<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M10.5 9.2c-.5-.5-1.1-.7-1.8-.7-1.7 0-2.7 1.5-2.7 3.8 0 2 .9 3.2 2.4 3.2 1.4 0 2.3-.9 2.3-2.2S9.8 11.2 8.5 11.2c-1.2 0-2.1.6-2.4 1.6"/><path d="M16.3 15.5v-7l-3.3 4.7h5"/>',
+
+  /* The sign every escape in a URL begins with. */
+  percent: '<circle cx="6.8" cy="7" r="3.3"/><circle cx="17.2" cy="17" r="3.3"/><path d="M18.5 4 5.5 20"/>',
 
   /* --- UI icons --- */
 

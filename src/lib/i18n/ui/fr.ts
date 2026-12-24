@@ -41,18 +41,18 @@ export const fr: UIStrings = {
 
   tool: {
     taglineSuffix: 'tourne dans cet onglet, n’est jamais envoyé nulle part',
-    howItWorks: 'Comment fonctionne le {name}',
+    howItWorks: 'Comment fonctionne l’outil {name}',
     otherTools: 'Autres outils',
     commonQuestions: 'Questions fréquentes',
   },
 
   home: {
-    title: 'Outils JSON et JWT gratuits dans le navigateur',
+    title: 'Outils JSON, JWT et Base64 dans votre navigateur',
     description:
-      'Outils gratuits pour développeurs qui tournent entièrement dans votre navigateur : formateur, visionneuse, validateur et comparateur JSON, décodeur et encodeur JWT, compteur de mots. Sans publicité ni inscription.',
+      'Outils gratuits pour développeurs, dans votre navigateur : formater, valider, réparer et comparer du JSON, le convertir en CSV, décoder JWT et Base64.',
     headlineLead: 'Des outils qui ne touchent',
     headlineAccent: 'jamais un serveur.',
-    lede: 'De petits utilitaires bien affûtés qui tournent entièrement dans cet onglet — gratuits, sans publicité et sans inscription. Un formateur, une visionneuse, un validateur et un comparateur JSON, et un décodeur JWT qui vérifie les signatures sans jamais voir votre clé.',
+    lede: 'De petits utilitaires bien affûtés qui tournent entièrement dans cet onglet — gratuits, sans publicité et sans inscription. Un [formateur](/json/formatter), une [visionneuse](/json/viewer), un [validateur](/json/validator), un [réparateur](/json/fix) et un [comparateur](/json/diff) JSON, des convertisseurs de JSON vers [CSV](/json/csv) et [TypeScript](/json/typescript), un [décodeur JWT](/jwt/decoder) qui vérifie les signatures sans jamais voir votre clé, et l’encodage [Base64](/encode/base64) et [URL](/encode/url) dans les deux sens.',
     assurances: ['Rien n’est envoyé', 'Rien n’est journalisé', 'Pas de compte, pas de limites'],
     closeLine: 'Débranchez le réseau. Ça marche toujours.',
     closeCta: 'Pourquoi c’est vrai',
@@ -61,6 +61,8 @@ export const fr: UIStrings = {
       'outils json',
       'formateur json en ligne',
       'utilitaires gratuits développeur',
+      'convertir json en csv',
+      'décoder base64 en ligne',
     ],
   },
 
@@ -87,11 +89,11 @@ export const fr: UIStrings = {
       json: {
         title: 'Outils JSON gratuits, sans publicité',
         description:
-          'Outils JSON gratuits : visionneuse, validateur, comparateur, formateur. Sans publicité ni inscription, rien ne quitte votre navigateur.',
-        keywords: ['outils json', 'outils json en ligne', 'outils json gratuits', 'utilitaires json'],
+          'Outils JSON gratuits : visionneuse, validateur, réparateur, comparateur, formateur, CSV et TypeScript. Sans publicité, rien ne quitte votre navigateur.',
+        keywords: ['outils json', 'outils json en ligne', 'outils json gratuits', 'utilitaires json', 'comparer json en ligne', 'réparer json'],
         headlineLead: 'Tous les outils JSON,',
         headlineAccent: 'dans un onglet.',
-        lede: 'Quatre outils bien affûtés pour travailler avec du JSON — une [visionneuse](/json/viewer) en arbre, un [validateur](/json/validator) de syntaxe et de schéma, un [comparateur](/json/diff) visuel et un [formateur et minifieur](/json/formatter). Tous gratuits, tous sans publicité, et chacun analyse votre document dans cet onglet plutôt que sur un serveur.',
+        lede: 'Sept outils bien affûtés pour travailler avec du JSON — une [visionneuse](/json/viewer) en arbre, un [validateur](/json/validator) de syntaxe et de schéma, un [réparateur](/json/fix) de documents cassés, un [comparateur](/json/diff) visuel, un [convertisseur CSV](/json/csv), un [générateur TypeScript](/json/typescript) et un [formateur et minifieur](/json/formatter). Tous gratuits, tous sans publicité, et chacun analyse votre document dans cet onglet plutôt que sur un serveur.',
         note: {
           head: 'Conçus pour les gros documents',
           body: 'L’analyse, la validation et la comparaison tournent sur un thread de travail, si bien qu’un document de plusieurs mégaoctets est traité sans que la page se fige pendant que vous tapez.',
@@ -113,7 +115,7 @@ export const fr: UIStrings = {
         lede: 'Deux outils pour les JSON Web Tokens — un [décodeur](/jwt/decoder) qui affiche chaque claim et vérifie la signature avec une clé que vous fournissez, et un [encodeur](/jwt/encoder) qui construit et signe un jeton neuf. La signature s’exécute via WebCrypto dans cet onglet : le secret que vous collez n’est jamais transmis.',
         note: {
           head: 'Votre clé ne quitte jamais l’onglet',
-          body: 'La signature et la vérification passent par WebCrypto, la primitive du navigateur lui-même. La clé est gardée en mémoire, utilisée, puis abandonnée — la seule entrée de ce site qui n’est délibérément pas enregistrée.',
+          body: 'La signature et la vérification passent par WebCrypto, la primitive du navigateur lui-même. La clé est gardée en mémoire, utilisée, puis abandonnée. Délibérément, elle n’est jamais enregistrée.',
         },
       },
       text: {
@@ -135,6 +137,24 @@ export const fr: UIStrings = {
           body: 'Le comptage et la mise en forme suivent la segmentation Unicode : le japonais est compté par ses mots plutôt que ramené à un seul, et le français conserve l’espace avant sa ponctuation au lieu de le perdre.',
         },
       },
+      encode: {
+        title: 'Outils d’encodage — Base64 et URL',
+        description: 'Outils d’encodage gratuits en ligne : Base64 pour textes et fichiers, encodage et décodage d’URL. Votre saisie n’est ni envoyée ni enregistrée.',
+        keywords: [
+          'outils encodage',
+          'encoder base64 en ligne',
+          'décoder base64 en ligne',
+          'encoder url en ligne',
+          'décoder url en ligne',
+        ],
+        headlineLead: 'Encodez.',
+        headlineAccent: 'Ou relisez.',
+        lede: 'Deux outils pour du texte qui doit traverser un autre système. L’[outil Base64](/encode/base64) traite textes et fichiers dans les deux sens, et l’[outil URL](/encode/url) s’occupe de l’encodage pour cent et montre ce que contient une chaîne de requête. Si l’entrée est abîmée, les deux disent où.',
+        note: {
+          head: 'Votre saisie n’est pas enregistrée',
+          body: 'Un texte encodé est souvent un mot de passe ou un jeton. Ces outils ne gardent ce que vous saisissez qu’en mémoire : rien n’est écrit dans le stockage du navigateur, il n’y a pas de lien de partage, et recharger la page efface tout.',
+        },
+      },
     },
   },
 
@@ -150,7 +170,7 @@ export const fr: UIStrings = {
   about: {
     title: 'À propos — qui construit UtilDock et pourquoi',
     description:
-      'Pourquoi UtilDock existe : de petits utilitaires de développement rapides et sans publicité qui tournent entièrement dans votre navigateur, construits par un seul développeur, sans publicité et sans que rien de ce que vous collez ne soit jamais envoyé.',
+      'Pourquoi UtilDock existe : des outils de développement rapides, entièrement dans votre navigateur, sans publicité, et rien de ce que vous collez n’est envoyé.',
     heading: 'À propos d’UtilDock',
     whyHeading: 'Pourquoi ça existe',
     why: [
@@ -164,13 +184,13 @@ export const fr: UIStrings = {
     ],
     todayHeading: 'Ce qu’il y a aujourd’hui',
     today:
-      'JSON est arrivé en premier parce que c’est ce vers quoi la plupart d’entre nous se tournent le plus souvent, puis est venu un décodeur JWT — vérification de signature comprise, qui s’appuie sur la WebCrypto du navigateur, si bien que la clé non plus ne quitte votre machine. La liste continuera de s’allonger — toujours selon les mêmes règles : rapide, gratuit, sans publicité et entièrement côté client.',
+      'JSON est arrivé en premier parce que c’est ce vers quoi la plupart d’entre nous se tournent le plus souvent, puis est venu un décodeur JWT — vérification de signature comprise, qui s’appuie sur la WebCrypto du navigateur, si bien que la clé non plus ne quitte votre machine. Sont venus ensuite des outils pour compter et nettoyer du texte, puis un réparateur de JSON cassé, des convertisseurs vers CSV et TypeScript, et l’encodage Base64 et URL. La liste continuera de s’allonger — toujours selon les mêmes règles : rapide, gratuit, sans publicité et entièrement côté client.',
   },
 
   privacy: {
-    title: 'Confidentialité — rien de ce que vous collez ne quitte votre navigateur',
+    title: 'Confidentialité — ce que vous collez reste dans le navigateur',
     description:
-      'UtilDock tourne entièrement dans votre navigateur. Aucun document que vous collez ne quitte jamais votre appareil — il n’existe aucun serveur qui pourrait le recevoir.',
+      'UtilDock tourne entièrement dans votre navigateur. Aucun document collé ne quitte votre appareil : il n’existe aucun serveur qui pourrait le recevoir.',
     heading: 'Politique de confidentialité',
     updated: 'Dernière mise à jour : {date}',
     updatedDate: 'décembre 2026',
@@ -179,13 +199,14 @@ export const fr: UIStrings = {
     lead: '**Rien de ce que vous collez dans UtilDock ne quitte jamais votre navigateur.** Chaque outil est du JavaScript qui tourne dans votre propre onglet. Votre JSON n’est jamais envoyé à un backend, jamais écrit dans un journal et jamais vu par nous — il n’existe aucun serveur de notre côté qui pourrait le recevoir. La seule exception relève de votre choix : un lien de partage que vous créez et envoyez contient le document.',
     howHeading: 'Comment fonctionnent les outils',
     how: [
-      'UtilDock est un site statique. Quand vous ouvrez un outil, votre navigateur télécharge un peu de HTML, de CSS et de JavaScript, et tout ce qui suit se passe localement. L’analyse, le formatage, la validation et la comparaison tournent tous dans votre onglet. Ouvrir un fichier avec le bouton **Charger** — ou le déposer sur la page — le lit depuis votre disque vers la mémoire ; ce n’est pas un envoi.',
-      'Comme il n’y a pas de backend, le contenu sur lequel vous travaillez n’est jamais transmis, journalisé ni conservé où que ce soit. Vous pouvez vous déconnecter d’internet et les outils continuent de fonctionner.',
+      'UtilDock est un site statique. Quand vous ouvrez un outil, votre navigateur télécharge un peu de HTML, de CSS et de JavaScript, et tout ce qui suit se passe localement. L’analyse, le formatage, la validation, la comparaison et la conversion tournent tous dans votre onglet. Ouvrir un fichier avec le bouton **Charger** — ou le déposer sur la page — le lit depuis votre disque vers la mémoire ; ce n’est pas un envoi.',
+      'Comme il n’y a pas de backend, le contenu sur lequel vous travaillez n’est jamais transmis, journalisé ni conservé où que ce soit. Une fois un outil chargé, vous pouvez vous déconnecter d’internet et il continue de fonctionner.',
+      '**Travailler hors ligne.** Juste après votre première visite, votre navigateur enregistre une copie des pages et des scripts de ce site. Dès lors, tous les outils dans votre langue s’ouvrent et se rechargent sans connexion. Cette copie ne contient que nos fichiers et rien de ce que vous avez saisi. Ce qui ne peut pas fonctionner hors ligne : la première visite elle-même, une langue que vous n’avez jamais ouverte, un rechargement forcé qui ignore les copies enregistrées, et les fenêtres privées des navigateurs qui ne conservent pas ces copies.',
       'Les **liens de partage** contiennent le document lui-même, compressé, dans la partie de l’adresse située après `#`. Les navigateurs n’envoient cette partie à aucun serveur, et la page la retire de la barre d’adresse dès son chargement. Le lien n’est pas chiffré : quiconque le possède peut lire le document, tout comme les applications par lesquelles vous l’envoyez. À l’ouverture, le document est enregistré sur cet appareil comme tout ce qui y est saisi.',
     ],
     storedHeading: 'Informations stockées sur votre appareil',
     stored:
-      'Pour qu’un rechargement ne vous fasse pas perdre votre travail, chaque outil enregistre sa saisie courante dans le `localStorage` de votre navigateur, avec votre choix de thème et quelques préférences comme la taille d’indentation. Ces données restent sur votre appareil, ne sont lisibles que par UtilDock dans votre navigateur, et ne nous sont jamais transmises. Effacer les données de site de ce domaine dans votre navigateur les supprime toutes.',
+      'Pour qu’un rechargement ne vous fasse pas perdre votre travail, la plupart des outils enregistrent leur saisie courante dans le `localStorage` de votre navigateur, avec votre choix de thème et quelques préférences comme la taille d’indentation, le séparateur CSV ou le nom racine des types TypeScript. Certaines saisies ne sont jamais enregistrées, car ce sont souvent des identifiants : les clés et les secrets que vous entrez dans les outils JWT, et tout ce que vous saisissez ou chargez dans les outils Base64 et URL. Elles ne restent qu’en mémoire, et recharger la page les efface. Ce qui est enregistré reste sur votre appareil, n’est lisible que par UtilDock dans votre navigateur, et ne nous est jamais transmis. Effacer les données de site de ce domaine dans votre navigateur supprime tout.',
     analyticsHeading: 'Analytique et cookies',
     analytics: [
       '**Il n’y en a pas.** UtilDock n’utilise aucune mesure d’audience, ne dépose aucun cookie et ne charge aucun script tiers. Sa Content-Security-Policy ne nomme aucune autre origine que celle-ci : votre navigateur bloque donc les scripts, les images et les requêtes en arrière-plan vers toute autre adresse, quoi que tente le code de la page.',
@@ -202,7 +223,7 @@ export const fr: UIStrings = {
     ],
     childrenHeading: 'Vie privée des enfants',
     children:
-      'UtilDock est un outil de développement et ne s’adresse pas aux enfants. Nous ne collectons sciemment d’informations personnelles de personne, y compris des enfants de moins de 13 ans.',
+      'UtilDock est un outil de développement et ne s’adresse pas aux enfants. Nous ne collectons sciemment aucune information personnelle, auprès de qui que ce soit, y compris des enfants de moins de 13 ans.',
     changesHeading: 'Modifications de cette politique',
     changes:
       'Si cette politique change, la date en haut de cette page change avec elle. L’engagement selon lequel les données que vous collez restent dans votre navigateur n’est pas quelque chose que nous comptons revisiter.',
@@ -227,15 +248,30 @@ export const fr: UIStrings = {
       'Activez **Vérifier avec un schéma** et un second panneau s’ouvre pour un JSON Schema. Chaque violation est listée avec son chemin, et cliquer dessus y amène l’éditeur.',
       'Le document comme le schéma restent dans cet onglet. Ni l’un ni l’autre n’est envoyé, ce qui est bien le sujet quand le schéma est interne et le document réel.',
     ],
+    'json-fix': [
+      'Collez un document impossible à analyser, ou chargez-le depuis un fichier. La version réparée apparaît pendant que vous tapez, avec la liste de **chaque correction** et sa ligne. Votre mise en page est conservée, et le texte collé n’est jamais modifié.',
+      'Une correction qui a obligé à supposer votre intention est marquée **supposé** : un mot mis entre guillemets, `NaN` devenu `null`, ou des crochets fermés à la fin d’un document tronqué. Lisez-les avant d’utiliser le résultat.',
+      'Quand la réparation ne parvient pas à suivre le document, elle ne change rien et vous donne la ligne et la colonne où elle s’est arrêtée. Pour vérifier le résultat avec un JSON Schema, passez-le au [validateur](/json/validator).',
+    ],
     'json-diff': [
       'Collez un document de chaque côté. La comparaison est structurelle plutôt que textuelle : les deux documents sont d’abord analysés, si bien que des clés réordonnées, une indentation différente et des espaces en fin de ligne ne comptent jamais comme des changements.',
       'Les éléments de tableau sont appariés par identité lorsqu’il en existe une — un champ **id**, **key**, **uuid** ou **name** — de sorte qu’insérer un élément au début signale un seul ajout au lieu de réécrire tout ce qui suit.',
       'Les longues suites de lignes identiques se replient, laissant les changements avec juste ce qu’il faut de structure autour pour situer chacun. Alt + ↑ et Alt + ↓ parcourent les différences.',
     ],
+    'json-csv': [
+      'Choisissez un sens, puis collez, déposez ou chargez un document. Un fichier `.csv`, `.tsv` ou `.json` fixe le sens de lui-même. **Résultat comme entrée** retourne le résultat : un moyen rapide de voir ce qui survit à l’aller-retour.',
+      'Depuis JSON, chaque objet devient une ligne et chaque clé une colonne, dans l’ordre de première apparition. Un objet imbriqué donne des colonnes à points comme `customer.city`, et une liste dans une ligne est écrite en JSON dans une seule cellule. Les commentaires et les virgules finales sont acceptés.',
+      'Depuis CSV, les cellules entre guillemets peuvent contenir des séparateurs, des guillemets et des sauts de ligne. Ce que le résultat ne montre pas de lui-même est indiqué au-dessus : colonnes renommées, lignes de longueur différente, lignes vides ignorées. Pour vérifier le JSON avec un schéma, passez-le au [validateur](/json/validator).',
+    ],
+    'json-typescript': [
+      'Collez, déposez ou chargez un document JSON et ses types apparaissent pendant que vous tapez. Donnez comme **nom racine** ce qu’est le document, par exemple `Order`, et choisissez entre `interface` et `type`. Les commentaires et les virgules finales sont acceptés.',
+      'Les objets d’une même liste sont lus ensemble : une clé absente de certains devient optionnelle, et une valeur de plusieurs types devient une union comme `string | null`. Deux objets de même forme partagent une seule déclaration. Les clés qui ne sont pas de simples identifiants sont mises entre guillemets.',
+      'Les types décrivent le document collé : un exemple plus long en donne donc de meilleurs. Une liste vide ne peut être que `unknown[]`. Pour les règles que les types ne savent pas exprimer, comme un format de date ou un intervalle de nombres, vérifiez les documents avec un JSON Schema dans le [validateur](/json/validator).',
+    ],
     'jwt-decoder': [
       'Collez un jeton — avec ou sans son préfixe `Bearer` — et il se sépare en ses trois parties, colorées pour que vous voyiez où chacune s’arrête. L’en-tête et la charge utile sont décodés en JSON, et les claims sont repris en toutes lettres, avec `exp`, `nbf` et `iat` affichés comme de vraies dates ainsi qu’en durée écoulée ou restante.',
       '**Décoder un JWT n’est pas le vérifier.** Les deux premières parties sont en base64url, pas chiffrées : quiconque détient le jeton peut les lire, et c’est pourquoi un jeton n’est jamais un endroit où mettre un secret. Activez **Vérifier la signature** et collez le secret partagé pour un algorithme HS, ou une clé publique pour un RS, PS ou ES : la signature est réellement testée — HS256/384/512, RS256/384/512, PS256/384/512 et ES256/384/512, via la WebCrypto du navigateur lui-même.',
-      'La clé que vous collez est traitée différemment de toute autre saisie sur ce site : elle n’est jamais écrite dans le `localStorage` ni restaurée au rechargement. Rien de tout cela — ni le jeton, ni la clé — n’est envoyé, et aucun serveur ne pourrait les recevoir.',
+      'La clé que vous collez est traitée différemment du jeton : elle n’est jamais écrite dans le `localStorage` ni restaurée au rechargement. Rien de tout cela — ni le jeton, ni la clé — n’est envoyé, et aucun serveur ne pourrait les recevoir.',
     ],
     'jwt-encoder': [
       'Écrivez l’en-tête et la charge utile en JSON, choisissez un algorithme, et le jeton est assemblé et signé au fil de la frappe. Les **préréglages d’expiration** inscrivent `iat`, `exp` et éventuellement `nbf` dans la charge utile à partir d’un même instant, de sorte que les trois ne puissent jamais diverger d’une seconde — le genre de défaut qui ne se manifeste que dans la tolérance de dérive d’horloge d’un autre système.',
@@ -249,9 +285,21 @@ export const fr: UIStrings = {
       'Le panneau **limites** suit les plafonds contre lesquels on écrit réellement — une publication de 280 caractères, un SMS de 160, un titre de page de 60, une méta-description de 155 — et le tableau des fréquences montre les mots sur lesquels vous vous êtes appuyé, ce qui reste le moyen le plus rapide de se surprendre à en répéter un.',
     ],
     'text-formatter': [
-      'Chaque opération est un interrupteur, et rien ne s’exécute tant que vous ne l’activez pas. Réduire les espaces répétés, supprimer les espaces en fin de ligne, retirer les lignes vides ou en double, trier les lignes, changer la casse, ou remettre en ordre la ponctuation de la prose anglaise — dans n’importe quelle combinaison. Le résultat apparaît à côté de la saisie au fil de la frappe, et **Remplacer la saisie** le renvoie en entrée pour une nouvelle passe.',
+      'Chaque opération est un interrupteur, et rien ne s’exécute tant que vous ne l’activez pas. Réduire les espaces répétés, supprimer les espaces en fin de ligne, retirer les lignes vides ou en double, trier les lignes, changer la casse, ou remettre en ordre la ponctuation — dans n’importe quelle combinaison. Le résultat apparaît à côté de la saisie au fil de la frappe, et **Remplacer la saisie** le renvoie en entrée pour une nouvelle passe.',
       'L’outil indique ce que chaque interrupteur a changé — « 12 lignes en double supprimées », « 3 mots répétés » — au lieu de vous rendre un document réécrit en vous laissant repérer la différence. Une règle qui s’est déclenchée à tort est ainsi visible plutôt qu’enfouie.',
-      '**Il ne corrige pas la grammaire, et ne prétend pas le faire.** L’accord, le temps et le choix de l’article demandent soit un serveur, soit un modèle de langue en WebAssembly ; ce site n’a pas de serveur, et sa Content-Security-Policy n’autorise pas WebAssembly. Ce qu’il propose à la place, c’est la couche mécanique — mots répétés, espacement autour de la ponctuation, guillemets droits, majuscules — là où la bonne réponse est une règle et non un jugement. Ces quatre-là suivent la typographie anglaise et sont désactivées par défaut, puisque le français espace sa ponctuation autrement et que le CJK ne l’espace pas du tout.',
+      '**Il ne corrige pas la grammaire, et ne prétend pas le faire.** L’accord, le temps et le choix de l’article demandent soit un serveur, soit un modèle de langue en WebAssembly ; ce site n’a pas de serveur, et sa Content-Security-Policy n’autorise pas WebAssembly. Ce qu’il propose à la place, c’est la couche mécanique — mots répétés, espacement autour de la ponctuation, guillemets droits, majuscules — là où la bonne réponse est une règle et non un jugement. Ces quatre-là suivent la typographie de la langue de la page et sont désactivées par défaut ; ici, la règle d’espace avant la ponctuation pose l’espace insécable devant ; : ! ? au lieu de la retirer.',
+    ],
+    base64: [
+      'Choisissez **Encoder** ou **Décoder**, puis tapez, collez ou déposez un fichier. Le texte est encodé en UTF-8 : accents, emojis et toutes les écritures sont préservés. Un fichier est encodé octet par octet. **Compatible URL** remplace `+` et `/` par `-` et `_`, et un fichier peut aussi être écrit comme URI `data:`.',
+      'Le décodeur lit les deux alphabets, avec ou sans le `=` final, et ignore espaces et sauts de ligne. Il accepte aussi tels quels une URI `data:`, un bloc PEM ou un en-tête `Basic`. Un caractère qui n’a rien à faire là est signalé avec sa ligne et sa colonne.',
+      'Des octets qui ne sont pas du texte UTF-8 ne sont jamais affichés comme s’ils en étaient. Vous êtes prévenu et pouvez les télécharger comme fichier. Le texte décodé est toujours affiché comme de simples caractères, jamais comme une page web.',
+      'Ce que vous saisissez **n’est pas enregistré dans ce navigateur**, et cet outil n’a pas de lien de partage. Seuls les réglages sont retenus. Pour un JSON Web Token, utilisez le [décodeur JWT](/jwt/decoder).',
+    ],
+    'url-encoder': [
+      '**Composant** convient à une valeur placée dans une URL, comme un terme de recherche. Il échappe aussi `/`, `?`, `&` et `=`, comme `encodeURIComponent`. **URL entière** convient à une adresse complète. Ces caractères y restent intacts, car ils structurent l’URL, comme avec `encodeURI`.',
+      'Le décodage suit la même logique. Composant décode toutes les séquences. URL entière conserve des séquences comme `%2F` et `%26`, car les décoder changerait le sens de l’URL. Activez **+ comme espace** pour des données de formulaire HTML.',
+      'Si l’entrée est une URL, ses parties et ses paramètres de requête sont listés sous le résultat, décodés. Une séquence `%` abîmée est signalée avec sa ligne et sa colonne.',
+      'Ce que vous saisissez **n’est pas enregistré dans ce navigateur**, et cet outil n’a pas de lien de partage, car les chaînes de requête contiennent souvent des jetons. Seuls les réglages sont retenus.',
     ],
   },
 
@@ -281,6 +329,8 @@ export const fr: UIStrings = {
       comments: p({ one: '{count} commentaire', other: '{count} commentaires' }),
       trailingCommas: p({ one: '{count} virgule finale', other: '{count} virgules finales' }),
       commentsRemoved: p({ one: '{count} commentaire supprimé', other: '{count} commentaires supprimés' }),
+      trailingCommasRemoved: p({ one: '{count} virgule finale supprimée', other: '{count} virgules finales supprimées' }),
+      showMore: 'Afficher {count} de plus sur {total}',
     },
 
     formatter: {
@@ -395,6 +445,151 @@ export const fr: UIStrings = {
         number: 'Nombre réécrit : {detail}',
         extraComma: 'Virgule en trop supprimée',
       },
+    },
+
+    fix: {
+      outputTitle: 'Réparé',
+      outputLabel: 'JSON réparé',
+      changesTitle: 'Modifications',
+      changes: p({ one: 'Valide après {count} correction', other: 'Valide après {count} corrections' }),
+      guesses: p({ one: '{count} supposée, à vérifier', other: '{count} supposées, à vérifier' }),
+      stuck: 'Rien n’a été modifié. Impossible de déterminer ce qui était voulu à cet endroit. Corrigez-le à la main et la réparation reprendra.',
+      valid: 'C’est déjà du JSON valide. Il n’y avait rien à réparer.',
+      nothingElse: 'Aucune erreur de syntaxe à corriger.',
+      emptyBody: 'Chaque correction est listée ici avec son numéro de ligne. Ce qu’il a fallu supposer est signalé.',
+      file: 'repare.json',
+    },
+
+    csv: {
+      direction: 'Sens',
+      delimiter: 'Séparateur',
+      auto: 'Automatique',
+      autoFound: 'Automatique : {name}',
+      comma: 'Virgule',
+      semicolon: 'Point-virgule',
+      header: 'Ligne d’en-tête',
+      headerWriteTitle: 'Écrit les noms des colonnes sur la première ligne. Une liste de listes n’en a pas et est écrite telle quelle.',
+      headerReadTitle: 'Lit la première ligne comme noms de colonnes. Désactivez pour obtenir une liste de listes.',
+      types: 'Détecter les types',
+      typesTitle: 'Convertit une colonne en nombres, ou en true et false, quand toutes ses cellules remplies s’y prêtent et que rien ne serait perdu. Les autres colonnes restent du texte.',
+      guard: 'Neutraliser les formules',
+      guardTitle: 'Place une apostrophe devant le texte qui commence par =, +, - ou @, pour qu’un tableur ne l’exécute pas comme formule. Cela modifie ces cellules.',
+      swap: 'Résultat comme entrée',
+      swapTitle: 'Change de sens et reconvertit le résultat. Cela remplace l’entrée.',
+      inputLabel: 'Entrée CSV',
+      outputLabel: 'Sortie CSV',
+      jsonLabel: 'Sortie JSON',
+      placeholder: 'nom,ville\nAda,Londres',
+      idle: 'Collez ou déposez du CSV pour commencer',
+      read: 'CSV lu',
+      rows: p({ one: '{count} ligne', other: '{count} lignes' }),
+      columns: p({ one: '{count} colonne', other: '{count} colonnes' }),
+      notes: 'Remarques sur cette conversion',
+      nothing: 'Il n’y a aucune ligne à convertir ici.',
+      unclosed: 'Ligne {line}, colonne {column} : cette cellule entre guillemets n’est jamais fermée',
+      tooLarge: 'Ce document est trop volumineux ou trop imbriqué pour devenir un tableau.',
+      undecodable: p({ one: '{count} caractère n’a pas pu être lu. Le fichier n’est sans doute pas en UTF-8 : enregistrez-le en UTF-8 et rechargez-le.', other: '{count} caractères n’ont pas pu être lus. Le fichier n’est sans doute pas en UTF-8 : enregistrez-le en UTF-8 et rechargez-le.' }),
+      renamed: p({ one: '{count} colonne a reçu un nouveau nom, car le sien était vide ou déjà pris : {list}', other: '{count} colonnes ont reçu de nouveaux noms, car les leurs étaient vides ou déjà pris : {list}' }),
+      ragged: p({ one: '{count} ligne n’a pas le même nombre de cellules que la première. Ligne : {list}', other: '{count} lignes n’ont pas le même nombre de cellules que la première. Lignes : {list}' }),
+      duplicates: p({ one: '{count} clé répétée a été trouvée. Seule sa dernière valeur a été conservée.', other: '{count} clés répétées ont été trouvées. Seule la dernière valeur de chacune a été conservée.' }),
+      mixed: p({ one: '{count} élément n’est pas un objet. Sa valeur est dans une colonne à part.', other: '{count} éléments ne sont pas des objets. Leurs valeurs sont dans une colonne à part.' }),
+      strayQuotes: p({ one: '{count} cellule contient du texte après son guillemet fermant. Ce texte a été conservé.', other: '{count} cellules contiennent du texte après leur guillemet fermant. Ce texte a été conservé.' }),
+      blankLines: p({ one: '{count} ligne vide a été ignorée.', other: '{count} lignes vides ont été ignorées.' }),
+      formulas: p({ one: '{count} cellule de texte commence comme une formule et un tableur pourrait l’exécuter. Activez « Neutraliser les formules » pour l’éviter.', other: '{count} cellules de texte commencent comme des formules et un tableur pourrait les exécuter. Activez « Neutraliser les formules » pour l’éviter.' }),
+      guarded: p({ one: 'Une apostrophe a été ajoutée devant {count} cellule de texte qui commence comme une formule.', other: 'Une apostrophe a été ajoutée devant {count} cellules de texte qui commencent comme des formules.' }),
+      file: 'converti',
+    },
+
+    typescript: {
+      style: 'Déclarer comme',
+      interfaceTitle: 'Écrire chaque objet comme une interface',
+      typeTitle: 'Écrire chaque objet comme un alias de type',
+      root: 'Nom racine',
+      rootTitle: 'Le nom du type pour tout le document. Il est converti en PascalCase.',
+      export: 'Exporter',
+      exportTitle: 'Place export devant chaque déclaration, pour que d’autres fichiers puissent l’importer.',
+      outputLabel: 'Sortie TypeScript',
+      tooLarge: 'Ce document est trop volumineux ou trop imbriqué pour être décrit par des types.',
+      types: p({ one: '{count} type', other: '{count} types' }),
+    },
+
+    encode: {
+      encode: 'Encoder',
+      decode: 'Décoder',
+      encoded: 'Encodé',
+      decoded: 'Décodé',
+      working: 'Conversion…',
+      held: 'Gardé en mémoire et non affiché ici. Effacez pour saisir autre chose.',
+      pasted: 'Texte collé',
+      preview: 'Affichage des {shown} premiers caractères sur {total}. Copier et Télécharger les donnent tous.',
+      notSaved: 'Votre saisie n’est pas enregistrée dans ce navigateur. Recharger la page l’efface.',
+      tooLarge: 'C’est plus de {size}, le maximum que cet outil peut convertir.',
+      failed: 'La conversion a échoué. Le fichier a peut-être été déplacé ou modifié, ou la mémoire ne suffit pas.',
+      encodedFile: 'encode',
+      decodedFile: 'decode',
+    },
+
+    base64: {
+      plainTitle: 'Texte ou fichier',
+      urlSafe: 'Compatible URL',
+      urlSafeTitle: 'Utilise - et _ au lieu de + et /, pour que le résultat puisse aller dans une URL ou un nom de fichier.',
+      padding: 'Remplissage',
+      paddingTitle: 'Complète le dernier groupe avec des =. Certains systèmes, comme JWT, les omettent.',
+      wrap: '76 colonnes',
+      wrapTitle: 'Passe à la ligne tous les 76 caractères, comme dans les e-mails.',
+      dataUri: 'URI de données',
+      dataUriTitle: 'Écrit un fichier comme URI data: utilisable en HTML ou en CSS. Chargez d’abord un fichier.',
+      placeholderEncode: 'Tapez ou collez du texte, ou déposez un fichier',
+      placeholderDecode: 'Collez du Base64 ou une URI data:',
+      idleEncode: 'Saisissez du texte ou déposez un fichier pour commencer',
+      idleDecode: 'Collez du Base64 pour commencer',
+      badCharacter: 'Ligne {line}, colonne {column} : {character} n’est pas un caractère Base64',
+      badLength: 'Ligne {line}, colonne {column} : il reste un caractère seul à la fin. L’entrée est sans doute tronquée.',
+      afterPadding: 'Ligne {line}, colonne {column} : il y a encore des données après le = qui marque la fin',
+      notBase64Uri: 'Cette URI data: utilise l’encodage pour cent, pas Base64. Décodez la partie après la virgule avec l’outil URL.',
+      binaryStatus: 'Pas du texte UTF-8',
+      binary: 'Le résultat fait {size} et n’est pas du texte UTF-8. Il n’est donc pas affiché ici.',
+      looksLike: 'Cela ressemble à un fichier {type}.',
+      downloadBytes: 'Télécharger le fichier',
+      replaced: p({ one: '{count} caractère abîmé n’a pas pu être encodé et a été remplacé par �.', other: '{count} caractères abîmés n’ont pas pu être encodés et ont été remplacés par �.' }),
+      fromDataUri: 'Lu dans une URI data: de type {type}.',
+      fromPem: 'Lu dans un bloc PEM : {label}. Les lignes BEGIN et END ont été laissées de côté, et ce qui suit a été ignoré.',
+      fromBasic: 'Le mot Basic placé devant a été laissé de côté.',
+      mixed: 'L’entrée mélange l’alphabet standard et l’alphabet compatible URL. Elle a été décodée, mais elle est peut-être abîmée.',
+      strayBits: 'Le dernier caractère contient des bits qui n’appartiennent à aucun octet. Ils ont été ignorés, mais la fin de l’entrée est peut-être abîmée.',
+      nulls: p({ one: 'Le résultat contient {count} octet nul. C’est peut-être un fichier binaire ou du texte UTF-16. Télécharger donne les octets exacts.', other: 'Le résultat contient {count} octets nuls. C’est peut-être un fichier binaire ou du texte UTF-16. Télécharger donne les octets exacts.' }),
+    },
+
+    url: {
+      plainTitle: 'Texte ou URL',
+      scope: 'Que convertir',
+      component: 'Composant',
+      full: 'URL entière',
+      componentEncodeTitle: 'Pour une valeur dans une URL. Échappe tout ce qui a un sens dans une URL, comme encodeURIComponent.',
+      fullEncodeTitle: 'Pour une URL entière. Laisse intacts / ? & = # et les caractères semblables, comme encodeURI.',
+      componentDecodeTitle: 'Décode toutes les séquences, comme decodeURIComponent.',
+      fullDecodeTitle: 'Conserve des séquences comme %2F et %26, pour que l’URL garde son sens, comme decodeURI.',
+      plus: '+ comme espace',
+      plusTitle: 'Écrit ou lit une espace comme un +, à la manière des formulaires HTML. Pour un composant seulement.',
+      placeholderEncode: 'Tapez ou collez du texte ou une URL',
+      placeholderDecode: 'Collez une valeur ou une URL encodée',
+      idleEncode: 'Saisissez du texte ou une URL pour commencer',
+      idleDecode: 'Collez du texte encodé pour commencer',
+      badPercent: 'Ligne {line}, colonne {column} : « {found} » n’est pas une séquence complète. Un % doit être suivi de deux chiffres hexadécimaux. Un simple signe pour cent s’écrit %25.',
+      badUtf8: 'Ligne {line}, colonne {column} : la séquence qui commence par {found} n’est pas de l’UTF-8 valide. Le texte a peut-être été encodé en Latin-1, ou tronqué.',
+      badSurrogate: 'Ligne {line}, colonne {column} : {found} est une moitié de caractère et ne peut pas être encodé',
+      alreadyEncoded: p({ one: 'L’entrée contient déjà {count} séquence, dont le % a été encodé à nouveau en %25. Si l’entrée était déjà encodée, décodez-la plutôt.', other: 'L’entrée contient déjà {count} séquences, dont chaque % a été encodé à nouveau en %25. Si l’entrée était déjà encodée, décodez-la plutôt.' }),
+      breakdownTitle: 'Parties de cette URL',
+      address: 'Adresse',
+      path: 'Chemin',
+      fragment: 'Fragment',
+      parameters: p({ one: '{count} paramètre', other: '{count} paramètres' }),
+      formNote: 'Un + est lu comme une espace',
+      noName: '(sans nom)',
+      noValue: 'aucune valeur',
+      empty: 'vide',
+      unreadable: 'Contient une séquence % abîmée ; affiché tel qu’il était écrit.',
+      notListed: p({ one: '{count} autre paramètre n’est pas listé.', other: '{count} autres paramètres ne sont pas listés.' }),
     },
 
     diff: {
@@ -573,7 +768,7 @@ export const fr: UIStrings = {
       keyAria: 'Clé de signature',
       base64Secret: 'Le secret est en base64url',
       base64SecretTitle:
-        'Décoder le secret depuis base64url avant de l’utiliser comme matériau de clé',
+        'Décoder le secret depuis base64url avant de l’utiliser comme matériel de clé',
       keyNeverStored:
         'La clé est utilisée puis abandonnée — jamais enregistrée dans ce navigateur, jamais envoyée nulle part.',
       keyIsDangerous:
@@ -583,12 +778,12 @@ export const fr: UIStrings = {
         'Signer même si le secret est plus court que ce qu’exige la RFC 7518 — pour reproduire un jeton faible',
       sampleSecretHint: 'L’exemple est signé avec `{secret}`.',
 
-      claimsTitle: 'Claims temporelles',
+      claimsTitle: 'Claims temporels',
       stamp: 'Horodater',
       stampTitle: 'Écrire iat, exp et nbf dans la charge utile à partir de cet instant',
       expiresIn: 'Expire dans',
       includeNotBefore: 'Définir aussi nbf',
-      includeNotBeforeTitle: 'Ajouter une claim « pas avant », réglée sur maintenant',
+      includeNotBeforeTitle: 'Ajouter un claim « pas avant », réglé sur maintenant',
       expiryPresets: {
         '15m': '15 minutes',
         '1h': '1 heure',
@@ -732,7 +927,7 @@ export const fr: UIStrings = {
       fixRepeatedWordsTitle: 'Fusionner un mot doublé par accident, comme « le le »',
       spaceAfterPunctuation: 'Espace après la ponctuation',
       spaceAfterPunctuationTitle:
-        'Ajouter l’espace manquant après une virgule ou un point — jamais dans les nombres, les URL ou e.g.',
+        'Ajouter l’espace manquante après une virgule ou un point — jamais dans les nombres, les URL ou e.g.',
       removeSpaceBeforePunctuation: 'Espace avant la ponctuation',
       /* En français cette règle *pose* l’espace insécable au lieu de la retirer
          — c’est la même case, avec le comportement de la langue. */
@@ -740,7 +935,7 @@ export const fr: UIStrings = {
         'Poser l’espace insécable avant ; : ! ? et la retirer avant la virgule et le point',
       smartQuotes: 'Guillemets typographiques',
       smartQuotesTitle:
-        'Transformer les guillemets droits en guillemets courbes ; le code entre accents graves est ignoré',
+        'Transformer les guillemets droits en guillemets typographiques ; le code entre accents graves est ignoré',
 
 
       changesTitle: 'Ce qui a changé',

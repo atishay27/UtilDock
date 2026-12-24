@@ -444,6 +444,40 @@ export function Toggle({
   );
 }
 
+/** Two or three choices of which exactly one is on, all of them visible. */
+export function Segmented<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: T;
+  onChange: (value: T) => void;
+  options: { value: T; text: string; title?: string }[];
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex border border-scribe-strong">
+      {options.map((option, index) => (
+        <button
+          key={option.value}
+          type="button"
+          onClick={() => onChange(option.value)}
+          aria-pressed={option.value === value}
+          title={option.title}
+          className={`ud-legend px-3 py-1.5 whitespace-nowrap transition-colors ${index > 0 ? 'border-l border-scribe-strong' : ''} ${
+            option.value === value
+              ? 'bg-cherry text-on-cherry'
+              : 'bg-anvil text-temper hover:text-chalk'
+          }`}
+        >
+          {option.text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 interface PanelProps {
   title: ReactNode;
   /** Small engraved word beside the title — which end of the process this is. */
@@ -626,13 +660,19 @@ export function Gauge({ label, value }: { label: string; value: ReactNode }) {
 
 export function FileButton({
   onText,
+  onFile,
   label,
   title,
+  accept = '.json,.jsonc,.txt,application/json,text/plain',
 }: {
-  onText: (text: string, filename: string) => void;
   label: string;
   title: string;
-}) {
+  accept?: string;
+} & (
+  | { onText: (text: string, filename: string) => void; onFile?: never }
+  /** For a tool that needs the file itself and not its text. */
+  | { onFile: (file: File) => void; onText?: never }
+)) {
   return (
     <label
       className="ud-legend inline-flex cursor-pointer items-center gap-1.5 border border-scribe-strong bg-anvil px-2.5 py-1.5 text-chalk transition-colors hover:border-cherry hover:text-cherry"
@@ -642,12 +682,13 @@ export function FileButton({
       {label}
       <input
         type="file"
-        accept=".json,.jsonc,.txt,application/json,text/plain"
+        accept={accept}
         className="sr-only"
         onChange={(event) => {
           const file = event.target.files?.[0];
           if (!file) return;
-          void file.text().then((text) => onText(text, file.name));
+          if (onFile) onFile(file);
+          else void file.text().then((text) => onText(text, file.name));
           event.target.value = '';
         }}
       />
@@ -679,5 +720,24 @@ export function CopyButton({
     >
       {copied ? copiedLabel : label}
     </Button>
+  );
+}
+
+/** What a result panel says when there is nothing to list: waiting, or all clear. */
+export function Empty({ icon, children }: { icon: 'check' | 'check-shield'; children: ReactNode }) {
+  const ok = icon === 'check';
+  return (
+    <div className="grid h-full place-items-center p-6 text-center">
+      <div>
+        <span
+          className={`mx-auto grid size-11 place-items-center border ${
+            ok ? 'border-sound/40 bg-sound/10 text-sound' : 'border-scribe bg-anvil-lit text-faint'
+          }`}
+        >
+          <Icon name={icon} size={20} />
+        </span>
+        <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-temper">{children}</p>
+      </div>
+    </div>
   );
 }

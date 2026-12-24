@@ -50,6 +50,15 @@ class Stuck {
 const QUOTES: Record<string, string> = { '"': '"', "'": "'", '“': '””', '”': '”', '‘': '’', '’': '’' };
 const NUMBER = /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/;
 const PLAIN = /^(true|false|null|-?\d+(\.\d+)?)$/;
+/** A Map, because a plain object also answers to words like `constructor`. */
+const LITERALS = new Map([
+  ['True', 'true'],
+  ['TRUE', 'true'],
+  ['False', 'false'],
+  ['FALSE', 'false'],
+  ['None', 'null'],
+  ['NULL', 'null'],
+]);
 
 function tokenize(text: string): Token[] {
   const tokens: Token[] = [];
@@ -64,6 +73,8 @@ function tokenize(text: string): Token[] {
   while (at < text.length) {
     const char = text[at]!;
     if (/\s/.test(char)) {
+      // A no-break space or a byte order mark is not JSON whitespace. Say where.
+      if (!' \t\r\n'.includes(char)) throw new Stuck(at);
       newlineBefore ||= char === '\n';
       at++;
     } else if (text.startsWith('//', at)) {
@@ -108,10 +119,27 @@ export function repairJson(source: string): RepairResult {
     return { ok: false, line, column };
   };
 
+  /* Every fix needs its line, and a big document can need a hundred thousand:
+     counting from the top each time would take minutes. */
+  const lineStarts = [0];
+  for (let at = source.indexOf('\n'); at !== -1; at = source.indexOf('\n', at + 1)) {
+    lineStarts.push(at + 1);
+  }
+  const lineAt = (at: number) => {
+    let low = 0;
+    let high = lineStarts.length;
+    while (high - low > 1) {
+      const middle = (low + high) >> 1;
+      if (lineStarts[middle]! <= at) low = middle;
+      else high = middle;
+    }
+    return low + 1;
+  };
+
   const fixes: Fix[] = [];
   const edits: { from: number; to: number; insert: string }[] = [];
   const fix = (at: number, kind: FixKind, detail = '', guess = false) =>
-    fixes.push({ kind, detail, guess, line: offsetToPosition(source, at).line });
+    fixes.push({ kind, detail, guess, line: lineAt(at) });
 
   /** Rewrite a quoted string as a JSON one, noting why it had to change. */
   const string = (token: Token) => {
@@ -153,15 +181,19 @@ export function repairJson(source: string): RepairResult {
     if (NUMBER.test(word) || /^(true|false|null)$/.test(word)) return;
 
     let insert: string;
-    const literal = { True: 'true', False: 'false', None: 'null', TRUE: 'true', FALSE: 'false', NULL: 'null' }[word];
+    const literal = LITERALS.get(word);
     if (literal) {
       insert = literal;
       fix(token.from, 'literal', `${word} → ${literal}`);
     } else if (/^(undefined|NaN|-?Infinity)$/.test(word)) {
       insert = 'null';
       fix(token.from, 'nonfinite', word, true);
-    } else if (/^\+?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(word) && !/^\+?0\d/.test(word)) {
-      insert = String(Number(word));
+    } else if (/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(word) && !/^[+-]?0\d/.test(word)) {
+      // Edited as text: going through Number would round a long one.
+      insert = word
+        .replace(/^\+/, '')
+        .replace(/^(-?)\./, '$10.')
+        .replace(/\.(?=$|[eE])/, '');
       fix(token.from, 'number', `${word} → ${insert}`);
     } else {
       insert = JSON.stringify(word);
@@ -206,6 +238,11 @@ export function repairJson(source: string): RepairResult {
         state = 'value';
       } else {
         // The start of a key or a value.
+        /* Text touching a closing quote, as in `"say "hi" now"`, is a quote
+           nobody escaped. A comma there would split one string into two. */
+        if (!char && previous?.type === 'string' && token.from === previous.to) {
+          return fail(previous.to - 1);
+        }
         if (state === 'next') {
           insert('comma', !token.newlineBefore);
           state = inside();

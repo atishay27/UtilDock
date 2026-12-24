@@ -8,11 +8,13 @@
  */
 
 import { collectStats, parseJson } from './parse';
-import { toStrictJson } from './comments';
+import { analyse, toStrictJson } from './comments';
 import { repairJson, type RepairResult } from './repair';
 import type { Extras, JsonError, JsonStats } from './types';
 import { formatWithComments } from './formatComments';
 import { formatJson, minifyJson, stripNulls, type IndentStyle } from './format';
+import { convertCsv, type CsvOptions, type CsvResult } from './csv';
+import { toTypeScript, type TypeScriptOptions, type TypeScriptResult } from './typescript';
 import { diffJson, type DiffResult } from './diff';
 import { validate, type ValidationResult } from './validate';
 
@@ -22,7 +24,12 @@ export type Request =
   | { op: 'minify'; text: string; sortKeys: boolean; removeNulls?: boolean }
   | { op: 'validate'; text: string; schema?: string }
   | { op: 'strict'; text: string }
-  | { op: 'repair'; text: string }
+  /* `strict` also removes the comments and trailing commas a repair leaves in
+     place. `extras` counts them either way. */
+  | { op: 'repair'; text: string; strict?: boolean }
+  /* One op for both directions, so a reply for the old one is dropped. */
+  | { op: 'csv'; text: string; options: CsvOptions }
+  | { op: 'typescript'; text: string; options: TypeScriptOptions }
   /* `withRows` asks for the full aligned row model. The comparator draws its
      own comparison in CodeMirror and wants only the verdict and the counts, so
      it leaves this off — on a large pair the rows are tens of thousands of
@@ -43,7 +50,9 @@ export type Response =
   | { op: 'minify'; ok: false; error: JsonError }
   | { op: 'validate'; ok: true; result: ValidationResult }
   | { op: 'strict'; ok: true; output: string }
-  | { op: 'repair'; ok: true; result: RepairResult }
+  | { op: 'repair'; ok: true; result: RepairResult; extras: Extras }
+  | { op: 'csv'; ok: true; result: CsvResult }
+  | { op: 'typescript'; ok: true; result: TypeScriptResult }
   | { op: 'diff'; ok: true; result: DiffResult }
   | { op: 'diff'; ok: false; side: 'left' | 'right'; error: JsonError };
 
@@ -102,8 +111,25 @@ export function runOperation(request: Request): Response {
     case 'strict':
       return { op: 'strict', ok: true, output: toStrictJson(request.text) };
 
-    case 'repair':
-      return { op: 'repair', ok: true, result: repairJson(request.text) };
+    case 'repair': {
+      const result = repairJson(request.text);
+      const extras: Extras = { comments: 0, trailingCommas: 0 };
+      if (result.ok) {
+        const found = analyse(result.output);
+        extras.comments = found.comments.length;
+        extras.trailingCommas = found.trailingCommas.length;
+        if (request.strict && (extras.comments || extras.trailingCommas)) {
+          result.output = toStrictJson(result.output);
+        }
+      }
+      return { op: 'repair', ok: true, result, extras };
+    }
+
+    case 'csv':
+      return { op: 'csv', ok: true, result: convertCsv(request.text, request.options) };
+
+    case 'typescript':
+      return { op: 'typescript', ok: true, result: toTypeScript(request.text, request.options) };
 
     case 'validate':
       return { op: 'validate', ok: true, result: validate(request.text, request.schema) };

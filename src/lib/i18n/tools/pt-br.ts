@@ -2,7 +2,7 @@ import type { CategoryCopyOverrides, ToolCopyOverrides } from './types';
 
 export const categoriesPtbr: CategoryCopyOverrides = {
   json: {
-    blurb: 'Leia, verifique, compare e remodele JSON sem sair da página.',
+    blurb: 'Leia, verifique, corrija, compare e remodele JSON sem sair da página.',
   },
   jwt: {
     blurb: 'Leia o que um token está declarando e confira que ele foi mesmo assinado.',
@@ -10,6 +10,10 @@ export const categoriesPtbr: CategoryCopyOverrides = {
   text: {
     name: 'Texto',
     blurb: 'Meça um texto e deixe-o em ordem.',
+  },
+  encode: {
+    name: 'Codificação',
+    blurb: 'Coloque textos, arquivos e URLs em uma forma segura para transmitir, e leia-os de volta.',
   },
 };
 
@@ -131,6 +135,48 @@ export const toolsPtbr: ToolCopyOverrides = {
     ],
   },
 
+  'json-fix': {
+    name: 'Corretor JSON',
+    tagline: 'Conserte JSON com erros e veja cada alteração',
+    does: ['Aspas e vírgulas', 'Chaves sem aspas', 'Literais do Python', 'Cada alteração listada'],
+    title: 'Corrigir JSON — conserte JSON inválido online',
+    description:
+      'Corrija JSON grátis online: aspas, vírgulas, chaves sem aspas e colchetes não fechados, com cada alteração listada. Roda no seu navegador.',
+    overview:
+      'Um corretor de JSON que mostra o que faz. Cole um documento que não pode ser analisado e a versão corrigida aparece ao lado, com uma lista de cada alteração, a linha em que foi feita e uma marca em tudo o que precisou ser suposto. Se não for possível seguir o documento, nada é alterado e você fica sabendo onde está o problema. O reparo roda nesta aba, então o documento nunca é enviado.',
+    faqs: [
+      {
+        q: 'Que erros de JSON ele consegue corrigir?',
+        a: 'Aspas simples ou tipográficas, chaves e texto sem aspas, vírgulas e dois-pontos faltando, vírgulas duplicadas, e True, False e None do Python. Ele também escapa quebras de linha, tabulações e barras invertidas soltas dentro de strings, reescreve números como .5 ou +1, transforma NaN, Infinity e undefined em null e fecha colchetes e chaves que ficaram abertos no fim do documento.',
+      },
+      {
+        q: 'O que ele não consegue corrigir?',
+        a: 'Em geral, uma aspa faltando, uma chave sem valor, colchetes que não combinam ou qualquer coisa fora do documento em si, como um bloco de código Markdown, uma chamada de função em volta ou um segundo valor JSON depois dele. Nesses casos ele não muda nada e informa a linha e a coluna em que parou.',
+      },
+      {
+        q: 'Posso confiar no JSON corrigido?',
+        a: 'O resultado sempre pode ser analisado, mas isso não prova que diz o que o autor queria. As alterações baseadas em suposição ficam marcadas: confira essas primeiro. Dois erros passam fácil: aspas sem escape dentro de uma string podem ser lidas como o início de uma nova chave, e um caminho do Windows como C:\\temp já contém um escape válido, \\t, então continua sendo uma tabulação.',
+      },
+      {
+        q: 'O que acontece com comentários e vírgulas finais?',
+        a: 'Eles são removidos do resultado e contados, porque o JSON estrito não permite nenhum dos dois. Desative “Tornar estrito” para mantê-los, por exemplo em um tsconfig.json.',
+      },
+      {
+        q: 'Meu JSON é enviado para ser corrigido?',
+        a: 'Não. O reparo é um conjunto de regras fixas em JavaScript que roda na sua própria aba. Nenhum servidor nem modelo de IA participa, e funciona com a rede desconectada.',
+      },
+    ],
+    keywords: [
+      'corrigir json',
+      'consertar json',
+      'corrigir json online',
+      'reparar json',
+      'json repair',
+      'corrigir json inválido',
+      'fix json',
+    ],
+  },
+
   'json-diff': {
     name: 'Comparador JSON',
     tagline: 'Veja o que realmente mudou entre dois documentos',
@@ -173,6 +219,96 @@ export const toolsPtbr: ToolCopyOverrides = {
     ],
   },
 
+  'json-csv': {
+    name: 'Conversor JSON CSV',
+    tagline: 'Converta JSON em CSV, ou CSV em JSON',
+    does: ['Nas duas direções', 'Objetos aninhados achatados', 'Números exatos', 'Vírgula, ponto e vírgula ou tab'],
+    title: 'Converter JSON para CSV, e CSV para JSON',
+    description:
+      'Converta JSON para CSV e CSV para JSON grátis online. Achata objetos aninhados e preserva números longos e zeros à esquerda. Roda no navegador.',
+    overview:
+      'Um conversor que funciona nas duas direções e não muda seus dados em silêncio. O JSON vira uma tabela com uma linha por objeto, e um arquivo CSV vira uma lista de objetos. IDs longos mantêm todos os dígitos, zeros à esquerda permanecem, e o que precisou ser renomeado ou ignorado é informado junto do resultado. A conversão roda nesta aba, então o documento nunca é enviado.',
+    faqs: [
+      {
+        q: 'Como um JSON aninhado vira CSV?',
+        a: 'Objetos aninhados são achatados em colunas com ponto: {"customer": {"city": "Paris"}} vira uma coluna chamada customer.city. Uma lista dentro de uma linha é escrita como JSON em uma única célula. Toda chave encontrada em qualquer objeto ganha uma coluna, na ordem em que aparece pela primeira vez.',
+      },
+      {
+        q: 'Ele altera números longos ou zeros à esquerda?',
+        a: 'Não. Os números do JSON são copiados dígito por dígito. A partir de CSV, uma coluna só vira numérica se todas as células preenchidas forem números que podem ser escritos de volta exatamente iguais. Uma coluna com 007, +91, 1.50, 1e5 ou um inteiro grande demais para o JavaScript continua como texto. Você também pode desativar a detecção de tipos.',
+      },
+      {
+        q: 'O que se perde na conversão?',
+        a: 'O CSV não informa o tipo de um valor. Null, uma string vazia e uma chave ausente viram uma célula vazia, e o texto "5" fica igual ao número 5. Na volta para JSON, colunas com ponto continuam como chaves planas do tipo customer.city, e listas continuam como texto.',
+      },
+      {
+        q: 'O que acontece com um arquivo CSV bagunçado?',
+        a: 'Linhas curtas demais ficam sem as chaves que faltam, e células a mais ganham colunas próprias. Nomes de coluna repetidos ou vazios são trocados, e linhas em branco são ignoradas. Tudo isso é informado acima do resultado. Uma célula entre aspas que nunca é fechada é um erro, mostrado com linha e coluna.',
+      },
+      {
+        q: 'É seguro abrir o CSV no Excel ou em outra planilha?',
+        a: 'Uma célula que começa com =, +, - ou @ pode ser executada como fórmula. O conversor avisa quando encontra texto assim, e “Neutralizar fórmulas” coloca um apóstrofo na frente. O Excel também arredonda números com mais de 15 dígitos e remove zeros à esquerda ao abrir um CSV diretamente. Para evitar isso, importe o arquivo, escolha UTF-8 e defina essas colunas como texto.',
+      },
+      {
+        q: 'Meus dados são enviados?',
+        a: 'Não. A conversão é JavaScript rodando em um Web Worker na sua própria aba. Nenhum servidor participa, e ela funciona com a rede desconectada.',
+      },
+    ],
+    keywords: [
+      'json para csv',
+      'csv para json',
+      'converter json para csv',
+      'converter csv para json',
+      'conversor json csv',
+      'json to csv',
+    ],
+  },
+
+  'json-typescript': {
+    name: 'Conversor JSON TypeScript',
+    tagline: 'Transforme um documento JSON em tipos TypeScript',
+    does: ['Interfaces ou tipos', 'Chaves opcionais', 'Uniões e null', 'Formas iguais, um só tipo'],
+    title: 'Converter JSON para TypeScript — interfaces',
+    description:
+      'Converta JSON para TypeScript grátis online. Gera interfaces ou tipos com chaves opcionais, uniões e nomes legíveis. Roda no navegador.',
+    overview:
+      'Cole um documento JSON, como a resposta de uma API, e receba as declarações TypeScript enquanto digita. Cada objeto aninhado ganha um tipo com nome, os objetos de uma lista são reunidos em um só, e uma chave que só alguns têm é marcada como opcional. Os tipos dizem o que o documento mostra e nada mais. Eles são gerados nesta aba, então o documento nunca é enviado.',
+    faqs: [
+      {
+        q: 'Como ele decide que uma chave é opcional?',
+        a: 'Comparando objetos que estão no mesmo lugar, como os itens de uma lista. Se faltar em um deles uma chave que outro tem, a chave recebe um ponto de interrogação. Com um único objeto não há o que comparar, então todas as chaves são obrigatórias. Uma amostra maior gera tipos melhores.',
+      },
+      {
+        q: 'O que acontece com null, listas vazias e objetos vazios?',
+        a: 'Um valor que às vezes é null vira uma união como string | null, e um que é sempre null recebe o tipo null. Uma lista vazia vira unknown[] e um objeto vazio vira Record<string, unknown>, porque o documento não diz o que eles conteriam. Complete à mão ou cole um exemplo em que estejam preenchidos.',
+      },
+      {
+        q: 'Como os tipos são nomeados?',
+        a: 'Pela chave em que aparecem, em PascalCase, com os itens de uma lista no singular quando as regras do inglês permitem deduzi-lo: endpoints contém um Endpoint. Dois objetos com as mesmas chaves e tipos compartilham uma declaração, então billingAddress e shippingAddress viram Address. Um nome já ocupado, ou que o TypeScript já usa, como Date ou Record, recebe o nome do pai na frente ou um número no final.',
+      },
+      {
+        q: 'O que os tipos não conseguem me dizer?',
+        a: 'Tudo o que um único documento não mostra. Datas são strings em JSON e continuam como string, um campo de status vira string em vez de uma lista de valores permitidos, e um objeto usado como tabela de consulta é escrito chave por chave em vez de virar um Record. Os tipos também não verificam nada enquanto seu programa roda. Para verificar documentos, use um JSON Schema e o validador.',
+      },
+      {
+        q: 'Devo escolher interface ou type?',
+        a: 'Para descrever JSON, os dois funcionam quase igual. Uma interface pode ser estendida e dá mensagens de erro um pouco mais claras. Um alias de tipo não pode ser ampliado por acidente em outro lugar, e pode ser passado onde se espera um Record<string, unknown>. Se o seu projeto já usa um deles, escolha esse.',
+      },
+      {
+        q: 'Meu JSON é enviado?',
+        a: 'Não. Os tipos são gerados por JavaScript rodando em um Web Worker na sua própria aba. Nenhum servidor nem modelo de IA participa, e funciona com a rede desconectada.',
+      },
+    ],
+    keywords: [
+      'json para typescript',
+      'converter json para typescript',
+      'json to typescript',
+      'gerar interface typescript a partir de json',
+      'json para interface typescript',
+      'json to ts',
+    ],
+  },
+
   'jwt-decoder': {
     name: 'Decodificador JWT',
     tagline: 'Leia as claims de um token e prove sua assinatura',
@@ -186,11 +322,19 @@ export const toolsPtbr: ToolCopyOverrides = {
     description:
       'Decodificador JWT gratuito. Leia o cabeçalho, o payload e a expiração de um JSON Web Token, e verifique sua assinatura. Token e chave nunca saem do seu navegador.',
     overview:
-      'Um decodificador de JWT que divide um token nas suas três partes, decodifica o cabeçalho e o payload, e lista cada claim em palavras simples — com expiração, “não antes de” e data de emissão mostradas como datas reais em vez de segundos desde 1970. Ele também verifica a assinatura: cole o segredo compartilhado para um algoritmo HS ou uma chave pública para RS, PS ou ES, e a checagem roda na própria WebCrypto do seu navegador. Nem o token nem a chave são enviados a lugar nenhum, e a chave nem sequer é salva neste navegador.',
+      'Um decodificador de JWT que divide um token nas suas três partes, decodifica o cabeçalho e o payload, e lista cada claim em palavras simples — com expiração, “não antes de” e data de emissão mostradas como datas reais em vez de segundos desde 1970. Access tokens e ID tokens de um provedor OAuth 2.0 ou OpenID Connect também são JWTs, então são lidos aqui exatamente do mesmo jeito. Ele também verifica a assinatura: cole o segredo compartilhado para um algoritmo HS ou uma chave pública para RS, PS ou ES, e a checagem roda na própria WebCrypto do seu navegador. Nem o token nem a chave são enviados a lugar nenhum, e a chave nem sequer é salva neste navegador.',
     faqs: [
       {
         q: 'É seguro colar um JWT real neste decodificador?',
         a: 'Sim. O token é decodificado por JavaScript na sua própria aba e não existe backend para onde enviá-lo — desconecte da rede e o decodificador continua funcionando. Com JWTs isso importa mais do que com quase qualquer outro dado: um token é uma credencial viva, e colá-lo num site que o envia para um servidor entrega tudo aquilo que ele concede.',
+      },
+      {
+        q: 'Ele decodifica um access token, um ID token ou um bearer token?',
+        a: 'Normalmente, sim — esses nomes dizem para que um token serve, não como ele é construído. OAuth 2.0 e OpenID Connect não definem um formato próprio, então o access token e o ID token que a maioria dos provedores emite são JWTs comuns e são decodificados aqui como qualquer outro. Um prefixo Bearer copiado junto de um cabeçalho Authorization é removido para você, assim como aspas em volta e quebras de linha soltas. Refresh tokens são a exceção comum — veja a próxima pergunta.',
+      },
+      {
+        q: 'Meu access token não decodifica. O que há de errado?',
+        a: 'O mais provável é que seja um token opaco, e não um JWT. Nada no OAuth 2.0 exige que o cliente consiga ler um access token, e muitos provedores emitem um identificador aleatório que só significa algo para o emissor, que o resolve por um endpoint de introspecção de token. O formato é o teste rápido: um JWT são três segmentos base64url separados por pontos e quase sempre começa com eyJ. Se o seu não tem pontos, não há claims dentro para ler, e nenhum decodificador consegue inventá-las. Refresh tokens e tokens de sessão opacos se comportam da mesma forma por design — são feitos para ser apresentados, não inspecionados.',
       },
       {
         q: 'Decodificar um JWT significa que ele é válido?',
@@ -202,7 +346,7 @@ export const toolsPtbr: ToolCopyOverrides = {
       },
       {
         q: 'Minha chave ou meu segredo de assinatura ficam guardados?',
-        a: 'Não. Todas as outras ferramentas do site salvam sua entrada no localStorage para que um refresh não perca seu trabalho; a chave de verificação é deliberadamente excluída disso. Ela fica na memória, é usada para a checagem e some quando você sai da página.',
+        a: 'Não. A maioria das ferramentas do site salva sua entrada no localStorage para que um refresh não perca seu trabalho; a chave de verificação é deliberadamente excluída disso. Ela fica na memória, é usada para a checagem e some quando você sai da página.',
       },
       {
         q: 'Por que meu token aparece como expirado?',
@@ -233,7 +377,7 @@ export const toolsPtbr: ToolCopyOverrides = {
     description:
       'Codificador JWT gratuito. Monte um JSON Web Token com suas próprias claims e assine com HS, RS, PS ou ES. A chave nunca sai do seu navegador.',
     overview:
-      'Um codificador de JWT que produz um token de fato assinado, não um sósia em base64. Escreva o cabeçalho e o payload como JSON, escolha um algoritmo e cole o segredo compartilhado para um algoritmo HS ou uma chave privada PKCS#8 para RS, PS ou ES — a assinatura é calculada pela própria WebCrypto do seu navegador. Expiração, emissão e «não antes de» podem ser carimbados a partir de presets, então você nunca mais converte um epoch na mão.',
+      'Um codificador de JWT que produz um token de fato assinado, não um sósia em base64. Escreva o cabeçalho e o payload como JSON, escolha um algoritmo e cole o segredo compartilhado para um algoritmo HS ou uma chave privada PKCS#8 para RS, PS ou ES — a assinatura é calculada pela própria WebCrypto do seu navegador. Expiração, emissão e “não antes de” podem ser carimbados a partir de presets, então você nunca mais converte um epoch na mão.',
     faqs: [
       {
         q: 'É seguro colar uma chave de assinatura neste codificador?',
@@ -250,6 +394,10 @@ export const toolsPtbr: ToolCopyOverrides = {
       {
         q: 'Ele pode sobrescrever o algoritmo do meu cabeçalho?',
         a: 'Ele sempre escreve `alg` a partir do algoritmo que você escolheu, e isso é deliberado. Um cabeçalho que declara um algoritmo sobre uma assinatura feita com outro não é um token: é o ponto de partida da vulnerabilidade de JWT mais conhecida. Qualquer outro campo de cabeçalho que você escrever — `kid`, `cty`, o que for — é mantido exatamente como digitado.',
+      },
+      {
+        q: 'Como defino a expiração?',
+        a: 'Aperte um dos presets de expiração e `iat`, `exp` e, opcionalmente, `nbf` são carimbados no payload como segundos NumericDate, todos a partir do mesmo instante, para que não discordem nem por um segundo. Você também pode digitar os números; o codificador não exige os presets.',
       },
     ],
     keywords: [
@@ -276,7 +424,7 @@ export const toolsPtbr: ToolCopyOverrides = {
     description:
       'Contador de palavras e caracteres gratuito. Conta palavras, caracteres, frases e parágrafos enquanto você digita, com tempo de leitura. No seu navegador.',
     overview:
-      'Um contador de palavras que conta tudo de uma vez — palavras, caracteres com e sem espaços, frases, parágrafos, linhas e bytes UTF-8 — e se atualiza enquanto você digita. Ele também estima o tempo de leitura e de leitura em voz alta, acompanha os limites contra os quais as pessoas realmente escrevem, e lista as palavras que você mais usou. A contagem usa a segmentação de texto Unicode do próprio navegador, então japonês e chinês são contados por palavra em vez de aparecerem como uma única palavra enorme.',
+      'Um contador de palavras que conta tudo de uma vez — palavras, caracteres com e sem espaços, frases, parágrafos, linhas e bytes UTF-8 — e se atualiza enquanto você digita. Ele também estima o tempo de leitura e de leitura em voz alta, acompanha os limites contra os quais as pessoas realmente escrevem, e lista as palavras que você mais usou. A contagem usa a segmentação de texto Unicode do próprio navegador, então japonês e chinês são contados por palavra em vez de aparecerem como uma única palavra enorme, e contrações não são partidas em duas.',
     faqs: [
       {
         q: 'Como ele conta palavras em japonês ou chinês?',
@@ -284,7 +432,7 @@ export const toolsPtbr: ToolCopyOverrides = {
       },
       {
         q: 'O que conta como frase ou como parágrafo?',
-        a: 'A frase é decidida pelas regras Unicode de quebra de frase, de modo que «Dr. Smith foi a Washington D.C. ontem» é uma frase e não três, e o ponto ideográfico é reconhecido. Um parágrafo é um bloco separado por uma linha vazia; se o texto não tiver nenhuma linha vazia, cada linha não vazia conta como um.',
+        a: 'A frase é decidida pelas regras Unicode de quebra de frase, de modo que “Dr. Smith foi a Washington D.C. ontem” é uma frase e não três, e o ponto ideográfico é reconhecido. Um parágrafo é um bloco separado por uma linha vazia; se o texto não tiver nenhuma linha vazia, cada linha não vazia conta como um.',
       },
       {
         q: 'Como o tempo de leitura é calculado?',
@@ -293,6 +441,10 @@ export const toolsPtbr: ToolCopyOverrides = {
       {
         q: 'Meu texto é enviado para algum lugar?',
         a: 'Não. A contagem é JavaScript rodando na sua própria aba, dentro de um Web Worker para que um documento longo não congele a página. Desconecte da rede e ela continua funcionando. Isso importa mais do que parece em um contador de texto, já que o que as pessoas contam costumam ser rascunhos, cartas de apresentação e textos não publicados.',
+      },
+      {
+        q: 'Ele mostra a contagem de caracteres para o Twitter ou uma meta descrição?',
+        a: 'Sim. O painel de limites acompanha os tetos contra os quais as pessoas costumam escrever — uma publicação de 280 caracteres, um SMS de 160, um título de página de 60 e uma meta descrição de 155 — e mostra quanto espaço resta em cada um. Os dois números de SEO são aproximações, já que o Google corta pela largura renderizada, não pela contagem de caracteres.',
       },
     ],
     keywords: [
@@ -319,23 +471,27 @@ export const toolsPtbr: ToolCopyOverrides = {
     description:
       'Formatador e limpador de texto gratuito. Remova espaços extras e linhas duplicadas, mude maiúsculas e arrume a pontuação. Roda no seu navegador.',
     overview:
-      'Um formatador de texto que você conduz, e não um que decide por você. Cada operação é um interruptor — juntar espaços repetidos, tirar espaços no fim da linha, remover linhas duplicadas ou vazias, ordenar linhas, converter para maiúsculas, minúsculas, tipo título ou tipo frase, e arrumar a pontuação da prosa em inglês. Nada roda até você ligar, e a ferramenta informa exatamente o que cada interruptor mudou, então o resultado é algo para aceitar em vez de reler.',
+      'Um formatador de texto que você conduz, e não um que decide por você. Cada operação é um interruptor — juntar espaços repetidos, tirar espaços no fim da linha, remover linhas duplicadas ou vazias, ordenar linhas, converter para maiúsculas, minúsculas, tipo título ou tipo frase, e arrumar a pontuação. Nada roda até você ligar, e a ferramenta informa exatamente o que cada interruptor mudou, então o resultado é algo para aceitar em vez de reler.',
     faqs: [
       {
         q: 'Ele corrige gramática?',
         a: 'Não, e diz isso em vez de fingir. Correção gramatical de verdade — concordância, tempo verbal, escolha de artigo — precisa de um servidor ou de um modelo de linguagem em WebAssembly, e este site não tem backend e sua Content-Security-Policy não permite WebAssembly. O que ele faz no lugar é a camada mecânica que as pessoas normalmente querem dizer: palavras repetidas, espaços faltando depois da pontuação, espaços antes da pontuação, aspas retas e maiúsculas. Isso é tipografia, onde a resposta certa é uma regra e não um julgamento.',
       },
       {
-        q: 'O que «remover linhas duplicadas» mantém?',
+        q: 'O que “remover linhas duplicadas” mantém?',
         a: 'A primeira ocorrência de cada linha, na posição original, comparando a linha inteira de forma exata. Linhas vazias nunca são desduplicadas, já que são elas que separam os parágrafos e juntá-las reorganizaria o documento em um único bloco sem avisar.',
       },
       {
         q: 'Como o tipo título lida com siglas?',
-        a: 'Ele não as toca. Qualquer palavra com uma maiúscula depois da primeira letra — JSON, iPhone, McCarthy — passa intacta, porque deixá-la minúscula para recapitalizar a inicial transformaria JSON em Json. Palavras menores como «of» e «the» ficam em minúsculas, a não ser que abram ou fechem a linha.',
+        a: 'Ele não as toca. Qualquer palavra com uma maiúscula depois da primeira letra — JSON, iPhone, McCarthy — passa intacta, porque deixá-la minúscula para recapitalizar a inicial transformaria JSON em Json. As palavras menores do inglês, como “of” e “the”, só ficam em minúsculas na versão em inglês do site; aqui, toda palavra recebe maiúscula, porque essa lista não serve para o português.',
       },
       {
         q: 'Ele vai quebrar meu código, minhas URLs ou meus números decimais?',
-        a: 'As regras de pontuação foram escritas justamente para evitar isso. Nunca se insere espaço depois de uma vírgula ou dois-pontos seguidos de dígito, então 1,000 e 12:30 sobrevivem. O ponto só ganha espaço entre uma sequência minúscula e uma maiúscula, o que deixa e.g., Node.js, 3.14 e utildock.dev intactos. A regra de aspas tipográficas pula tudo que estiver entre crases.',
+        a: 'As regras de pontuação foram escritas justamente para evitar isso. Nunca se insere espaço depois de uma vírgula ou dois-pontos seguidos de dígito, então 1,5 e 12:30 sobrevivem. O ponto só ganha espaço entre uma sequência minúscula e uma maiúscula, o que deixa e.g., Node.js, 3.14 e utildock.dev intactos. A regra de aspas tipográficas pula tudo que estiver entre crases.',
+      },
+      {
+        q: 'Meu texto é enviado para algum lugar?',
+        a: 'Não. Cada transformação roda em um Web Worker dentro da sua própria aba, e não existe nenhum servidor nosso que pudesse receber o texto. Funciona com a rede desconectada.',
       },
     ],
     keywords: [
@@ -346,6 +502,100 @@ export const toolsPtbr: ToolCopyOverrides = {
       'mudar maiúsculas online',
       'remover linhas em branco online',
       'ordenar linhas alfabeticamente',
+    ],
+  },
+
+  base64: {
+    name: 'Codificar / decodificar Base64',
+    tagline: 'Converta texto ou um arquivo em Base64, ou de volta',
+    does: [
+      'Textos e arquivos',
+      'Padrão e seguro para URL',
+      'URIs de dados',
+      'Posição exata do erro',
+    ],
+    title: 'Codificar e decodificar Base64 online',
+    description: 'Codifique e decodifique Base64 grátis online, em texto e arquivos. Com UTF-8, Base64 seguro para URL e URIs data:. Roda no seu navegador.',
+    overview: 'Um conversor Base64 para textos e arquivos, nas duas direções. Acentos, emojis e qualquer escrita chegam intactos, uma entrada com erro é apontada com linha e coluna, e um resultado que não é texto é oferecido como arquivo em vez de aparecer como caracteres sem sentido. A conversão roda nesta aba, então nada é enviado.',
+    faqs: [
+      {
+        q: 'Base64 é criptografia?',
+        a: 'Não. Ele escreve os mesmos dados com 64 caracteres inofensivos, e qualquer pessoa pode desfazer isso sem chave. Uma senha em um cabeçalho Authorization do tipo Basic está praticamente legível. Use Base64 para passar dados por sistemas que só aceitam texto, nunca para escondê-los.',
+      },
+      {
+        q: 'Qual a diferença entre o Base64 padrão e o seguro para URL?',
+        a: 'Dois caracteres. O alfabeto padrão usa + e /, que têm significado próprio em uma URL. O seguro para URL usa - e _ no lugar, e muitas vezes omite o = do final. O decodificador lê os dois sem que você precise indicar qual é.',
+      },
+      {
+        q: 'O que o decodificador aceita?',
+        a: 'Os dois alfabetos, preenchimento ausente, espaços e quebras de linha. Também lê URIs data:, blocos PEM como certificados e um valor copiado com o prefixo Basic. Qualquer outra coisa é um erro, com linha e coluna. Ele não pula caracteres desconhecidos, porque o resultado sairia errado sem nenhum sinal.',
+      },
+      {
+        q: 'Por que meu resultado não é mostrado?',
+        a: 'Porque não é texto UTF-8. Pode ser uma imagem, um arquivo compactado, dados criptografados ou texto em uma codificação mais antiga, como Latin-1. Mostrado como texto, não faria sentido. Por isso você recebe o tamanho e um download com os bytes exatos.',
+      },
+      {
+        q: 'Qual pode ser o tamanho do arquivo?',
+        a: 'Até 100 MB. O trabalho é feito em um Web Worker, então a página continua respondendo, e um resultado longo é mostrado só em parte. Base64 é cerca de um terço maior que o original, então uma URI data: só faz sentido para arquivos pequenos.',
+      },
+      {
+        q: 'O que eu insiro é enviado ou salvo?',
+        a: 'Nem um nem outro. A conversão é JavaScript na sua própria aba e funciona com a rede desconectada. Como Base64 muitas vezes contém credenciais, a entrada também não é salva neste navegador: recarregar a página a apaga. Só as opções são lembradas.',
+      },
+    ],
+    keywords: [
+      'codificar base64',
+      'decodificar base64',
+      'base64 para texto',
+      'converter arquivo em base64',
+      'imagem para base64',
+      'base64 decode online',
+      'conversor base64',
+    ],
+  },
+
+  'url-encoder': {
+    name: 'Codificar / decodificar URL',
+    tagline: 'Codifique um valor ou uma URL, ou decodifique',
+    does: [
+      'Componente ou URL inteira',
+      '+ como espaço',
+      'Posição exata do erro',
+      'Parâmetros listados',
+    ],
+    title: 'Codificar e decodificar URL online',
+    description: 'Codifique e decodifique URLs grátis online. Converta um valor ou a URL inteira e leia os parâmetros da query. Roda no seu navegador.',
+    overview: 'Um codificador e decodificador de URL que deixa clara a pergunta de sempre: você está codificando um valor ou uma URL inteira? Ele segue as funções embutidas no JavaScript, diz onde está uma sequência % com erro e lista os parâmetros de uma URL de forma legível. A conversão roda nesta aba, então nada é enviado.',
+    faqs: [
+      {
+        q: 'Uso encodeURI ou encodeURIComponent?',
+        a: 'Para um valor que vai dentro de uma URL, use Componente, que funciona como encodeURIComponent. Ele também escapa &, = e /, então o valor não consegue quebrar a URL. Para uma URL completa que só contém espaços ou acentos, use URL inteira, que funciona como encodeURI e deixa esses caracteres como estão.',
+      },
+      {
+        q: 'Um espaço é %20 ou +?',
+        a: '%20 está certo em qualquer parte da URL. Um + só significa espaço em dados de formulário, o que inclui a maioria das query strings. Em um caminho, é um sinal de mais comum. Ligue “+ como espaço” quando trabalhar com dados de formulário. Um sinal de mais de verdade passa a ser escrito %2B.',
+      },
+      {
+        q: 'Por que meu texto não pode ser decodificado?',
+        a: 'Ou um % não é seguido de dois dígitos hexadecimais, como em “100% certo”, ou as sequências não são UTF-8. Por exemplo, %E9 é um é na antiga codificação Latin-1, enquanto UTF-8 escreve %C3%A9. A ferramenta dá a linha e a coluna da primeira.',
+      },
+      {
+        q: 'Por que aparece %2520 na minha URL?',
+        a: 'Ela foi codificada duas vezes. Um espaço virou %20, e depois o próprio % virou %25. Decodifique duas vezes para recuperar o espaço. Quando você codifica um texto que já contém sequências, a ferramenta avisa.',
+      },
+      {
+        q: 'Minha URL é enviada ou salva?',
+        a: 'Nem um nem outro. A conversão é JavaScript na sua própria aba, e a URL nunca é aberta. Como query strings muitas vezes contêm tokens, a entrada também não é salva neste navegador: recarregar a página a apaga. Só as opções são lembradas.',
+      },
+    ],
+    keywords: [
+      'codificar url',
+      'decodificar url',
+      'url encode online',
+      'url decode online',
+      'codificação por porcentagem',
+      'encodeuricomponent',
+      'parâmetros de url',
     ],
   },
 };
