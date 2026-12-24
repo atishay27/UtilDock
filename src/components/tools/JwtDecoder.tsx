@@ -4,7 +4,6 @@ import { Icon } from '../Icon';
 import { JsonEditor } from '../JsonEditor';
 import { Button, CopyButton, FileButton, Gauge, Panel, Status, Toggle } from '../ui';
 import { useDebounced, useFileDrop, usePersistentState } from '../../lib/hooks';
-import { trackEvent } from '../../lib/analytics';
 import {
   decodeToken,
   formatClaimValue,
@@ -86,15 +85,6 @@ export default function JwtDecoder({ lang, strings }: { lang: string; strings: I
 
   const decoded = useMemo(() => decodeToken(input), [input]);
   const token: DecodedToken | null = decoded.ok ? decoded.token : null;
-
-  /* One event, carrying the tool id and nothing else — the same contract the
-     JSON tools get from `useJsonWorker`, which this tool does not use. */
-  const reported = useRef(false);
-  useEffect(() => {
-    if (!token || reported.current) return;
-    reported.current = true;
-    trackEvent('tool_used', { tool_id: 'jwt-decoder' });
-  }, [token]);
 
   const signingInput = useMemo(() => {
     if (!token) return '';

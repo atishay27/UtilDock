@@ -31,17 +31,16 @@ component file, restart the dev server** or its classes will silently not be gen
 
 ## The rule that shapes everything
 
-No user *document* leaves the browser. There is no backend, no web font fetch, and the only
-third-party script is a Google Tag Manager container that is not loaded until a visitor grants
-consent. `public/_headers` allows Google's hosts and nothing else, so `connect-src` is an
-allowlist of two: this origin, and analytics.
+No user *document* leaves the browser, and nothing measures the visitor. There is no backend, no
+analytics, no cookies, no third-party script and no web font fetch. `public/_headers` names this
+origin and no other, so the browser blocks a script, image, font or `fetch` to anywhere else.
 
-This is weaker than it once was, and the weakening is deliberate — read the comment block in
-`public/_headers` and the header of `src/lib/analytics.ts` before touching either. The short
-version: the CSP used to make exfiltration *impossible*; it now makes it *blocked for every
-origin we have not named*, and "your document never leaves" is held by the code rather than by
-the browser. Any new origin must clear a high bar, and `/privacy` must change in the same commit —
-that page describes the mechanism precisely, and goes stale dangerously.
+Keep it that way. **Do not add an origin to the CSP, and do not add analytics of any kind,
+cookieless or first-party included.** Google Analytics was here behind a consent banner until
+December 2026 and was removed so that this guarantee has no exception; PRODUCT.md records why. CSP
+does not cover navigations or WebRTC, so no code may put document content in either. The one
+deliberate way out is a share link the visitor makes and sends. `/privacy` describes all of this
+precisely and goes stale dangerously: any change here changes that page in the same commit.
 
 Two consequences worth knowing before changing a dependency:
 
@@ -70,6 +69,11 @@ Astro 7 static output + React 19 islands + Tailwind 4 (CSS-first, no config file
   blanks them without moving any offset, so parse errors and schema markers still line up. A
   document that has them is never reported as plain "Valid JSON". `formatComments.ts` is a second
   formatter that keeps comments, and `src/lib/jsoncLanguage.ts` teaches the editor to skip them.
+- **Share links** (`src/lib/share.ts`, `src/components/Share.tsx`) carry the document in the URL
+  fragment, which browsers do not send to a server. The inline script at the top of
+  `BaseLayout.astro` takes it out of the address and hands it to the island.
+- `src/lib/json/repair.ts` — Smart fix. Edits the original text, lists every change, and changes
+  nothing if the result would not parse. Never persist or report its input anywhere.
 - `src/lib/text/` — the text tools follow the same worker arrangement: `ops.ts` is the protocol,
   `worker.ts` runs it, `src/lib/useTextWorker.ts` is the React side. `count.ts` segments by the
   *content's* detected language; `format.ts` and `typography.ts` follow the *page's* locale.
@@ -77,9 +81,8 @@ Astro 7 static output + React 19 islands + Tailwind 4 (CSS-first, no config file
   literal for the bundler to emit the chunk.
 - `src/lib/jwt/` — decoding, signing and verification, on the main thread with WebCrypto.
   `algorithms.ts` is the one algorithm table, shared so signing and verifying cannot drift apart.
-  Keys and secrets live only in React state: **never persist them** to `localStorage` or put them
-  in an analytics event. These modules return fault codes, not sentences, so islands can
-  translate them.
+  Keys and secrets live only in React state: **never persist them** to `localStorage`.
+  These modules return fault codes, not sentences, so islands can translate them.
 - `src/styles/global.css` — every colour is a `--fg-*` token declared twice (dark default, light
   override) and mapped into Tailwind via `@theme inline`. Components reference semantic names
   (`bg-anvil`, `text-temper`), never raw colours, so theming is a token swap. **Read DESIGN.md

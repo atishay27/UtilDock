@@ -37,20 +37,18 @@ Competitors *claim* client-side processing. UtilDock can prove it three ways a s
 accepts:
 
 - there is no backend to receive a document;
-- the shipped Content-Security-Policy is an allowlist. `default-src 'self'`, and the only other
-  origins named anywhere in it are Google's analytics hosts. A compromised dependency has nowhere
-  to send anything it has not already been granted;
+- the shipped Content-Security-Policy names this origin and no other. A compromised dependency has
+  nowhere to send a document, because the browser blocks the request;
 - the whole site works with the network disconnected, which no server-backed tool can fake.
 
 The differentiator is verifiability, not the claim. Anyone can assert "your data never leaves your
 browser"; the value here is that a skeptical reviewer can check it in under a minute — open the
-Network panel, use a tool, and watch what is and is not sent.
+Network panel, use a tool, and watch nothing be sent.
 
-**Be precise about what the CSP now does.** It once read `connect-src 'self'` alone, which made
-exfiltration of a pasted document *impossible*. It now makes it *blocked for every origin not
-named*, and the guarantee that no analytics event carries a document is held by how the tools are
-written rather than by a rule the browser enforces on our behalf. That is a real reduction and the
-positioning must not overstate it.
+**Be precise about what the CSP does.** With `connect-src 'self'` and no other host in any
+directive, the browser blocks scripts, images, fonts and background requests to every other origin.
+It does not govern a page navigating itself elsewhere, or WebRTC. Those are held by how the tools
+are written, so do not claim the browser makes exfiltration impossible.
 
 ## Operating Context
 
@@ -91,44 +89,31 @@ Confirmed as never-break, not launch stances:
   request, to any origin, for any reason. This is the commitment the whole product rests on, and it
   is the one that cannot be traded away. It is narrower than "nothing leaves the browser" — say the
   narrow thing, because the narrow thing is the one that is true.
-- **No CDN, no hosted fonts, no embeds.** Every font, icon, style and image is served from this
-  origin. The single third-party script on the site is the analytics container below, and it is not
-  requested at all without consent.
+- **Never analytics.** No measurement of visitors by us or by a third party, cookieless and
+  first-party kinds included.
+- **No CDN, no hosted fonts, no embeds, no third-party scripts.** Every font, icon, style, image
+  and script is served from this origin.
 
-### Analytics
+### Analytics: removed
 
-**The site runs Google Analytics 4, delivered through a Google Tag Manager container, gated behind
-consent.** This is current, deployed behaviour, not a plan. It exists for one purpose: to know
-which tools are actually used, so effort goes where it matters. It is not a growth-measurement
-programme and there are still no traffic targets.
+**The site has no analytics.** The commitment has changed twice, and the record is kept here rather
+than quietly deleted:
 
-How it is constrained, all of it load-bearing:
+- It first read *"No analytics script, of any kind, including cookieless ones."*
+- In August 2026 that was broken deliberately: Google Analytics 4, through a Google Tag Manager
+  container, gated behind consent, to learn which tools were used.
+- In December 2026 it was removed. The owner's requirement is that no JSON can ever be read by
+  anyone, "including us or third party". With Google's hosts in the CSP and a remotely configured
+  script on the page, that rested on configuration and care. Without them the browser enforces it.
 
-- **Nothing is requested from Google until the visitor consents.** This is stricter than standard
-  Consent Mode, which still pings Google on every page load while denied. Here the container is not
-  injected at all until a decision is stored, so declining — or ignoring the banner entirely —
-  leaves the site as same-origin as it was before analytics existed.
-- **Advertising signals are denied unconditionally** and are never raised by the consent flow, so a
-  tag added later in the GTM console cannot switch remarketing on.
-- **The CSP stays an allowlist.** Google's hosts are named explicitly; anything else added through
-  the GTM console is blocked by the browser without a commit to this repository.
-- **No analytics event carries document content.** Page views and standard web analytics only.
+The cost is accepted: we do not know which tools are used, and decide what to build without that.
 
-Two rules for anyone changing this:
-
-1. **Any new origin must clear the same bar**, and `/privacy` must change in the same commit. That
-   page describes the mechanism precisely and goes stale dangerously.
-2. **The privacy page follows the build.** Its analytics section and its consent control render
-   from `ANALYTICS_ENABLED`, so a build without the container describes a site without analytics
-   rather than describing one that is not there.
-
-This section previously read *"No analytics script, of any kind, including cookieless ones."* That
-commitment was broken deliberately, and the record of it is kept here rather than quietly deleted.
+`BaseLayout.astro` keeps a small script that deletes the old consent answer and `_ga` cookies from
+returning visitors' browsers. It can go from 2029, when the last of those cookies has expired.
 
 ### Required for the primary audience
 
-- Fully offline operation for the tools themselves (already true; analytics failing changes
-  nothing about whether a tool works).
+- Fully offline operation for the tools themselves (already true).
 - A plainly worded page stating what is stored, what is transmitted, and what the CSP forbids —
   something a developer can forward to a security team. `/privacy` does this.
 - **Publicly inspectable source.** Met: the repository is public at
@@ -154,10 +139,9 @@ commitment was broken deliberately, and the record of it is kept here rather tha
 ## Evidence on Hand
 
 Live at `https://utildock.dev`, but with no audience yet: there are no testimonials, no press, no
-reviews, and no traffic figures worth citing. Analytics has only just been switched on, and a
-number it produces is not evidence of anything until there is a meaningful amount of it.
+reviews, and no traffic figures: nothing measures visits.
 **Future work must not fabricate any of these** — no invented user counts, no "trusted by" claims,
-no fictional reviews, and no traffic numbers pulled from the GA4 property to dress up a page.
+no fictional reviews.
 
 What genuinely exists and can be shown:
 

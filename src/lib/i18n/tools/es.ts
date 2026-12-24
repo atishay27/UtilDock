@@ -238,7 +238,7 @@ export const toolsEs: ToolCopyOverrides = {
     faqs: [
       {
         q: '¿Es seguro pegar una clave de firma en este codificador?',
-        a: 'La clave se usa en tu propia pestaña y se descarta: nunca se guarda en el almacenamiento, nunca entra en un evento de analítica y no hay backend que pudiera recibirla. Dicho eso, una clave de firma es el secreto más peligroso de cualquier sistema que use JWT, porque quien la tenga puede acuñar tokens que tus servicios aceptarán. Para una clave de producción, generar los tokens en tu propio entorno sigue siendo mejor costumbre; esta herramienta está pensada para desarrollo, pruebas y aprendizaje.',
+        a: 'La clave se usa en tu propia pestaña y se descarta: nunca se guarda en el almacenamiento y no hay backend que pudiera recibirla. Dicho eso, una clave de firma es el secreto más peligroso de cualquier sistema que use JWT, porque quien la tenga puede acuñar tokens que tus servicios aceptarán. Para una clave de producción, generar los tokens en tu propio entorno sigue siendo mejor costumbre; esta herramienta está pensada para desarrollo, pruebas y aprendizaje.',
       },
       {
         q: '¿Con qué algoritmos puede firmar?',

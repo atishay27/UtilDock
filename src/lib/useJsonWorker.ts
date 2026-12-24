@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { Request, Response, ResponseFor } from './json/ops';
-import { trackEvent } from './analytics';
 
 /**
  * Lazily starts the JSON worker and exposes a promise-based `run`.
@@ -8,20 +7,12 @@ import { trackEvent } from './analytics';
  * Every call gets an id; only the newest reply for a given op is delivered, so
  * results from superseded keystrokes are dropped instead of flickering into the
  * UI out of order. The worker is terminated on unmount.
- *
- * Passing `toolId` also makes this the place a tool reports that it was used.
- * Every tool routes its work through here, so a request reaching the worker is
- * the one honest definition of use: something was in the editor and we did work
- * on it. It fires once per mount — the alternative is an event per keystroke,
- * which measures typing speed rather than usage and would swamp the property.
- * The event carries the tool's id and nothing else; see `trackEvent`.
  */
-export function useJsonWorker(toolId?: string) {
+export function useJsonWorker() {
   const workerRef = useRef<Worker | null>(null);
   const nextId = useRef(0);
   const pending = useRef(new Map<number, (response: Response) => void>());
   const latestByOp = useRef(new Map<string, number>());
-  const reported = useRef(false);
 
   const ensureWorker = useCallback(() => {
     if (workerRef.current) return workerRef.current;
@@ -57,11 +48,6 @@ export function useJsonWorker(toolId?: string) {
     <R extends Request>(request: R): Promise<ResponseFor<R['op']>> => {
       const worker = ensureWorker();
 
-      if (toolId && !reported.current) {
-        reported.current = true;
-        trackEvent('tool_used', { tool_id: toolId });
-      }
-
       const id = ++nextId.current;
       latestByOp.current.set(request.op, id);
 
@@ -73,7 +59,7 @@ export function useJsonWorker(toolId?: string) {
         worker.postMessage({ id, request });
       });
     },
-    [ensureWorker, toolId],
+    [ensureWorker],
   );
 
   return run;

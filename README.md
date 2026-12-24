@@ -19,12 +19,9 @@ Published in eight languages.
 ## Nothing you paste leaves your browser
 
 There is no backend. Every tool is JavaScript in your own tab, and the shipped
-Content-Security-Policy is an allowlist: `default-src 'self'`, with `connect-src` naming this
-origin and Google's analytics endpoints and nothing else. No ads, no accounts, no hosted fonts.
-
-The one third-party script is a Google Tag Manager container for counting page views. It is not
-loaded until a visitor grants consent, so declining makes zero third-party requests and sets no
-cookies. Details on [/privacy](https://utildock.dev/privacy/).
+Content-Security-Policy names this origin and no other, so the browser blocks scripts and
+background requests to anywhere else. No analytics, no cookies, no ads, no accounts, no hosted
+fonts. Details on [/privacy](https://utildock.dev/privacy/).
 
 Check it in one move: load a tool, go offline, keep using it.
 

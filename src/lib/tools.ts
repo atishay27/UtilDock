@@ -326,7 +326,7 @@ export const TOOLS: Tool[] = [
     faqs: [
       {
         q: 'Is it safe to paste a signing key into this encoder?',
-        a: 'The key is used in your own tab and dropped — never written to storage, never included in an analytics event, and there is no backend that could receive it. That said, a signing key is the most dangerous secret in any system that uses JWTs, because whoever holds it can mint tokens your services will accept. For a production key, generating tokens in your own environment is still the better habit; this tool is built for development, testing and learning.',
+        a: 'The key is used in your own tab and dropped — never written to storage, and there is no backend that could receive it. That said, a signing key is the most dangerous secret in any system that uses JWTs, because whoever holds it can mint tokens your services will accept. For a production key, generating tokens in your own environment is still the better habit; this tool is built for development, testing and learning.',
       },
       {
         q: 'Which algorithms can it sign with?',

@@ -52,7 +52,7 @@ export default function TextCounter({
   const [input, setInput] = usePersistentState('utildock:text-counter:input', '');
   const [result, setResult] = useState<CountPayload | null>(null);
 
-  const run = useTextWorker('text-counter');
+  const run = useTextWorker();
   const debouncedInput = useDebounced(input, 160);
   const number = useNumberFormat(lang);
 

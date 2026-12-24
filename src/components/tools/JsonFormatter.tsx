@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { JsonEditor, type Marker } from '../JsonEditor';
+import { Share } from '../Share';
 import { Button, CopyButton, FileButton, Panel, Select, Status, Toggle } from '../ui';
 import { useDebounced, useFileDrop, usePersistentState, downloadText } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
@@ -31,7 +32,7 @@ export default function JsonFormatter({
 }) {
   const s = strings.formatter;
   const c = strings.common;
-  const [input, setInput] = usePersistentState('utildock:json-formatter:input', '');
+  const [input, setInput, ready] = usePersistentState('utildock:json-formatter:input', '');
   const [indent, setIndent] = usePersistentState<IndentStyle>('utildock:json-formatter:indent', '2');
   const [sortKeys, setSortKeys] = usePersistentState('utildock:json-formatter:sort', false);
   const [removeNulls, setRemoveNulls] = usePersistentState(
@@ -47,7 +48,7 @@ export default function JsonFormatter({
 
   const [extras, setExtras] = useState<Extras | null>(null);
 
-  const run = useJsonWorker('json-formatter');
+  const run = useJsonWorker();
   const debouncedInput = useDebounced(input, 180);
 
   useEffect(() => {
@@ -104,6 +105,7 @@ export default function JsonFormatter({
         className="min-h-[300px]"
         actions={
           <>
+            <Share current={{ a: input }} onLoad={(d) => setInput(d.a)} ready={ready} strings={strings} />
             <FileButton onText={(text) => setInput(text)} label={c.load} title={c.loadTitle} />
             <Button icon="sparkle" onClick={() => setInput(SAMPLE_DOCUMENT)} title={c.sampleTitle}>
               {c.sample}

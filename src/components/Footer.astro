@@ -1,6 +1,5 @@
 ---
 import { CATEGORIES, TOOLS } from '../lib/tools';
-import { ANALYTICS_ENABLED } from '../lib/analytics';
 import { href, localizedCategory, localizedTool, t } from '../lib/i18n';
 import { DEFAULT_LOCALE, LOCALES, LOCALE_IDS, localizedPath, rootPath, type Locale } from '../lib/i18n/locales';
 import { fill } from '../lib/i18n/format';
@@ -155,14 +154,6 @@ const joiner = /[。．！？]\s*$/.test(ui.footer.tagline) ? '' : ' ';
         <a href={href('/privacy', locale)} class="transition-colors hover:text-chalk">
           {ui.footer.privacy}
         </a>
-        {/* Reopens the consent choice; the banner script owns the click. */}
-        {
-          ANALYTICS_ENABLED && (
-            <button type="button" data-consent-open class="transition-colors hover:text-chalk">
-              {ui.footer.analytics}
-            </button>
-          )
-        }
       </nav>
     </div>
   </div>

@@ -34,30 +34,9 @@ export const fr: UIStrings = {
     blurb: 'Gratuit, sans publicité, et tout tourne dans votre propre navigateur.',
     about: 'À propos',
     privacy: 'Confidentialité',
-    analytics: 'Analytique',
     copyright: '© {year} UtilDock',
     language: 'Langue',
     languageAria: 'Choisir une langue',
-  },
-
-  consent: {
-    region: 'Analytique',
-    heading: 'Analytique',
-    undecided:
-      'Nous aimerions utiliser Google Analytics pour compter les pages vues, afin de savoir quels outils méritent d’être améliorés. Cela dépose un cookie. Rien de ce que vous collez n’y figure jamais — votre JSON ne quitte pas cet onglet dans un cas comme dans l’autre.',
-    privacyPolicy: 'Politique de confidentialité',
-    whatItCollects: 'Ce qui est collecté',
-    currentlyOn: 'Actuellement activée',
-    granted:
-      'Google Analytics compte les pages vues dans ce navigateur. Rien de ce que vous collez n’y figure jamais.',
-    currentlyOff: 'Actuellement désactivée',
-    denied:
-      'Rien n’est demandé à Google depuis ce navigateur, et tout cookie d’analytique déjà écrit a été supprimé. Chaque outil fonctionne exactement pareil dans les deux cas.',
-    allow: 'Autoriser l’analytique',
-    decline: 'Non merci',
-    turnOff: 'La désactiver',
-    turnOn: 'L’activer',
-    close: 'Fermer',
   },
 
   tool: {
@@ -194,39 +173,25 @@ export const fr: UIStrings = {
       'UtilDock tourne entièrement dans votre navigateur. Aucun document que vous collez ne quitte jamais votre appareil — il n’existe aucun serveur qui pourrait le recevoir.',
     heading: 'Politique de confidentialité',
     updated: 'Dernière mise à jour : {date}',
-    updatedDate: 'août 2026',
+    updatedDate: 'décembre 2026',
     translationNote:
       'Ceci est une traduction fournie par commodité. En cas de divergence avec la version anglaise, c’est la version anglaise qui fait foi.',
-    lead: '**Rien de ce que vous collez dans UtilDock ne quitte jamais votre navigateur.** Chaque outil est du JavaScript qui tourne dans votre propre onglet. Votre JSON n’est jamais envoyé à un backend, jamais écrit dans un journal et jamais vu par nous — il n’existe aucun serveur de notre côté qui pourrait le recevoir.',
+    lead: '**Rien de ce que vous collez dans UtilDock ne quitte jamais votre navigateur.** Chaque outil est du JavaScript qui tourne dans votre propre onglet. Votre JSON n’est jamais envoyé à un backend, jamais écrit dans un journal et jamais vu par nous — il n’existe aucun serveur de notre côté qui pourrait le recevoir. La seule exception relève de votre choix : un lien de partage que vous créez et envoyez contient le document.',
     howHeading: 'Comment fonctionnent les outils',
     how: [
       'UtilDock est un site statique. Quand vous ouvrez un outil, votre navigateur télécharge un peu de HTML, de CSS et de JavaScript, et tout ce qui suit se passe localement. L’analyse, le formatage, la validation et la comparaison tournent tous dans votre onglet. Ouvrir un fichier avec le bouton **Charger** — ou le déposer sur la page — le lit depuis votre disque vers la mémoire ; ce n’est pas un envoi.',
       'Comme il n’y a pas de backend, le contenu sur lequel vous travaillez n’est jamais transmis, journalisé ni conservé où que ce soit. Vous pouvez vous déconnecter d’internet et les outils continuent de fonctionner.',
+      'Les **liens de partage** contiennent le document lui-même, compressé, dans la partie de l’adresse située après `#`. Les navigateurs n’envoient cette partie à aucun serveur, et la page la retire de la barre d’adresse dès son chargement. Le lien n’est pas chiffré : quiconque le possède peut lire le document, tout comme les applications par lesquelles vous l’envoyez. À l’ouverture, le document est enregistré sur cet appareil comme tout ce qui y est saisi.',
     ],
     storedHeading: 'Informations stockées sur votre appareil',
     stored:
       'Pour qu’un rechargement ne vous fasse pas perdre votre travail, chaque outil enregistre sa saisie courante dans le `localStorage` de votre navigateur, avec votre choix de thème et quelques préférences comme la taille d’indentation. Ces données restent sur votre appareil, ne sont lisibles que par UtilDock dans votre navigateur, et ne nous sont jamais transmises. Effacer les données de site de ce domaine dans votre navigateur les supprime toutes.',
-    storedConsent:
-      'Votre réponse à la question sur l’analytique est stockée de la même façon, pour qu’on ne vous la pose qu’une fois. Elle n’enregistre rien d’autre que le choix lui-même.',
     analyticsHeading: 'Analytique et cookies',
-    analyticsOn: [
-      'Avec votre consentement, nous utilisons Google Analytics pour comprendre comment le site est utilisé — quelles pages sont visitées et à quelle fréquence — afin de savoir quels outils méritent d’être améliorés. Il est chargé via un conteneur Google Tag Manager, et ne s’exécute pas tant que vous ne l’autorisez pas. Si vous refusez, aucun cookie d’analytique n’est déposé et aucune donnée n’est collectée.',
-      'Une fois activé, Google Analytics collecte des données d’analyse web standard : pages vues, localisation approximative dérivée de votre adresse IP, site référent, et informations générales sur l’appareil et le navigateur. Il dépose des cookies nommés `_ga` et `_ga_*` pour reconnaître les visiteurs qui reviennent. Ce traitement est décrit dans la [politique de confidentialité de Google](https://policies.google.com/privacy).',
-      '**L’analytique ne reçoit jamais le contenu sur lequel vous travaillez.** Votre JSON n’est inclus dans aucun événement d’analytique. Nous avons également désactivé les fonctionnalités publicitaires de Google, si bien que votre visite n’est pas utilisée pour du remarketing, de la personnalisation d’annonces ou de la constitution d’audiences.',
-    ],
-    analyticsOff:
-      'Ce site ne charge actuellement aucune analytique. Aucun cookie d’analytique n’est déposé, aucun script tiers ne s’exécute, et il n’y a rien à consentir.',
-    analyticsNever:
+    analytics: [
+      '**Il n’y en a pas.** UtilDock n’utilise aucune mesure d’audience, ne dépose aucun cookie et ne charge aucun script tiers. Sa Content-Security-Policy ne nomme aucune autre origine que celle-ci : votre navigateur bloque donc les scripts, les images et les requêtes en arrière-plan vers toute autre adresse, quoi que tente le code de la page.',
+      'Jusqu’en décembre 2026, le site proposait Google Analytics, qui ne s’exécutait que pour les visiteurs l’ayant accepté. Il a été retiré. Si votre navigateur conserve encore ses cookies `_ga` ou votre réponse à la question du consentement, toute page que vous ouvrez ici les supprime.',
       'Nous ne vendons pas vos données, et nous n’utilisons ni régies publicitaires, ni widgets de réseaux sociaux, ni enregistrement de session, ni empreinte numérique.',
-    choicesHeading: 'Vos choix',
-    choicesLead: 'Vous pouvez',
-    choicesButton: 'consulter ou modifier cette préférence',
-    choicesRest:
-      'à tout moment. Le panneau indique quel réglage est en vigueur et vous permet d’en changer ; le lien analytique en pied de chaque page ouvre ce même panneau.',
-    choicesImmediate:
-      'La désactivation prend effet immédiatement plutôt qu’au prochain chargement de page, et les cookies `_ga` sont supprimés à cet instant — vous n’avez pas besoin d’effacer les données de site de votre navigateur pour vous en débarrasser, même si cela fonctionne aussi. Google n’est plus contacté sur aucune page suivante, sauf si vous le réactivez.',
-    choicesUngated:
-      'Chaque outil de ce site fonctionne à l’identique que vous acceptiez l’analytique ou non. Rien n’est conditionné à ce choix. Effacer les données de site de ce domaine supprime tout ce qu’UtilDock a stocké, y compris votre thème et vos saisies enregistrées.',
+    ],
     hostingHeading: 'Hébergement',
     hosting:
       'UtilDock est servi par Cloudflare Pages. Comme tout hébergeur web, Cloudflare traite les requêtes réseau nécessaires à la livraison d’une page et peut conserver des données techniques limitées — adresse IP, agent utilisateur, horodatages — pour la sécurité et la prévention des abus, régies par la [politique de confidentialité de Cloudflare](https://www.cloudflare.com/privacypolicy/). Cela couvre les requêtes pour les fichiers du site lui-même. Ce que vous collez dans un outil ne fait jamais partie d’une requête, et ne figure donc dans aucun journal.',
@@ -276,7 +241,7 @@ export const fr: UIStrings = {
       'Écrivez l’en-tête et la charge utile en JSON, choisissez un algorithme, et le jeton est assemblé et signé au fil de la frappe. Les **préréglages d’expiration** inscrivent `iat`, `exp` et éventuellement `nbf` dans la charge utile à partir d’un même instant, de sorte que les trois ne puissent jamais diverger d’une seconde — le genre de défaut qui ne se manifeste que dans la tolérance de dérive d’horloge d’un autre système.',
       '`alg` est toujours écrit à partir de l’algorithme choisi, quoi que dise votre en-tête. Ce n’est pas un confort : un en-tête annonçant un algorithme alors que la signature a été produite avec un autre est le point de départ de la vulnérabilité JWT la plus connue, et aucun jeton légitime n’est refusé de ce fait. Tout autre champ d’en-tête que vous écrivez est conservé exactement tel quel.',
       'Les secrets HS plus courts que le condensat sont **refusés par défaut** — la RFC 7518 exige 32 octets pour HS256, 48 pour HS384 et 64 pour HS512, et un navigateur signera volontiers avec quatre caractères alors que le résultat se casse hors ligne en quelques secondes. La vérification peut être désactivée, car reproduire un jeton faible est parfois exactement la tâche.',
-      'La clé de signature est traitée comme le décodeur traite sa clé de vérification, et avec plus de soin encore : jamais écrite dans `localStorage`, jamais restaurée au rechargement, jamais dans un événement d’analytique, et aucun serveur ne pourrait la recevoir. Une clé de signature est le secret le plus dangereux d’un système qui utilise des JWT ; pour une clé de production, mieux vaut toujours produire les jetons dans votre propre environnement.',
+      'La clé de signature est traitée comme le décodeur traite sa clé de vérification, et avec plus de soin encore : jamais écrite dans `localStorage`, jamais restaurée au rechargement, et aucun serveur ne pourrait la recevoir. Une clé de signature est le secret le plus dangereux d’un système qui utilise des JWT ; pour une clé de production, mieux vaut toujours produire les jetons dans votre propre environnement.',
     ],
     'text-counter': [
       'Collez ou saisissez du texte dans le panneau et tous les décomptes se mettent à jour en même temps : mots, caractères avec et sans espaces, phrases, paragraphes, lignes et octets UTF-8. Il n’y a rien à presser.',
@@ -364,6 +329,18 @@ export const fr: UIStrings = {
       emptyError: 'Corrigez l’erreur de syntaxe dans le panneau Source et l’arbre apparaîtra ici.',
     },
 
+    share: {
+      button: 'Partager',
+      buttonTitle: 'Créer un lien qui contient ce document',
+      title: 'Lien de partage',
+      warning: 'Le document est contenu dans le lien lui-même. Rien n’est envoyé ni stocké. Il n’est pas chiffré : toute personne ayant le lien peut le lire.',
+      long: 'Ce lien est très long. Certaines messageries tronquent les longs liens.',
+      tooLarge: 'Ce document est trop volumineux pour un lien. Utilisez Télécharger et envoyez le fichier.',
+      close: 'Fermer',
+      loaded: 'Chargé depuis un lien partagé',
+      broken: 'Ce lien de partage est endommagé ou incomplet',
+      restore: 'Restaurer mon contenu',
+    },
     validator: {
       documentTitle: 'Document',
       schemaTitle: 'JSON Schema',
@@ -397,6 +374,27 @@ export const fr: UIStrings = {
       violationsOnly: p({ one: '{count} violation du schéma', other: '{count} violations du schéma' }),
       okPlainLoose: 'Le document se lit correctement une fois les commentaires et virgules finales mis de côté.',
       okSchemaLoose: 'Les données respectent toutes les règles du schéma, mais le document n’est pas du JSON strict.',
+      smartFix: 'Réparer',
+      smartFixTitle: 'Corriger les erreurs de syntaxe courantes. Chaque modification vous est montrée avant d’être appliquée.',
+      guess: 'supposé',
+      apply: 'Appliquer',
+      cancel: 'Annuler',
+      noFix: 'Réparation automatique impossible. Vérifiez la ligne {line}, colonne {column}.',
+      fixesFound: p({ one: '{count} correction proposée', other: '{count} corrections proposées' }),
+      fixes: {
+        quotes: 'Guillemets remplacés par des guillemets doubles',
+        key: 'Guillemets ajoutés autour de la clé {detail}',
+        literal: 'Modifié : {detail}',
+        escape: 'Saut de ligne ou tabulation échappé dans une chaîne',
+        backslash: 'Barre oblique inverse isolée échappée',
+        comma: 'Virgule manquante ajoutée',
+        colon: 'Deux-points manquants ajoutés',
+        close: '{detail} manquant ajouté à la fin',
+        nonfinite: '{detail} remplacé par null',
+        text: 'Guillemets ajoutés autour de {detail}',
+        number: 'Nombre réécrit : {detail}',
+        extraComma: 'Virgule en trop supprimée',
+      },
     },
 
     diff: {

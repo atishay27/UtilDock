@@ -233,7 +233,7 @@ export const toolsDe: ToolCopyOverrides = {
     faqs: [
       {
         q: 'Ist es sicher, einen Signaturschlüssel hier einzufügen?',
-        a: 'Der Schlüssel wird in deinem eigenen Tab benutzt und verworfen — nie gespeichert, nie in einem Analytics-Ereignis, und es gibt kein Backend, das ihn empfangen könnte. Dennoch: Ein Signaturschlüssel ist das gefährlichste Geheimnis in jedem System mit JWTs, denn wer ihn hat, kann Tokens erzeugen, die deine Dienste akzeptieren. Für einen Produktionsschlüssel bleibt es die bessere Gewohnheit, Tokens in der eigenen Umgebung zu erzeugen; dieses Werkzeug ist für Entwicklung, Tests und Lernen gedacht.',
+        a: 'Der Schlüssel wird in deinem eigenen Tab benutzt und verworfen — nie gespeichert, und es gibt kein Backend, das ihn empfangen könnte. Dennoch: Ein Signaturschlüssel ist das gefährlichste Geheimnis in jedem System mit JWTs, denn wer ihn hat, kann Tokens erzeugen, die deine Dienste akzeptieren. Für einen Produktionsschlüssel bleibt es die bessere Gewohnheit, Tokens in der eigenen Umgebung zu erzeugen; dieses Werkzeug ist für Entwicklung, Tests und Lernen gedacht.',
       },
       {
         q: 'Mit welchen Algorithmen kann es signieren?',

@@ -14,9 +14,9 @@ npm run check     # must pass before you open a PR
 Read [AGENTS.md](./AGENTS.md) before your first change. Three constraints there are not style
 preferences and a PR that breaks them cannot be merged:
 
-- **No new third-party origin.** The Content-Security-Policy in `public/_headers` is an
-  allowlist, and `/privacy` describes it precisely. Anything that adds an origin has to change
-  both, in the same commit.
+- **No third-party origin.** The Content-Security-Policy in `public/_headers` allows this origin
+  only, and `/privacy` says so. A feature that needs another origin, analytics included, does not
+  ship.
 - **No `eval`.** The CSP omits `'unsafe-eval'`, so a library that compiles code at runtime will
   not run.
 - **A React island must not import a translation dictionary.** Islands take a `strings` prop; an

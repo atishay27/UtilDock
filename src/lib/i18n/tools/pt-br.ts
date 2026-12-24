@@ -237,7 +237,7 @@ export const toolsPtbr: ToolCopyOverrides = {
     faqs: [
       {
         q: 'É seguro colar uma chave de assinatura neste codificador?',
-        a: 'A chave é usada na sua própria aba e descartada: nunca é gravada no armazenamento, nunca entra em um evento de analytics, e não há backend que pudesse recebê-la. Dito isso, uma chave de assinatura é o segredo mais perigoso de qualquer sistema que use JWT, porque quem a tiver pode gerar tokens que seus serviços vão aceitar. Para uma chave de produção, gerar tokens no seu próprio ambiente continua sendo o melhor hábito; esta ferramenta foi feita para desenvolvimento, testes e aprendizado.',
+        a: 'A chave é usada na sua própria aba e descartada: nunca é gravada no armazenamento, e não há backend que pudesse recebê-la. Dito isso, uma chave de assinatura é o segredo mais perigoso de qualquer sistema que use JWT, porque quem a tiver pode gerar tokens que seus serviços vão aceitar. Para uma chave de produção, gerar tokens no seu próprio ambiente continua sendo o melhor hábito; esta ferramenta foi feita para desenvolvimento, testes e aprendizado.',
       },
       {
         q: 'Com quais algoritmos ele consegue assinar?',

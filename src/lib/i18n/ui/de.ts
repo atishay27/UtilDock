@@ -34,30 +34,9 @@ export const de: UIStrings = {
     blurb: 'Kostenlos, werbefrei, und alles läuft in deinem eigenen Browser.',
     about: 'Über uns',
     privacy: 'Datenschutz',
-    analytics: 'Analyse',
     copyright: '© {year} UtilDock',
     language: 'Sprache',
     languageAria: 'Sprache wählen',
-  },
-
-  consent: {
-    region: 'Analyse',
-    heading: 'Analyse',
-    undecided:
-      'Wir würden gerne Google Analytics einsetzen, um Seitenaufrufe zu zählen und so zu erfahren, welche Werkzeuge wir verbessern sollten. Dabei wird ein Cookie gesetzt. Was du einfügst, ist nie enthalten — dein JSON verlässt diesen Tab so oder so nicht.',
-    privacyPolicy: 'Datenschutzerklärung',
-    whatItCollects: 'Was erfasst wird',
-    currentlyOn: 'Derzeit aktiv',
-    granted:
-      'Google Analytics zählt in diesem Browser Seitenaufrufe. Was du einfügst, ist nie enthalten.',
-    currentlyOff: 'Derzeit aus',
-    denied:
-      'In diesem Browser wird nichts von Google angefordert, und ein bereits gesetztes Analyse-Cookie wurde gelöscht. Jedes Werkzeug funktioniert in beiden Fällen genau gleich.',
-    allow: 'Analyse erlauben',
-    decline: 'Nein danke',
-    turnOff: 'Ausschalten',
-    turnOn: 'Einschalten',
-    close: 'Schließen',
   },
 
   tool: {
@@ -191,39 +170,25 @@ export const de: UIStrings = {
       'UtilDock läuft vollständig in deinem Browser. Kein Dokument, das du einfügst, verlässt jemals dein Gerät — es gibt keinen Server, der es empfangen könnte.',
     heading: 'Datenschutzerklärung',
     updated: 'Zuletzt aktualisiert: {date}',
-    updatedDate: 'August 2026',
+    updatedDate: 'Dezember 2026',
     translationNote:
       'Dies ist eine Übersetzung, die der Bequemlichkeit dient. Weicht sie von der englischen Fassung ab, gilt die englische Fassung.',
-    lead: '**Nichts, was du in UtilDock einfügst, verlässt jemals deinen Browser.** Jedes Werkzeug ist JavaScript, das in deinem eigenen Tab läuft. Dein JSON wird nie an ein Backend gesendet, nie in ein Protokoll geschrieben und nie von uns gesehen — es gibt keinen Server von uns, der es empfangen könnte.',
+    lead: '**Nichts, was du in UtilDock einfügst, verlässt jemals deinen Browser.** Jedes Werkzeug ist JavaScript, das in deinem eigenen Tab läuft. Dein JSON wird nie an ein Backend gesendet, nie in ein Protokoll geschrieben und nie von uns gesehen — es gibt keinen Server von uns, der es empfangen könnte. Die einzige Ausnahme bestimmst du selbst: Ein Link zum Teilen, den du erstellst und verschickst, enthält das Dokument.',
     howHeading: 'Wie die Werkzeuge arbeiten',
     how: [
       'UtilDock ist eine statische Website. Wenn du ein Werkzeug öffnest, lädt dein Browser etwas HTML, CSS und JavaScript, und alles danach passiert lokal. Parsen, Formatieren, Validieren und Vergleichen laufen in deinem Tab. Eine Datei über die Schaltfläche **Laden** zu öffnen — oder sie auf die Seite zu ziehen — liest sie von deiner Festplatte in den Arbeitsspeicher; das ist kein Upload.',
       'Weil es kein Backend gibt, werden die Inhalte, mit denen du arbeitest, nirgendwo übertragen, protokolliert oder gespeichert. Du kannst die Internetverbindung trennen, und die Werkzeuge arbeiten weiter.',
+      '**Links zum Teilen** enthalten das Dokument selbst, komprimiert, im Teil der Adresse hinter `#`. Browser senden diesen Teil an keinen Server, und die Seite entfernt ihn beim Laden aus der Adresszeile. Der Link ist nicht verschlüsselt: Wer ihn hat, kann das Dokument lesen, ebenso jede App, über die du ihn verschickst. Beim Öffnen wird das Dokument auf dem Gerät gespeichert wie alles, was dort eingegeben wird.',
     ],
     storedHeading: 'Auf deinem Gerät gespeicherte Informationen',
     stored:
       'Damit ein Neuladen deine Arbeit nicht verliert, speichert jedes Werkzeug seine aktuelle Eingabe im `localStorage` deines Browsers, zusammen mit deiner Designwahl und einigen Einstellungen wie der Einrückungsgröße. Diese Daten bleiben auf deinem Gerät, sind nur von UtilDock in deinem Browser lesbar und werden nie an uns übertragen. Das Löschen der Websitedaten dieser Domain in deinem Browser entfernt sie vollständig.',
-    storedConsent:
-      'Deine Antwort auf die Analyse-Frage wird auf demselben Weg gespeichert, damit du nur einmal gefragt wirst. Sie hält nichts weiter fest als die Entscheidung selbst.',
     analyticsHeading: 'Analyse und Cookies',
-    analyticsOn: [
-      'Mit deiner Einwilligung nutzen wir Google Analytics, um zu verstehen, wie die Seite genutzt wird — welche Seiten wie oft besucht werden — damit wir wissen, welche Werkzeuge sich zu verbessern lohnen. Es wird über einen Google-Tag-Manager-Container geladen und läuft erst, wenn du es erlaubst. Lehnst du ab, werden keine Analyse-Cookies gesetzt und keine Daten erhoben.',
-      'Wenn aktiviert, erfasst Google Analytics übliche Webanalysedaten: aufgerufene Seiten, ungefährer Standort abgeleitet aus deiner IP-Adresse, verweisende Website sowie allgemeine Geräte- und Browserinformationen. Es setzt Cookies namens `_ga` und `_ga_*`, um wiederkehrende Besucher zu erkennen. Diese Verarbeitung ist in [Googles Datenschutzerklärung](https://policies.google.com/privacy) beschrieben.',
-      '**Die Analyse erhält nie die Inhalte, mit denen du arbeitest.** Dein JSON ist in keinem Analyse-Ereignis enthalten. Wir haben außerdem Googles Werbefunktionen deaktiviert, sodass dein Besuch nicht für Remarketing, Anzeigenpersonalisierung oder Zielgruppenbildung verwendet wird.',
-    ],
-    analyticsOff:
-      'Diese Seite lädt derzeit keine Analyse. Es werden keine Analyse-Cookies gesetzt, es läuft kein Skript Dritter, und es gibt nichts einzuwilligen.',
-    analyticsNever:
+    analytics: [
+      '**Gibt es hier nicht.** UtilDock nutzt keine Analyse, setzt keine Cookies und lädt keine Skripte Dritter. Die Content-Security-Policy nennt keinen anderen Ursprung als diesen, daher blockiert dein Browser Skripte, Bilder und Hintergrundanfragen an jede andere Adresse, egal was der Code auf der Seite versucht.',
+      'Bis Dezember 2026 bot die Seite Google Analytics an, das nur bei Besuchern lief, die zugestimmt hatten. Es wurde entfernt. Falls dein Browser noch dessen `_ga`-Cookies oder deine Antwort auf die Einwilligungsfrage enthält, löscht jede Seite, die du hier öffnest, beides.',
       'Wir verkaufen deine Daten nicht, und wir verwenden keine Werbenetzwerke, Social-Media-Widgets, Sitzungsaufzeichnung oder Fingerprinting.',
-    choicesHeading: 'Deine Wahlmöglichkeiten',
-    choicesLead: 'Du kannst',
-    choicesButton: 'diese Einstellung jederzeit prüfen oder ändern',
-    choicesRest:
-      '. Das Panel zeigt, welche Einstellung gerade gilt, und lässt dich umschalten; der Analyse-Link in der Fußzeile jeder Seite öffnet dasselbe Panel.',
-    choicesImmediate:
-      'Das Ausschalten wirkt sofort und nicht erst beim nächsten Seitenaufruf, und die `_ga`-Cookies werden in diesem Moment gelöscht — du musst die Websitedaten deines Browsers nicht leeren, um sie loszuwerden, auch wenn das ebenfalls funktioniert. Google wird auf keiner weiteren Seite erneut kontaktiert, es sei denn, du schaltest es wieder ein.',
-    choicesUngated:
-      'Jedes Werkzeug auf dieser Seite funktioniert gleich, ob du die Analyse akzeptierst oder nicht. Nichts hängt von dieser Entscheidung ab. Das Löschen der Websitedaten dieser Domain entfernt alles, was UtilDock gespeichert hat, einschließlich deines Designs und deiner gespeicherten Eingaben.',
+    ],
     hostingHeading: 'Hosting',
     hosting:
       'UtilDock wird über Cloudflare Pages ausgeliefert. Wie jeder Webhoster verarbeitet Cloudflare die Netzwerkanfragen, die zur Auslieferung einer Seite nötig sind, und kann begrenzte technische Daten — IP-Adresse, User-Agent, Zeitstempel — zur Sicherheit und Missbrauchsprävention aufbewahren, geregelt durch [Cloudflares Datenschutzerklärung](https://www.cloudflare.com/privacypolicy/). Das betrifft Anfragen nach den Dateien der Seite selbst. Was du in ein Werkzeug einfügst, ist nie Teil einer Anfrage und steht deshalb in keinem Protokoll.',
@@ -273,7 +238,7 @@ export const de: UIStrings = {
       'Schreibe Header und Payload als JSON, wähle einen Algorithmus, und das Token wird beim Tippen zusammengesetzt und signiert. Die **Ablauf-Presets** stempeln `iat`, `exp` und auf Wunsch `nbf` aus einem einzigen Moment in den Payload, sodass die drei nie um eine Sekunde auseinanderliegen können — genau die Art Fehler, die erst in der Uhrzeit-Toleranz eines anderen Systems auffällt.',
       '`alg` wird immer aus dem gewählten Algorithmus geschrieben, egal was im Header steht. Das ist keine Bequemlichkeit: Ein Header, der einen Algorithmus behauptet, während die Signatur mit einem anderen erzeugt wurde, ist der Ausgangspunkt der bekanntesten JWT-Schwachstelle, und es gibt kein legitimes Token, das dieses Werkzeug deshalb verweigern würde. Jedes andere Header-Feld bleibt genau so, wie du es geschrieben hast.',
       'HS-Secrets, die kürzer sind als der Hash, werden **standardmäßig abgelehnt** — RFC 7518 verlangt 32 Byte für HS256, 48 für HS384 und 64 für HS512, und ein Browser signiert bereitwillig mit vier Zeichen, obwohl sich das Ergebnis offline in Sekunden knacken lässt. Die Prüfung lässt sich abschalten, denn ein schwaches Token nachzubauen ist manchmal genau die Aufgabe.',
-      'Der Signaturschlüssel wird behandelt wie der Prüfschlüssel im Decoder, und noch sorgfältiger: nie in `localStorage` geschrieben, nie beim Neuladen wiederhergestellt, nie in einem Analytics-Ereignis, und es gibt kein Backend, das ihn empfangen könnte. Ein Signaturschlüssel ist das gefährlichste Geheimnis in einem System mit JWTs — für einen Produktionsschlüssel bleibt es die bessere Gewohnheit, Tokens in der eigenen Umgebung zu erzeugen.',
+      'Der Signaturschlüssel wird behandelt wie der Prüfschlüssel im Decoder, und noch sorgfältiger: nie in `localStorage` geschrieben, nie beim Neuladen wiederhergestellt, und es gibt kein Backend, das ihn empfangen könnte. Ein Signaturschlüssel ist das gefährlichste Geheimnis in einem System mit JWTs — für einen Produktionsschlüssel bleibt es die bessere Gewohnheit, Tokens in der eigenen Umgebung zu erzeugen.',
     ],
     'text-counter': [
       'Füge Text ein oder tippe ihn, und alle Zählungen aktualisieren sich gleichzeitig: Wörter, Zeichen mit und ohne Leerzeichen, Sätze, Absätze, Zeilen und UTF-8-Bytes. Es muss nichts gedrückt werden.',
@@ -358,6 +323,18 @@ export const de: UIStrings = {
       emptyError: 'Behebe den Syntaxfehler im Quellfeld, und der Baum erscheint hier.',
     },
 
+    share: {
+      button: 'Teilen',
+      buttonTitle: 'Einen Link erstellen, der dieses Dokument enthält',
+      title: 'Link zum Teilen',
+      warning: 'Das Dokument steckt im Link selbst. Nichts wird hochgeladen oder gespeichert. Es ist nicht verschlüsselt: Wer den Link hat, kann es lesen.',
+      long: 'Dieser Link ist sehr lang. Manche Chat- und E-Mail-Programme kürzen lange Links.',
+      tooLarge: 'Dieses Dokument ist zu groß für einen Link. Nutze Herunterladen und sende die Datei.',
+      close: 'Schließen',
+      loaded: 'Aus einem geteilten Link geladen',
+      broken: 'Dieser Link ist beschädigt oder unvollständig',
+      restore: 'Meinen Inhalt wiederherstellen',
+    },
     validator: {
       documentTitle: 'Dokument',
       schemaTitle: 'JSON Schema',
@@ -391,6 +368,27 @@ export const de: UIStrings = {
       violationsOnly: p({ one: '{count} Schemaverstoß', other: '{count} Schemaverstöße' }),
       okPlainLoose: 'Das Dokument lässt sich lesen, wenn man Kommentare und abschließende Kommas außer Acht lässt.',
       okSchemaLoose: 'Die Daten erfüllen jede Regel des Schemas, das Dokument ist jedoch kein striktes JSON.',
+      smartFix: 'Reparieren',
+      smartFixTitle: 'Häufige Syntaxfehler beheben. Du siehst jede Änderung, bevor sie übernommen wird.',
+      guess: 'vermutet',
+      apply: 'Übernehmen',
+      cancel: 'Abbrechen',
+      noFix: 'Das ließ sich nicht automatisch reparieren. Prüfe Zeile {line}, Spalte {column}.',
+      fixesFound: p({ one: '{count} Korrektur vorgeschlagen', other: '{count} Korrekturen vorgeschlagen' }),
+      fixes: {
+        quotes: 'Anführungszeichen in doppelte geändert',
+        key: 'Schlüssel {detail} in Anführungszeichen gesetzt',
+        literal: 'Geändert: {detail}',
+        escape: 'Zeilenumbruch oder Tabulator in einer Zeichenkette maskiert',
+        backslash: 'Einzelnen Backslash maskiert',
+        comma: 'Fehlendes Komma ergänzt',
+        colon: 'Fehlenden Doppelpunkt ergänzt',
+        close: 'Fehlendes {detail} am Ende ergänzt',
+        nonfinite: '{detail} durch null ersetzt',
+        text: '{detail} in Anführungszeichen gesetzt',
+        number: 'Zahl umgeschrieben: {detail}',
+        extraComma: 'Überzähliges Komma entfernt',
+      },
     },
 
     diff: {

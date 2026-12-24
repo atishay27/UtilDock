@@ -57,7 +57,7 @@ export default function TextFormatter({
   const [unchanged, setUnchanged] = useState(false);
   const [working, setWorking] = useState(false);
 
-  const run = useTextWorker('text-formatter');
+  const run = useTextWorker();
   const debouncedInput = useDebounced(input, 180);
 
   /* Stored options are merged over the defaults rather than used as-is. A

@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Icon } from '../Icon';
 import { JsonEditor } from '../JsonEditor';
 import { Button, CopyButton, Panel, Select, Status, Toggle } from '../ui';
 import { useDebounced, usePersistentState, downloadText } from '../../lib/hooks';
-import { trackEvent } from '../../lib/analytics';
 import {
   EXPIRY_PRESETS,
   formatClaims,
@@ -93,15 +92,6 @@ export default function JwtEncoder({ lang, strings }: { lang: string; strings: I
 
   const symmetric = isSymmetric(algorithm);
   const isUnsecured = algorithm === UNSECURED;
-
-  /* One event carrying the tool id and nothing else — never the claims, and
-     certainly never the key. The same contract `useJsonWorker` applies. */
-  const reported = useRef(false);
-  useEffect(() => {
-    if (token === '' || reported.current) return;
-    reported.current = true;
-    trackEvent('tool_used', { tool_id: 'jwt-encoder' });
-  }, [token]);
 
   useEffect(() => {
     // Nothing to sign until there is a payload. An empty header is fine — the

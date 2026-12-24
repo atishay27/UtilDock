@@ -185,12 +185,10 @@
   /* Form controls carry `text-transform: none` in the UA stylesheet, which is
      not a reset Tailwind's preflight undoes — it inherits `font` for controls
      but not this. So a <button> sitting inside an uppercase container renders
-     in the source's own case while the <a> beside it renders uppercase. The
-     footer's Analytics button read "Analytics" next to "ABOUT" and "PRIVACY"
-     for exactly this reason.
+     in the source's own case while the <a> beside it renders uppercase.
 
-     Fixed here rather than by pasting `uppercase` onto the one button, because
-     the bug reappears on every future control placed inside .ud-legend or
+     Fixed here rather than by pasting `uppercase` onto one button, because the
+     bug reappears on every future control placed inside .ud-legend or
      .ud-struck, and nothing in the markup would hint at why.
 
      Buttons only. Inputs and selects are deliberately left with the UA's

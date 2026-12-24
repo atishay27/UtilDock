@@ -55,30 +55,9 @@ export const en = {
     blurb: 'Free, ad-free, and everything runs in your own browser.',
     about: 'About',
     privacy: 'Privacy',
-    analytics: 'Analytics',
     copyright: '© {year} UtilDock',
     language: 'Language',
     languageAria: 'Choose a language',
-  },
-
-  consent: {
-    region: 'Analytics',
-    heading: 'Analytics',
-    undecided:
-      'We would like to use Google Analytics to count page views, so we know which tools to improve. It sets a cookie. Nothing you paste is ever included — your JSON never leaves this tab either way.',
-    privacyPolicy: 'Privacy Policy',
-    whatItCollects: 'What it collects',
-    currentlyOn: 'Currently on',
-    granted:
-      'Google Analytics is counting page views in this browser. Nothing you paste is ever included.',
-    currentlyOff: 'Currently off',
-    denied:
-      'Nothing is requested from Google in this browser, and any analytics cookie already written has been deleted. Every tool works exactly the same either way.',
-    allow: 'Allow analytics',
-    decline: 'No thanks',
-    turnOff: 'Turn it off',
-    turnOn: 'Turn it on',
-    close: 'Close',
   },
 
   tool: {
@@ -218,7 +197,7 @@ export const en = {
       'UtilDock runs entirely in your browser. No document you paste ever leaves your device — there is no server that could receive it.',
     heading: 'Privacy Policy',
     updated: 'Last updated {date}',
-    updatedDate: 'August 2026',
+    updatedDate: 'December 2026',
     /**
      * Shown only on translated pages. A privacy policy is the one page where a
      * translator's slip becomes a false statement about what the site does, so
@@ -227,36 +206,22 @@ export const en = {
      */
     translationNote:
       'This is a translation provided for convenience. If it differs from the English version, the English version applies.',
-    lead: '**Nothing you paste into UtilDock ever leaves your browser.** Every tool is JavaScript running in your own tab. Your JSON is never sent to a backend, never written to a log, and never seen by us — there is no server of ours that could receive it.',
+    lead: '**Nothing you paste into UtilDock ever leaves your browser.** Every tool is JavaScript running in your own tab. Your JSON is never sent to a backend, never written to a log, and never seen by us — there is no server of ours that could receive it. The one exception is your choice: a share link you create and send carries the document inside it.',
     howHeading: 'How the tools work',
     how: [
       'UtilDock is a static website. When you open a tool, your browser downloads some HTML, CSS and JavaScript, and everything after that happens locally. Parsing, formatting, validating and comparing all run inside your tab. Opening a file with the **Load** button — or dropping one onto the page — reads it from your disk into memory; it is not an upload.',
       'Because there is no backend, the content you work with is never transmitted, logged or retained anywhere. You can disconnect from the internet and the tools keep working.',
+      '**Share links** hold the document itself, compressed, in the part of the address after `#`. Browsers do not send that part to any server, and this page takes it out of the address bar as it loads. The link is not encrypted: anyone who has it can read the document, and so can any app you send it through. Opening one saves the document on that device like anything else typed there.',
     ],
     storedHeading: 'Information stored on your device',
     stored:
       "So that a refresh does not lose your work, each tool saves its current input to your browser's `localStorage`, along with your theme choice and a few preferences such as indent size. This data stays on your device, is readable only by UtilDock in your browser, and is never transmitted to us. Clearing your browser's site data for this domain removes all of it.",
-    storedConsent:
-      'Your answer to the analytics question is stored the same way, so you are only asked once. It records nothing but the choice itself.',
     analyticsHeading: 'Analytics and cookies',
-    analyticsOn: [
-      'With your consent, we use Google Analytics to understand how the site is used — which pages are visited and how often — so we know which tools are worth improving. It is loaded through a Google Tag Manager container, and it does not run until you allow it. If you decline, no analytics cookies are set and no data is collected.',
-      'When enabled, Google Analytics collects standard web analytics data: pages viewed, approximate location derived from your IP address, referring website, and general device and browser information. It sets cookies named `_ga` and `_ga_*` to recognise returning visitors. This processing is described in [Google’s privacy policy](https://policies.google.com/privacy).',
-      '**Analytics never receives the content you work with.** Your JSON is not included in any analytics event. We have also disabled Google’s advertising features, so your visit is not used for remarketing, ad personalisation or audience building.',
-    ],
-    analyticsOff:
-      'This site does not currently load any analytics. No analytics cookies are set, no third-party script runs, and there is nothing to consent to.',
-    analyticsNever:
+    analytics: [
+      '**There are none.** UtilDock runs no analytics, sets no cookies and loads no third-party scripts. Its Content-Security-Policy names no origin but this one, so your browser blocks scripts, images and background requests to anywhere else, whatever the code on the page tries to do.',
+      'Until December 2026 the site offered Google Analytics, which ran only for visitors who agreed to it. It has been removed. If your browser still holds its `_ga` cookies or your answer to the consent question, any page you open here deletes them.',
       'We do not sell your data, and we do not use advertising networks, social media widgets, session recording or fingerprinting.',
-    choicesHeading: 'Your choices',
-    choicesLead: 'You can',
-    choicesButton: 'check or change this preference',
-    choicesRest:
-      'at any time. The panel shows which setting is currently in force and lets you switch it; the analytics link in the footer of every page opens the same panel.',
-    choicesImmediate:
-      "Turning it off takes effect immediately rather than on your next page load, and the `_ga` cookies are deleted at that moment — you do not have to clear your browser's site data to be rid of them, though doing so works too. Google is not contacted again on any subsequent page unless you turn it back on.",
-    choicesUngated:
-      "Every tool on this site works identically whether you accept analytics or not. Nothing is gated behind the choice. Clearing your browser's site data for this domain removes everything UtilDock has stored, including your theme and your saved inputs.",
+    ],
     hostingHeading: 'Hosting',
     hosting:
       'UtilDock is served by Cloudflare Pages. Like any web host, Cloudflare processes the network requests needed to deliver a page and may retain limited technical data — IP address, user agent, timestamps — for security and abuse prevention, governed by [Cloudflare’s privacy policy](https://www.cloudflare.com/privacypolicy/). That covers requests for the site’s own files. What you paste into a tool is never part of any request, so it is never in any log.',
@@ -307,7 +272,7 @@ export const en = {
       'Write the header and the payload as JSON, choose an algorithm, and the token is assembled and signed as you type. The **expiry presets** stamp `iat`, `exp` and optionally `nbf` into the payload from a single instant, so the three can never disagree by a second — which is the sort of thing that only fails inside someone else\'s clock-skew tolerance.',
       '`alg` is always written from the algorithm you chose, whatever your header says. That is not a convenience: a header claiming one algorithm over a signature made with another is the setup for the best-known JWT vulnerability, and there is no legitimate token this tool would refuse to make as a result. Every other header field you write is kept exactly as you typed it.',
       'HS secrets shorter than the hash are **rejected by default** — RFC 7518 requires 32 bytes for HS256, 48 for HS384 and 64 for HS512, and a browser will sign with four characters quite happily even though the result can be cracked offline in seconds. The check can be switched off, because reproducing a weak token is sometimes the whole point.',
-      'The signing key is treated the way the decoder treats its verification key, and more carefully still: it is never written to `localStorage`, never restored on refresh, never in an analytics event, and there is no backend that could receive it. A signing key is the most dangerous secret in a system that uses JWTs, so for a production key, minting tokens in your own environment remains the better habit.',
+      'The signing key is treated the way the decoder treats its verification key, and more carefully still: it is never written to `localStorage`, never restored on refresh, and there is no backend that could receive it. A signing key is the most dangerous secret in a system that uses JWTs, so for a production key, minting tokens in your own environment remains the better habit.',
     ],
     'text-counter': [
       'Paste or type into the panel and every count updates at once — words, characters with and without spaces, sentences, paragraphs, lines and UTF-8 bytes. Nothing has to be pressed.',
@@ -400,6 +365,18 @@ export const en = {
       emptyError: 'Fix the syntax error in the Source panel and the tree will appear here.',
     },
 
+    share: {
+      button: 'Share',
+      buttonTitle: 'Make a link that contains this document',
+      title: 'Share link',
+      warning: 'The document is inside the link itself. Nothing is uploaded or stored. It is not encrypted: anyone who has the link can read it.',
+      long: 'This link is very long. Some chat and email apps cut long links short.',
+      tooLarge: 'This document is too large to fit in a link. Use Download and send the file instead.',
+      close: 'Close',
+      loaded: 'Loaded from a shared link',
+      broken: 'That share link is damaged or incomplete',
+      restore: 'Restore my content',
+    },
     validator: {
       documentTitle: 'Document',
       schemaTitle: 'JSON Schema',
@@ -432,6 +409,27 @@ export const en = {
       violationsOnly: p({ one: '{count} schema violation', other: '{count} schema violations' }),
       okPlainLoose: 'The document parses once comments and trailing commas are set aside.',
       okSchemaLoose: 'The data satisfies every rule in the schema, though the document is not strict JSON.',
+      smartFix: 'Smart fix',
+      smartFixTitle: 'Repair common syntax mistakes. You see every change before it is applied.',
+      guess: 'guess',
+      apply: 'Apply',
+      cancel: 'Cancel',
+      noFix: 'Couldn’t fix this automatically. Check line {line}, column {column}.',
+      fixesFound: p({ one: '{count} fix proposed', other: '{count} fixes proposed' }),
+      fixes: {
+        quotes: 'Changed quotes to double quotes',
+        key: 'Added quotes around the key {detail}',
+        literal: 'Changed {detail}',
+        escape: 'Escaped a line break or tab inside a string',
+        backslash: 'Escaped a stray backslash',
+        comma: 'Added a missing comma',
+        colon: 'Added a missing colon',
+        close: 'Added the missing {detail} at the end',
+        nonfinite: 'Replaced {detail} with null',
+        text: 'Put quotes around {detail}',
+        number: 'Rewrote the number {detail}',
+        extraComma: 'Removed an extra comma',
+      },
     },
 
     diff: {

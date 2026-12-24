@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { Request, Response, ResponseFor } from './text/ops';
-import { trackEvent } from './analytics';
 
 /**
  * Lazily starts the text worker and exposes a promise-based `run`.
@@ -11,17 +10,12 @@ import { trackEvent } from './analytics';
  * the bundler to see the dependency at all — a parameterised version would
  * silently stop emitting the worker chunk. Twenty lines of duplication is the
  * cheaper side of that trade.
- *
- * `toolId` makes this the place a text tool reports that it was used, on the
- * same terms as the JSON tools: once per mount, when work actually reaches the
- * worker, carrying the tool's id and nothing else. Never the text.
  */
-export function useTextWorker(toolId?: string) {
+export function useTextWorker() {
   const workerRef = useRef<Worker | null>(null);
   const nextId = useRef(0);
   const pending = useRef(new Map<number, (response: Response) => void>());
   const latestByOp = useRef(new Map<string, number>());
-  const reported = useRef(false);
 
   const ensureWorker = useCallback(() => {
     if (workerRef.current) return workerRef.current;
@@ -57,11 +51,6 @@ export function useTextWorker(toolId?: string) {
     <R extends Request>(request: R): Promise<ResponseFor<R['op']>> => {
       const worker = ensureWorker();
 
-      if (toolId && !reported.current) {
-        reported.current = true;
-        trackEvent('tool_used', { tool_id: toolId });
-      }
-
       const id = ++nextId.current;
       latestByOp.current.set(request.op, id);
 
@@ -73,7 +62,7 @@ export function useTextWorker(toolId?: string) {
         worker.postMessage({ id, request });
       });
     },
-    [ensureWorker, toolId],
+    [ensureWorker],
   );
 
   return run;

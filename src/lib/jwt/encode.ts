@@ -4,7 +4,7 @@
  * The key typed here is a private key or shared secret — anyone holding it can
  * mint tokens your systems accept. It is held in a React state variable, handed
  * to `crypto.subtle.importKey`, and dropped: never written to `localStorage`,
- * never in an analytics event, and there is no backend to receive it.
+ * and there is no backend to receive it.
  *
  * Returns fault *codes*, never sentences: anything a visitor reads has to exist
  * in eight languages.

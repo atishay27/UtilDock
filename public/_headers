@@ -1,15 +1,21 @@
 /*
-  # The site is same-origin apart from one deliberate exception: the Google Tag
-  # Manager container, which loads only after a visitor grants consent (see
-  # src/components/Analytics.astro — gtm.js is not injected before that).
+  # Same-origin only. No directive names another host, so no script, image, font
+  # or background request can reach one: a compromised dependency that reads a
+  # pasted document has nowhere to post it, and that is the browser's doing rather
+  # than a promise about our code.
   #
-  # Read this before relaxing anything further. connect-src used to be 'self'
-  # alone, which made exfiltration of a pasted document impossible rather than
-  # merely unintended. With Google's endpoints allowed, that property now rests
-  # on no code path reading the editor buffer into a request — a design
-  # commitment rather than something the browser enforces for us. Every origin
-  # added here widens the same hole. The bar for the next one: it ships nothing
-  # without consent, and there is no first-party way to get the same answer.
+  # CSP does not govern everything. A script could still navigate the tab away
+  # with data in the URL, or open a WebRTC connection. What rules those out is
+  # that no code here does it, so do not describe this policy as covering them.
+  #
+  # Google's analytics hosts were listed here until December 2026. They were
+  # removed along with the analytics, so that the guarantee above holds without
+  # exception. Do not add an origin back: a feature that needs one does not ship.
+  #
+  # Cloudflare can inject its own scripts into the HTML at the edge: the Web
+  # Analytics beacon and bot detection, both switched on in the dashboard rather
+  # than here. This policy blocks them. If one shows up as a violation in the
+  # console, turn it off in the dashboard; do not allow it.
   #
   # script-src carries no 'unsafe-inline'. The token below is replaced at build
   # time by scripts/csp-hashes.mjs with one SHA-256 per inline script actually in
@@ -22,25 +28,7 @@
   # smaller than the script case — CSS could only exfiltrate by fetching an
   # external URL, and default-src, img-src, font-src and connect-src are all
   # 'self', so there is nowhere for it to fetch from.
-  #
-  # The Google hosts below are scoped as tightly as GTM and GA4 permit:
-  # googletagmanager for the container and the tag, google-analytics and
-  # analytics.google for the regional collection endpoints GA4 picks at runtime,
-  # and an img-src entry for the pixel it falls back to when fetch is
-  # unavailable. No advertising host is listed, and none should be — ad_storage
-  # is denied unconditionally in the Consent Mode defaults.
-  #
-  # This list is also the guard on the GTM console. A container can load any
-  # vendor its tags name, so anyone with console access could otherwise add a
-  # third party to every page without a commit. Because only Google's own hosts
-  # are allowed here, such a tag is blocked by the browser until this file is
-  # edited and reviewed. Treat a CSP violation from a new tag as the control
-  # working, not as a bug to silence.
-  #
-  # frame-src is intentionally absent, so default-src 'self' blocks the GTM
-  # <noscript> iframe. That snippet is not shipped either; see the note in
-  # src/components/Analytics.astro for why.
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://www.googletagmanager.com {{SCRIPT_HASHES}}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' {{SCRIPT_HASHES}}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   # Redundant with frame-ancestors above, which wins wherever both are read.
   # Kept for browsers predating CSP Level 2, and because scanners score it.
   X-Frame-Options: DENY

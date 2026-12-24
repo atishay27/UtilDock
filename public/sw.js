@@ -6,10 +6,11 @@
  *   documents  network first, falling back to cache so reloads work offline
  *   other GETs stale-while-revalidate
  *
- * Bump VERSION when any of that changes.
+ * Bump VERSION when any of that changes, or when a cached page must not be shown
+ * again: v8 dropped the ones that could still load Google Analytics.
  */
 
-const VERSION = 'v7';
+const VERSION = 'v8';
 const ASSET_CACHE = `utildock-assets-${VERSION}`;
 const PAGE_CACHE = `utildock-pages-${VERSION}`;
 
@@ -118,7 +119,8 @@ async function networkFirst(request, cacheName, prefix = '') {
   const cache = await caches.open(cacheName);
   try {
     const response = await fetch(request);
-    if (storable(response)) cache.put(request, response.clone());
+    // Without the fragment: a share link's document has no business in the cache.
+    if (storable(response)) cache.put(request.url.split('#')[0], response.clone());
     return response;
   } catch (error) {
     const hit = await cache.match(request);

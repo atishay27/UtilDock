@@ -34,30 +34,9 @@ export const es: UIStrings = {
     blurb: 'Gratis, sin anuncios, y todo se ejecuta en tu propio navegador.',
     about: 'Acerca de',
     privacy: 'Privacidad',
-    analytics: 'Analítica',
     copyright: '© {year} UtilDock',
     language: 'Idioma',
     languageAria: 'Elegir idioma',
-  },
-
-  consent: {
-    region: 'Analítica',
-    heading: 'Analítica',
-    undecided:
-      'Nos gustaría usar Google Analytics para contar las visitas a las páginas y saber así qué herramientas conviene mejorar. Instala una cookie. Nunca se incluye nada de lo que pegues: tu JSON no sale de esta pestaña en ningún caso.',
-    privacyPolicy: 'Política de privacidad',
-    whatItCollects: 'Qué recopila',
-    currentlyOn: 'Activada ahora mismo',
-    granted:
-      'Google Analytics está contando las visitas en este navegador. Nunca se incluye nada de lo que pegues.',
-    currentlyOff: 'Desactivada ahora mismo',
-    denied:
-      'No se solicita nada a Google desde este navegador, y cualquier cookie de analítica que ya se hubiera escrito ha sido eliminada. Todas las herramientas funcionan exactamente igual en ambos casos.',
-    allow: 'Permitir analítica',
-    decline: 'No, gracias',
-    turnOff: 'Desactivarla',
-    turnOn: 'Activarla',
-    close: 'Cerrar',
   },
 
   tool: {
@@ -199,39 +178,25 @@ export const es: UIStrings = {
       'UtilDock se ejecuta por completo en tu navegador. Ningún documento que pegues sale nunca de tu dispositivo: no hay ningún servidor que pudiera recibirlo.',
     heading: 'Política de privacidad',
     updated: 'Última actualización: {date}',
-    updatedDate: 'agosto de 2026',
+    updatedDate: 'diciembre de 2026',
     translationNote:
       'Esta es una traducción ofrecida por conveniencia. Si difiere de la versión en inglés, prevalece la versión en inglés.',
-    lead: '**Nada de lo que pegas en UtilDock sale nunca de tu navegador.** Todas las herramientas son JavaScript ejecutándose en tu propia pestaña. Tu JSON nunca se envía a un backend, nunca se escribe en un registro y nunca lo vemos: no hay ningún servidor nuestro que pudiera recibirlo.',
+    lead: '**Nada de lo que pegas en UtilDock sale nunca de tu navegador.** Todas las herramientas son JavaScript ejecutándose en tu propia pestaña. Tu JSON nunca se envía a un backend, nunca se escribe en un registro y nunca lo vemos: no hay ningún servidor nuestro que pudiera recibirlo. La única excepción la decides tú: un enlace para compartir que crees y envíes lleva el documento dentro.',
     howHeading: 'Cómo funcionan las herramientas',
     how: [
       'UtilDock es un sitio web estático. Cuando abres una herramienta, tu navegador descarga algo de HTML, CSS y JavaScript, y todo lo que ocurre después sucede localmente. El análisis, el formateo, la validación y la comparación se ejecutan dentro de tu pestaña. Abrir un archivo con el botón **Cargar** —o soltarlo sobre la página— lo lee desde tu disco a la memoria; no es una subida.',
       'Como no hay backend, el contenido con el que trabajas nunca se transmite, registra ni conserva en ninguna parte. Puedes desconectarte de internet y las herramientas siguen funcionando.',
+      'Los **enlaces para compartir** contienen el propio documento, comprimido, en la parte de la dirección que va después de `#`. Los navegadores no envían esa parte a ningún servidor, y la página la quita de la barra de direcciones al cargarse. El enlace no está cifrado: quien lo tenga puede leer el documento, igual que las aplicaciones por las que lo envíes. Al abrirlo, el documento se guarda en ese dispositivo como cualquier otra cosa escrita allí.',
     ],
     storedHeading: 'Información almacenada en tu dispositivo',
     stored:
       'Para que una recarga no te haga perder el trabajo, cada herramienta guarda su entrada actual en el `localStorage` de tu navegador, junto con tu elección de tema y algunas preferencias como el tamaño de la sangría. Estos datos permanecen en tu dispositivo, solo puede leerlos UtilDock en tu navegador, y nunca se nos transmiten. Borrar los datos del sitio de este dominio en tu navegador los elimina todos.',
-    storedConsent:
-      'Tu respuesta a la pregunta sobre analítica se guarda del mismo modo, para que solo se te pregunte una vez. No registra nada más que la propia elección.',
     analyticsHeading: 'Analítica y cookies',
-    analyticsOn: [
-      'Con tu consentimiento, usamos Google Analytics para entender cómo se usa el sitio —qué páginas se visitan y con qué frecuencia— y saber así qué herramientas merece la pena mejorar. Se carga a través de un contenedor de Google Tag Manager y no se ejecuta hasta que lo permites. Si lo rechazas, no se instala ninguna cookie de analítica y no se recopila ningún dato.',
-      'Cuando está activado, Google Analytics recopila datos web estándar: páginas vistas, ubicación aproximada derivada de tu dirección IP, sitio de procedencia e información general del dispositivo y del navegador. Instala cookies llamadas `_ga` y `_ga_*` para reconocer a los visitantes que regresan. Este tratamiento se describe en la [política de privacidad de Google](https://policies.google.com/privacy).',
-      '**La analítica nunca recibe el contenido con el que trabajas.** Tu JSON no se incluye en ningún evento de analítica. También hemos desactivado las funciones publicitarias de Google, de modo que tu visita no se usa para remarketing, personalización de anuncios ni creación de audiencias.',
-    ],
-    analyticsOff:
-      'Este sitio no carga actualmente ninguna analítica. No se instalan cookies de analítica, no se ejecuta ningún script de terceros y no hay nada que consentir.',
-    analyticsNever:
+    analytics: [
+      '**No hay ninguna.** UtilDock no ejecuta analítica, no instala cookies y no carga scripts de terceros. Su Content-Security-Policy no nombra ningún origen salvo este, así que tu navegador bloquea los scripts, las imágenes y las solicitudes en segundo plano hacia cualquier otro sitio, intente lo que intente el código de la página.',
+      'Hasta diciembre de 2026 el sitio ofrecía Google Analytics, que solo se ejecutaba para quienes lo aceptaban. Se ha eliminado. Si tu navegador aún conserva sus cookies `_ga` o tu respuesta a la pregunta de consentimiento, cualquier página que abras aquí las borra.',
       'No vendemos tus datos, y no usamos redes publicitarias, widgets de redes sociales, grabación de sesiones ni fingerprinting.',
-    choicesHeading: 'Tus opciones',
-    choicesLead: 'Puedes',
-    choicesButton: 'consultar o cambiar esta preferencia',
-    choicesRest:
-      'en cualquier momento. El panel muestra qué ajuste está vigente y te permite cambiarlo; el enlace de analítica del pie de cada página abre ese mismo panel.',
-    choicesImmediate:
-      'Desactivarla surte efecto de inmediato, no en tu siguiente carga de página, y las cookies `_ga` se eliminan en ese mismo momento: no necesitas borrar los datos del sitio en tu navegador para deshacerte de ellas, aunque hacerlo también funciona. No se vuelve a contactar con Google en ninguna página posterior a menos que la reactives.',
-    choicesUngated:
-      'Todas las herramientas de este sitio funcionan igual aceptes o no la analítica. Nada queda condicionado a esa elección. Borrar los datos del sitio de este dominio en tu navegador elimina todo lo que UtilDock haya guardado, incluidos tu tema y tus entradas guardadas.',
+    ],
     hostingHeading: 'Alojamiento',
     hosting:
       'UtilDock se sirve mediante Cloudflare Pages. Como cualquier alojamiento web, Cloudflare procesa las solicitudes de red necesarias para entregar una página y puede conservar datos técnicos limitados —dirección IP, agente de usuario, marcas de tiempo— por seguridad y prevención de abusos, conforme a la [política de privacidad de Cloudflare](https://www.cloudflare.com/privacypolicy/). Eso cubre las solicitudes de los propios archivos del sitio. Lo que pegas en una herramienta nunca forma parte de ninguna solicitud, así que nunca está en ningún registro.',
@@ -281,7 +246,7 @@ export const es: UIStrings = {
       'Escribe la cabecera y el payload como JSON, elige un algoritmo y el token se ensambla y se firma mientras escribes. Los **presets de caducidad** estampan `iat`, `exp` y opcionalmente `nbf` en el payload desde un mismo instante, de modo que los tres nunca puedan discrepar por un segundo — el tipo de cosa que solo falla dentro de la tolerancia de desfase de reloj de otra persona.',
       '`alg` siempre se escribe a partir del algoritmo que elegiste, diga lo que diga tu cabecera. No es una comodidad: una cabecera que declara un algoritmo sobre una firma hecha con otro es el punto de partida de la vulnerabilidad más conocida de JWT, y no hay ningún token legítimo que esta herramienta se niegue a crear por ello. Cualquier otro campo de cabecera que escribas se conserva exactamente como lo escribiste.',
       'Los secretos HS más cortos que el hash se **rechazan por defecto** — la RFC 7518 exige 32 bytes para HS256, 48 para HS384 y 64 para HS512, y un navegador firmará con cuatro caracteres tan tranquilo aunque el resultado se pueda romper sin conexión en segundos. La comprobación se puede desactivar, porque reproducir un token débil es a veces justo lo que se busca.',
-      'La clave de firma se trata como el decodificador trata su clave de verificación, y aún con más cuidado: nunca se escribe en `localStorage`, nunca se restaura al recargar, nunca aparece en un evento de analítica, y no hay backend que pudiera recibirla. Una clave de firma es el secreto más peligroso de un sistema que usa JWT, así que para una clave de producción sigue siendo mejor costumbre acuñar los tokens en tu propio entorno.',
+      'La clave de firma se trata como el decodificador trata su clave de verificación, y aún con más cuidado: nunca se escribe en `localStorage`, nunca se restaura al recargar, y no hay backend que pudiera recibirla. Una clave de firma es el secreto más peligroso de un sistema que usa JWT, así que para una clave de producción sigue siendo mejor costumbre acuñar los tokens en tu propio entorno.',
     ],
     'text-counter': [
       'Pega o escribe en el panel y todos los recuentos se actualizan a la vez: palabras, caracteres con y sin espacios, frases, párrafos, líneas y bytes UTF-8. No hay que pulsar nada.',
@@ -369,6 +334,18 @@ export const es: UIStrings = {
       emptyError: 'Corrige el error de sintaxis en el panel Origen y el árbol aparecerá aquí.',
     },
 
+    share: {
+      button: 'Compartir',
+      buttonTitle: 'Crear un enlace que contiene este documento',
+      title: 'Enlace para compartir',
+      warning: 'El documento va dentro del propio enlace. No se sube ni se guarda nada. No está cifrado: cualquiera que tenga el enlace puede leerlo.',
+      long: 'Este enlace es muy largo. Algunas aplicaciones de chat y correo recortan los enlaces largos.',
+      tooLarge: 'Este documento es demasiado grande para un enlace. Usa Descargar y envía el archivo.',
+      close: 'Cerrar',
+      loaded: 'Cargado desde un enlace compartido',
+      broken: 'Ese enlace está dañado o incompleto',
+      restore: 'Restaurar mi contenido',
+    },
     validator: {
       documentTitle: 'Documento',
       schemaTitle: 'JSON Schema',
@@ -402,6 +379,27 @@ export const es: UIStrings = {
       violationsOnly: p({ one: '{count} infracción del esquema', other: '{count} infracciones del esquema' }),
       okPlainLoose: 'El documento se analiza correctamente si se ignoran los comentarios y las comas finales.',
       okSchemaLoose: 'Los datos cumplen todas las reglas del esquema, aunque el documento no es JSON estricto.',
+      smartFix: 'Reparar',
+      smartFixTitle: 'Corrige errores de sintaxis comunes. Verás cada cambio antes de aplicarlo.',
+      guess: 'supuesto',
+      apply: 'Aplicar',
+      cancel: 'Cancelar',
+      noFix: 'No se pudo reparar automáticamente. Revisa la línea {line}, columna {column}.',
+      fixesFound: p({ one: '{count} corrección propuesta', other: '{count} correcciones propuestas' }),
+      fixes: {
+        quotes: 'Comillas cambiadas a comillas dobles',
+        key: 'Comillas añadidas a la clave {detail}',
+        literal: 'Cambiado {detail}',
+        escape: 'Salto de línea o tabulación escapado dentro de una cadena',
+        backslash: 'Barra invertida suelta escapada',
+        comma: 'Coma que faltaba añadida',
+        colon: 'Dos puntos que faltaban añadidos',
+        close: 'Añadido {detail} que faltaba al final',
+        nonfinite: '{detail} sustituido por null',
+        text: 'Comillas añadidas a {detail}',
+        number: 'Número reescrito: {detail}',
+        extraComma: 'Coma sobrante eliminada',
+      },
     },
 
     diff: {

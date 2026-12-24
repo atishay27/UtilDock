@@ -3,8 +3,8 @@
  *
  * The key is held in a React state variable, passed to
  * `crypto.subtle.importKey`, and dropped. Unlike every other input on this
- * site it is deliberately *not* persisted to `localStorage`, never sent
- * anywhere, and never in an analytics event.
+ * site it is deliberately *not* persisted to `localStorage`, and never sent
+ * anywhere.
  *
  * Returns codes rather than sentences; the island holds the eight translations.
  */

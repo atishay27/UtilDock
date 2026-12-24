@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../Icon.astro';
 import Rich from '../Rich.astro';
-import { ANALYTICS_ENABLED } from '../../lib/analytics';
 import { SITE, absoluteUrl } from '../../lib/site';
 import { breadcrumbNode, WEBSITE_ID } from '../../lib/seo';
 import { href, langTag, t } from '../../lib/i18n';
@@ -92,60 +91,17 @@ const schema = [
       <section>
         <h2 class="text-lg font-semibold text-chalk">{ui.privacy.storedHeading}</h2>
         <p class="mt-3"><Rich text={ui.privacy.stored} locale={locale} /></p>
-        {
-          /* The consent decision is stored the same way. A policy that
-             enumerates what it keeps has to enumerate all of it. */
-          ANALYTICS_ENABLED && <p class="mt-3">{ui.privacy.storedConsent}</p>
-        }
       </section>
 
-      {/*
-        Both this section and the choices below follow the build. They used to
-        be written as though analytics were always on, while the footer control
-        that operates it renders only when it is. A dead control in a privacy
-        policy is worse than an ugly one: the page's whole job is to be accurate.
-      */}
       <section id="analytics" class="scroll-mt-24">
         <h2 class="text-lg font-semibold text-chalk">{ui.privacy.analyticsHeading}</h2>
         {
-          ANALYTICS_ENABLED ? (
-            ui.privacy.analyticsOn.map((paragraph) => (
-              <p class="mt-3">
-                <Rich text={paragraph} locale={locale} />
-              </p>
-            ))
-          ) : (
-            <p class="mt-3">{ui.privacy.analyticsOff}</p>
-          )
+          ui.privacy.analytics.map((paragraph) => (
+            <p class="mt-3">
+              <Rich text={paragraph} locale={locale} />
+            </p>
+          ))
         }
-        <p class="mt-3">{ui.privacy.analyticsNever}</p>
-      </section>
-
-      <section>
-        <h2 class="text-lg font-semibold text-chalk">{ui.privacy.choicesHeading}</h2>
-        {/* This is itself the control it describes. Say what the thing does,
-            and let the sentence run. */}
-        {
-          ANALYTICS_ENABLED && (
-            <>
-              <p class="mt-3">
-                {ui.privacy.choicesLead}{' '}
-                <button
-                  type="button"
-                  data-consent-open
-                  class="text-cherry underline underline-offset-4 hover:no-underline"
-                >
-                  {ui.privacy.choicesButton}
-                </button>{' '}
-                {ui.privacy.choicesRest}
-              </p>
-              <p class="mt-3">
-                <Rich text={ui.privacy.choicesImmediate} locale={locale} />
-              </p>
-            </>
-          )
-        }
-        <p class="mt-3">{ui.privacy.choicesUngated}</p>
       </section>
 
       <section>

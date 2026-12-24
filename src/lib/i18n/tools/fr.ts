@@ -242,7 +242,7 @@ export const toolsFr: ToolCopyOverrides = {
     faqs: [
       {
         q: 'Est-il sûr de coller une clé de signature dans cet encodeur ?',
-        a: 'La clé est utilisée dans votre propre onglet puis abandonnée : jamais enregistrée, jamais incluse dans un événement d’analytique, et aucun serveur ne pourrait la recevoir. Cela dit, une clé de signature est le secret le plus dangereux de tout système utilisant des JWT, car quiconque la détient peut produire des jetons que vos services accepteront. Pour une clé de production, générer les jetons dans votre propre environnement reste la meilleure habitude ; cet outil est conçu pour le développement, les tests et l’apprentissage.',
+        a: 'La clé est utilisée dans votre propre onglet puis abandonnée : jamais enregistrée, et aucun serveur ne pourrait la recevoir. Cela dit, une clé de signature est le secret le plus dangereux de tout système utilisant des JWT, car quiconque la détient peut produire des jetons que vos services accepteront. Pour une clé de production, générer les jetons dans votre propre environnement reste la meilleure habitude ; cet outil est conçu pour le développement, les tests et l’apprentissage.',
       },
       {
         q: 'Avec quels algorithmes peut-il signer ?',

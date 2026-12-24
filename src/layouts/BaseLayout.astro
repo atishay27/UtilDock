@@ -7,8 +7,6 @@ import { alternates, defaultAlternate, t } from '../lib/i18n';
 import { DEFAULT_LOCALE, LOCALES, rootPath, type Locale } from '../lib/i18n/locales';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Analytics from '../components/Analytics.astro';
-import ConsentBanner from '../components/ConsentBanner.astro';
 
 interface Props {
   title: string;
@@ -130,7 +128,41 @@ const structuredData = noindex ? undefined : graph(schema);
       })();
     </script>
 
-    <Analytics />
+    {/* A share link carries a document in the URL fragment (src/lib/share.ts).
+        Take it out of the address, so the document does not sit in the address bar
+        or get bookmarked, and leave it for the Share island to pick up. */}
+    <script is:inline>
+      (function () {
+        if (location.hash.indexOf('#share=') === 0) {
+          window.utildockShare = location.hash.slice(7);
+          history.replaceState(history.state, '', location.pathname + location.search);
+        }
+        /* A link pasted into an open tab only changes the fragment and loads
+           nothing. Reload, so it arrives the way any other link does. */
+        window.addEventListener('hashchange', function () {
+          if (location.hash.indexOf('#share=') === 0) location.reload();
+        });
+      })();
+    </script>
+
+    {/* Google Analytics ran here, with consent, until December 2026. This clears
+        what it left: the stored answer, and cookies that outlive the script by up
+        to two years. Nothing else is named _ga. Delete this from 2029. */}
+    <script is:inline>
+      (function () {
+        try {
+          localStorage.removeItem('utildock:consent');
+        } catch (e) {
+          /* storage blocked, so nothing was stored */
+        }
+        document.cookie.split(';').forEach(function (cookie) {
+          var name = cookie.split('=')[0].trim();
+          if (name.indexOf('_ga') !== 0) return;
+          /* Google set them on the registrable domain; expiring one has to match. */
+          document.cookie = name + '=; max-age=0; path=/; domain=utildock.dev';
+        });
+      })();
+    </script>
 
     {
       structuredData && (
@@ -151,7 +183,6 @@ const structuredData = noindex ? undefined : graph(schema);
       <slot />
     </main>
     <Footer locale={locale} />
-    <ConsentBanner locale={locale} />
 
     <script is:inline>
       if ('serviceWorker' in navigator && location.hostname !== 'localhost') {

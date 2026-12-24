@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Icon } from '../Icon';
+import { Share } from '../Share';
 import { JsonEditor, type Marker } from '../JsonEditor';
 import { Button, FileButton, Panel, Status } from '../ui';
 import { useCopy, useDebounced, useFileDrop, usePersistentState } from '../../lib/hooks';
@@ -19,7 +20,7 @@ const OVERSCAN = 12;
 export default function JsonViewer({ lang, strings }: { lang: string; strings: IslandStrings }) {
   const s = strings.viewer;
   const c = strings.common;
-  const [input, setInput] = usePersistentState('utildock:json-viewer:input', '');
+  const [input, setInput, ready] = usePersistentState('utildock:json-viewer:input', '');
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(['$']));
   const [value, setValue] = useState<unknown>(undefined);
@@ -28,7 +29,7 @@ export default function JsonViewer({ lang, strings }: { lang: string; strings: I
 
   const [extras, setExtras] = useState<Extras | null>(null);
 
-  const run = useJsonWorker('json-viewer');
+  const run = useJsonWorker();
   const debouncedInput = useDebounced(input, 180);
   const debouncedQuery = useDebounced(query, 160);
 
@@ -103,6 +104,7 @@ export default function JsonViewer({ lang, strings }: { lang: string; strings: I
         className="min-h-[320px]"
         actions={
           <>
+            <Share current={{ a: input }} onLoad={(d) => setInput(d.a)} ready={ready} strings={strings} />
             <FileButton onText={(text) => setInput(text)} label={c.load} title={c.loadTitle} />
             <Button icon="sparkle" onClick={() => setInput(SAMPLE_DOCUMENT)} title={c.sampleTitle}>
               {c.sample}

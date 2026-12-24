@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactCodeMirrorRef } from '@uiw/react-codemirror';
 
 import { Icon } from '../Icon';
+import { Share } from '../Share';
 import { JsonEditor, type Marker } from '../JsonEditor';
 import { Button, FileButton, Panel, Status, Toggle } from '../ui';
 import { useDebounced, useFileDrop, usePersistentState } from '../../lib/hooks';
@@ -9,6 +10,7 @@ import { useJsonWorker } from '../../lib/useJsonWorker';
 import { looseNotice } from '../../lib/json/notice';
 import { formatBytes, positionToOffset, type JsonError } from '../../lib/json/types';
 import type { SchemaIssue, ValidationResult } from '../../lib/json/validate';
+import type { RepairResult } from '../../lib/json/repair';
 import { SAMPLE_BROKEN, SAMPLE_DOCUMENT, SAMPLE_SCHEMA } from '../../lib/json/samples';
 import { fill, plural } from '../../lib/i18n/format';
 import type { IslandStrings } from '../../lib/i18n/ui/en';
@@ -22,12 +24,15 @@ export default function JsonValidator({
 }) {
   const s = strings.validator;
   const c = strings.common;
-  const [input, setInput] = usePersistentState('utildock:json-validator:input', '');
-  const [schema, setSchema] = usePersistentState('utildock:json-validator:schema', '');
-  const [useSchema, setUseSchema] = usePersistentState('utildock:json-validator:use-schema', false);
+  const [input, setInput, inputReady] = usePersistentState('utildock:json-validator:input', '');
+  const [schema, setSchema, schemaReady] = usePersistentState('utildock:json-validator:schema', '');
+  const [useSchema, setUseSchema, useSchemaReady] = usePersistentState(
+    'utildock:json-validator:use-schema',
+    false,
+  );
   const [result, setResult] = useState<ValidationResult | null>(null);
 
-  const run = useJsonWorker('json-validator');
+  const run = useJsonWorker();
   const editor = useRef<ReactCodeMirrorRef>(null);
   const debouncedInput = useDebounced(input, 180);
   const debouncedSchema = useDebounced(schema, 300);
@@ -79,6 +84,19 @@ export default function JsonValidator({
   const { isOver, dropHandlers } = useFileDrop((text) => setInput(text));
   const isEmpty = !input.trim();
   const notice = isEmpty ? null : looseNotice(lang, c, result?.extras);
+
+  /* A proposal belongs to the text it was made from; edit that and it lapses. */
+  const [proposal, setProposal] = useState<{ source: string; result: RepairResult } | null>(null);
+  const repair = proposal && proposal.source === input ? proposal.result : null;
+  const smartFix = () => {
+    void run({ op: 'repair', text: input }).then((response) =>
+      setProposal({ source: input, result: response.result }),
+    );
+  };
+  const applyFix = () => {
+    if (repair?.ok) setInput(repair.output);
+    setProposal(null);
+  };
 
   const makeStrict = () => {
     void run({ op: 'strict', text: input }).then((response) => setInput(response.output));
@@ -133,6 +151,21 @@ export default function JsonValidator({
                 {s.makeStrict}
               </Button>
             )}
+            {syntaxError && (
+              <Button icon="sparkle" variant="primary" onClick={smartFix} title={s.smartFixTitle}>
+                {s.smartFix}
+              </Button>
+            )}
+            <Share
+              current={{ a: input, b: useSchema && schema.trim() ? schema : undefined }}
+              onLoad={(d) => {
+                setInput(d.a);
+                setUseSchema(d.b !== undefined);
+                if (d.b !== undefined) setSchema(d.b);
+              }}
+              ready={inputReady && schemaReady && useSchemaReady}
+              strings={strings}
+            />
             <FileButton onText={(text) => setInput(text)} label={c.load} title={c.loadTitle} />
             <Button icon="sparkle" onClick={() => setInput(SAMPLE_DOCUMENT)} title={s.sampleValidTitle}>
               {c.sample}
@@ -207,6 +240,15 @@ export default function JsonValidator({
             </Toggle>
           }
         >
+          {repair && syntaxError ? (
+            <Proposal
+              lang={lang}
+              repair={repair}
+              onApply={applyFix}
+              onCancel={() => setProposal(null)}
+              strings={s}
+            />
+          ) : (
           <ResultBody
             isEmpty={isEmpty}
             syntaxError={syntaxError}
@@ -215,6 +257,7 @@ export default function JsonValidator({
             onSelectIssue={revealIssue}
             strings={s}
           />
+          )}
         </Panel>
       </div>
     </div>
@@ -313,6 +356,60 @@ function ResultBody({
           ? strings.okSchema
           : strings.okPlain}
     </Empty>
+  );
+}
+
+function Proposal({
+  lang,
+  repair,
+  onApply,
+  onCancel,
+  strings,
+}: {
+  lang: string;
+  repair: RepairResult;
+  onApply: () => void;
+  onCancel: () => void;
+  strings: IslandStrings['validator'];
+}) {
+  if (!repair.ok) {
+    return (
+      <div className="h-full overflow-auto p-4">
+        <p className="border border-warn/40 bg-warn/8 p-3 text-sm text-chalk">
+          {fill(strings.noFix, { line: repair.line, column: repair.column })}
+        </p>
+        <div className="mt-3">
+          <Button onClick={onCancel}>{strings.cancel}</Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex flex-wrap items-center gap-2 border-b border-scribe px-4 py-2">
+        <span className="ud-legend mr-auto text-chalk">
+          {plural(lang, strings.fixesFound, repair.fixes.length)}
+        </span>
+        <Button icon="check" variant="primary" onClick={onApply}>
+          {strings.apply}
+        </Button>
+        <Button onClick={onCancel}>{strings.cancel}</Button>
+      </div>
+      <ul className="min-h-0 flex-1 divide-y divide-scribe overflow-auto">
+        {repair.fixes.map((fix, index) => (
+          <li key={index} className="flex items-baseline gap-3 px-4 py-2 text-sm">
+            <span className="shrink-0 font-mono text-xs text-faint">
+              {fill(strings.atLine, { line: fix.line })}
+            </span>
+            <span className="min-w-0 flex-1 break-words text-chalk">
+              {fill(strings.fixes[fix.kind], { detail: fix.detail })}
+            </span>
+            {fix.guess && <span className="ud-legend shrink-0 text-warn">{strings.guess}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

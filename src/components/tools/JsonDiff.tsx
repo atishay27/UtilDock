@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Icon } from '../Icon';
+import { Share } from '../Share';
 import { JsonMergeEditor, type MergeHandle } from '../JsonMergeEditor';
 import type { Marker } from '../JsonEditor';
 import { Button, FileButton, Select, Status, Toggle } from '../ui';
@@ -61,8 +62,8 @@ export default function JsonDiff({
   const f = strings.formatter;
   const c = strings.common;
 
-  const [left, setLeft] = usePersistentState('utildock:json-diff:left', '');
-  const [right, setRight] = usePersistentState('utildock:json-diff:right', '');
+  const [left, setLeft, leftReady] = usePersistentState('utildock:json-diff:left', '');
+  const [right, setRight, rightReady] = usePersistentState('utildock:json-diff:right', '');
 
   /* Tidy settings live here rather than borrowing the formatter's storage
      keys: someone who likes tabs when formatting one document does not
@@ -79,7 +80,7 @@ export default function JsonDiff({
   const [sideError, setSideError] = useState<SideError>(null);
 
   const merge = useRef<MergeHandle>(null);
-  const run = useJsonWorker('json-diff');
+  const run = useJsonWorker();
   const debouncedLeft = useDebounced(left, 220);
   const debouncedRight = useDebounced(right, 220);
 
@@ -259,6 +260,15 @@ export default function JsonDiff({
           >
             {s.tidy}
           </Button>
+          <Share
+            current={{ a: left, b: right }}
+            onLoad={(d) => {
+              setLeft(d.a);
+              setRight(d.b ?? '');
+            }}
+            ready={leftReady && rightReady}
+            strings={strings}
+          />
         </div>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

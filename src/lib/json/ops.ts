@@ -9,6 +9,7 @@
 
 import { collectStats, parseJson } from './parse';
 import { toStrictJson } from './comments';
+import { repairJson, type RepairResult } from './repair';
 import type { Extras, JsonError, JsonStats } from './types';
 import { formatWithComments } from './formatComments';
 import { formatJson, minifyJson, stripNulls, type IndentStyle } from './format';
@@ -21,6 +22,7 @@ export type Request =
   | { op: 'minify'; text: string; sortKeys: boolean; removeNulls?: boolean }
   | { op: 'validate'; text: string; schema?: string }
   | { op: 'strict'; text: string }
+  | { op: 'repair'; text: string }
   /* `withRows` asks for the full aligned row model. The comparator draws its
      own comparison in CodeMirror and wants only the verdict and the counts, so
      it leaves this off — on a large pair the rows are tens of thousands of
@@ -41,6 +43,7 @@ export type Response =
   | { op: 'minify'; ok: false; error: JsonError }
   | { op: 'validate'; ok: true; result: ValidationResult }
   | { op: 'strict'; ok: true; output: string }
+  | { op: 'repair'; ok: true; result: RepairResult }
   | { op: 'diff'; ok: true; result: DiffResult }
   | { op: 'diff'; ok: false; side: 'left' | 'right'; error: JsonError };
 
@@ -98,6 +101,9 @@ export function runOperation(request: Request): Response {
 
     case 'strict':
       return { op: 'strict', ok: true, output: toStrictJson(request.text) };
+
+    case 'repair':
+      return { op: 'repair', ok: true, result: repairJson(request.text) };
 
     case 'validate':
       return { op: 'validate', ok: true, result: validate(request.text, request.schema) };

@@ -15,10 +15,3 @@ export function absoluteUrl(path: string): string {
   const withSlash = path.endsWith('/') ? path : `${path}/`;
   return new URL(withSlash, SITE.url).href;
 }
-
-/**
- * Analytics configuration lives in `./analytics.ts`, not here. Read the note at
- * the top of that file before changing anything about it: measurement is opt-in
- * and loads no third-party code until a visitor grants it, and the disclosure
- * on /privacy is written to match that exactly. The two have to move together.
- */
