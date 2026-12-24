@@ -66,6 +66,20 @@ Astro 7 static output + React 19 islands + Tailwind 4 (CSS-first, no config file
   page.
 - `src/lib/json/types.ts` vs `parse.ts` — components import `types.ts` (dependency-free helpers).
   `parse.ts` pulls in a second JSON parser for error positions and must stay worker-only.
+- **Comments and trailing commas are accepted everywhere JSON is read.** `src/lib/json/comments.ts`
+  blanks them without moving any offset, so parse errors and schema markers still line up. A
+  document that has them is never reported as plain "Valid JSON". `formatComments.ts` is a second
+  formatter that keeps comments, and `src/lib/jsoncLanguage.ts` teaches the editor to skip them.
+- `src/lib/text/` — the text tools follow the same worker arrangement: `ops.ts` is the protocol,
+  `worker.ts` runs it, `src/lib/useTextWorker.ts` is the React side. `count.ts` segments by the
+  *content's* detected language; `format.ts` and `typography.ts` follow the *page's* locale.
+  `useTextWorker.ts` is a deliberate copy of the JSON hook: `new Worker(new URL(...))` must be a
+  literal for the bundler to emit the chunk.
+- `src/lib/jwt/` — decoding, signing and verification, on the main thread with WebCrypto.
+  `algorithms.ts` is the one algorithm table, shared so signing and verifying cannot drift apart.
+  Keys and secrets live only in React state: **never persist them** to `localStorage` or put them
+  in an analytics event. These modules return fault codes, not sentences, so islands can
+  translate them.
 - `src/styles/global.css` — every colour is a `--fg-*` token declared twice (dark default, light
   override) and mapped into Tailwind via `@theme inline`. Components reference semantic names
   (`bg-anvil`, `text-temper`), never raw colours, so theming is a token swap. **Read DESIGN.md

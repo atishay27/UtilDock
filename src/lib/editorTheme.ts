@@ -76,6 +76,8 @@ export const editorTheme = EditorView.theme({
     userSelect: 'none',
     WebkitUserSelect: 'none',
   },
+  // Above the token colours, so a comment reads as one all the way through.
+  '.cm-jsonComment, .cm-jsonComment *': { color: 'var(--fg-faint)', fontStyle: 'italic' },
   '.cm-searchMatch': {
     backgroundColor: 'color-mix(in srgb, var(--fg-heat) 32%, transparent)',
   },

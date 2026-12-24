@@ -351,6 +351,10 @@ export const en = {
       removeNullsTitle:
         'Remove every object property whose value is null. Nulls inside arrays are left alone — removing one would shift every index after it.',
       nullsRemoved: p({ one: '{count} null dropped', other: '{count} nulls dropped' }),
+      notStrict: 'Not strict JSON: {found}',
+      comments: p({ one: '{count} comment', other: '{count} comments' }),
+      trailingCommas: p({ one: '{count} trailing comma', other: '{count} trailing commas' }),
+      commentsRemoved: p({ one: '{count} comment removed', other: '{count} comments removed' }),
     },
 
     formatter: {
@@ -422,6 +426,12 @@ export const en = {
       okSchema: 'The document is valid JSON and satisfies every rule in the schema.',
       okPlain: 'The document is valid JSON.',
       atLine: 'L{line}',
+      makeStrict: 'Make strict',
+      makeStrictTitle: 'Remove comments and trailing commas from the document',
+      matchesSchema: 'Matches the schema',
+      violationsOnly: p({ one: '{count} schema violation', other: '{count} schema violations' }),
+      okPlainLoose: 'The document parses once comments and trailing commas are set aside.',
+      okSchemaLoose: 'The data satisfies every rule in the schema, though the document is not strict JSON.',
     },
 
     diff: {
@@ -437,8 +447,7 @@ export const en = {
       tidyTitle: 'Re-indent both documents using the settings beside this button',
       tidyOne: 'Tidy this document',
       autoTidy: 'Tidy on paste',
-      autoTidyTitle:
-        'Re-indent a document the moment it is pasted, dropped or loaded. Typing is never reformatted under you.',
+      autoTidyTitle: 'Re-indent a document and remove its comments the moment it is pasted, dropped or loaded. Typing is never reformatted under you.',
       foldSame: 'Fold same',
       foldSameTitle: 'Fold long runs of identical lines down to a single row',
       showAll: 'Show all',
@@ -458,11 +467,9 @@ export const en = {
       idle: 'Paste a document into each side — or press **Sample** to try it with a pair that differs in a few interesting ways. Both sides stay editable, and the arrows in the middle copy a block either way.',
       identicalBody:
         'The two documents are equivalent. Every value matches, and differences in key order, indentation and whitespace are ignored since none of them change what the JSON means.',
-      formattingOnly:
-        'Same data, written down differently — the values all match, so what you see marked is formatting or key order. Line the two sides up to clear it.',
+      formattingOnly: 'Same data, written down differently — the values all match, so what you see marked is formatting, comments or key order. Line the two sides up to clear it.',
       alignSides: 'Line them up',
-      alignSidesTitle:
-        'Sort the keys of both documents and re-indent them, so the only marks left are real differences',
+      alignSidesTitle: 'Sort the keys of both documents, remove comments and re-indent them, so the only marks left are real differences',
       tallyTitle: '{kind} in the data itself, whatever the formatting says',
       kinds: {
         added: 'added',

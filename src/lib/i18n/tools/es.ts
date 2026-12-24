@@ -112,7 +112,7 @@ export const toolsEs: ToolCopyOverrides = {
     faqs: [
       {
         q: '¿Por qué mi JSON no es válido si parece correcto?',
-        a: 'Las causas habituales son una coma sobrante tras el último elemento, claves o cadenas entre comillas simples en lugar de dobles, un salto de línea o una barra invertida sin escapar dentro de una cadena, o algún comentario perdido: JSON no admite nada de eso. El validador señala la línea y la columna exactas para que veas cuál es.',
+        a: 'Las causas habituales son claves o cadenas entre comillas simples en lugar de dobles, una clave sin comillas, una coma que falta o un salto de línea o una barra invertida sin escapar dentro de una cadena. El validador señala la línea y la columna exactas para que veas cuál es.',
       },
       {
         q: '¿Qué drafts de JSON Schema se admiten?',
@@ -124,7 +124,7 @@ export const toolsEs: ToolCopyOverrides = {
       },
       {
         q: '¿Puede validar JSON Lines o JSON con comentarios?',
-        a: 'Todavía no: el validador comprueba JSON estricto según RFC 8259, que es lo que aceptan la mayoría de analizadores y APIs. La compatibilidad con JSONC y NDJSON está en la lista.',
+        a: 'Comentarios y comas finales: sí. El documento se comprueba, se te avisa de que no es JSON estricto y un botón los elimina. JSON Lines todavía no se admite.',
       },
     ],
     keywords: [

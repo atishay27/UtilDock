@@ -310,6 +310,10 @@ export const ja: UIStrings = {
       removeNullsTitle:
         '値が null のオブジェクトのプロパティをすべて削除します。配列の中の null はそのままにします — 取り除くと以降の添字がすべてずれてしまうためです。',
       nullsRemoved: p({ other: 'null を {count} 件除去' }),
+      notStrict: '厳密な JSON ではありません：{found}',
+      comments: p({ other: 'コメント {count} 件' }),
+      trailingCommas: p({ other: '末尾のカンマ {count} 件' }),
+      commentsRemoved: p({ other: 'コメントを {count} 件削除しました' }),
     },
 
     formatter: {
@@ -379,6 +383,12 @@ export const ja: UIStrings = {
       okSchema: 'このドキュメントは有効な JSON であり、スキーマのすべての規則を満たしています。',
       okPlain: 'このドキュメントは有効な JSON です。',
       atLine: '{line} 行',
+      makeStrict: '厳密化',
+      makeStrictTitle: 'ドキュメントからコメントと末尾のカンマを削除します',
+      matchesSchema: 'スキーマに適合しています',
+      violationsOnly: p({ other: 'スキーマ違反 {count} 件' }),
+      okPlainLoose: 'コメントと末尾のカンマを除けば、ドキュメントは解析できます。',
+      okSchemaLoose: 'データはスキーマのすべての規則を満たしていますが、ドキュメントは厳密な JSON ではありません。',
     },
 
     diff: {
@@ -394,8 +404,7 @@ export const ja: UIStrings = {
       tidyTitle: '隣の設定で両方のドキュメントを整形し直す',
       tidyOne: 'このドキュメントを整形',
       autoTidy: '貼り付け時に整形',
-      autoTidyTitle:
-        '貼り付け・ドロップ・読み込みで届いたドキュメントをその場で整形します。入力中の文字が勝手に整形されることはありません。',
+      autoTidyTitle: 'ドキュメントを貼り付け、ドロップ、読み込みした時点でインデントを整え、コメントを削除します。入力中の内容は整形されません。',
       foldSame: '同じ行を畳む',
       foldSameTitle: '同一の行が長く続く箇所を 1 行に畳む',
       showAll: 'すべて表示',
@@ -415,11 +424,9 @@ export const ja: UIStrings = {
       idle: '左右それぞれにドキュメントを貼り付けてください。**サンプル**を押すと、いくつか興味深い違いのあるペアで試せます。どちらの側もそのまま編集でき、中央の矢印でブロックをどちら向きにもコピーできます。',
       identicalBody:
         '2 つのドキュメントは等価です。すべての値が一致しており、キーの順序・インデント・空白の違いは JSON の意味を変えないため無視されます。',
-      formattingOnly:
-        '同じデータを別の書き方で表しています。値はすべて一致しているので、印が付いているのは整形やキーの順序の差です。両側をそろえると消えます。',
+      formattingOnly: 'データは同じで書き方だけが違います。値はすべて一致しているので、印が付いているのは整形、コメント、キーの順序の違いです。両側をそろえると消えます。',
       alignSides: 'そろえる',
-      alignSidesTitle:
-        '両方のドキュメントのキーを並べ替えて整形し直し、本当の差分だけが印として残るようにします',
+      alignSidesTitle: '両方のキーを並べ替え、コメントを削除してインデントを整え、本当の差分だけを残します',
       tallyTitle: '整形の差にかかわらず、データそのものにおける{kind}',
       kinds: {
         added: '追加',

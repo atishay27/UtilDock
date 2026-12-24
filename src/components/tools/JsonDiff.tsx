@@ -87,7 +87,10 @@ export default function JsonDiff({
 
   /** Re-indent one document. Resolves null if it does not parse. */
   const tidyText = useCallback(
-    async (text: string, force?: { sortKeys?: boolean }): Promise<string | null> => {
+    async (
+      text: string,
+      force?: { sortKeys?: boolean; stripComments?: boolean },
+    ): Promise<string | null> => {
       if (!text.trim()) return null;
       const response = await run({
         op: 'format',
@@ -95,10 +98,13 @@ export default function JsonDiff({
         indent,
         sortKeys: force?.sortKeys ?? sortKeys,
         removeNulls,
+        /* "Tidy on paste" also means comments go: they are not part of the
+           comparison, and would only show up as noise between the two sides. */
+        stripComments: force?.stripComments ?? autoTidy,
       });
       return response.ok ? response.output : null;
     },
-    [run, indent, sortKeys, removeNulls],
+    [run, indent, sortKeys, removeNulls, autoTidy],
   );
 
   /* Sequential, not parallel. The worker hook drops all but the newest reply
@@ -119,9 +125,9 @@ export default function JsonDiff({
    */
   const alignSides = useCallback(async () => {
     setSortKeys(true);
-    const alignedLeft = await tidyText(left, { sortKeys: true });
+    const alignedLeft = await tidyText(left, { sortKeys: true, stripComments: true });
     if (alignedLeft !== null) setLeft(alignedLeft);
-    const alignedRight = await tidyText(right, { sortKeys: true });
+    const alignedRight = await tidyText(right, { sortKeys: true, stripComments: true });
     if (alignedRight !== null) setRight(alignedRight);
   }, [left, right, tidyText, setLeft, setRight, setSortKeys]);
 

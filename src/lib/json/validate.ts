@@ -2,7 +2,7 @@ import { Validator, type OutputUnit, type SchemaDraft } from '@cfworker/json-sch
 import jsonMap from 'json-source-map';
 
 import { parseJson } from './parse';
-import type { JsonError } from './types';
+import type { Extras, JsonError } from './types';
 
 /**
  * JSON Schema validation with source positions.
@@ -132,17 +132,21 @@ function locate(pointers: Pointers | null, pointer: string, keyword: string) {
 export interface ValidationResult {
   syntax: { ok: true } | { ok: false; error: JsonError };
   schema?: SchemaValidation;
+  /** Set whenever the document parsed. */
+  extras?: Extras;
 }
 
 export function validate(instanceText: string, schemaText?: string): ValidationResult {
   const parsed = parseJson(instanceText);
   if (!parsed.ok) return { syntax: { ok: false, error: parsed.error } };
-  if (!schemaText || !schemaText.trim()) return { syntax: { ok: true } };
+  const { extras } = parsed;
+  if (!schemaText || !schemaText.trim()) return { syntax: { ok: true }, extras };
 
   const parsedSchema = parseJson(schemaText);
   if (!parsedSchema.ok) {
     return {
       syntax: { ok: true },
+      extras,
       schema: {
         status: 'schema-error',
         message: `The schema itself is not valid JSON — ${parsedSchema.error.message} (line ${parsedSchema.error.line})`,
@@ -163,6 +167,7 @@ export function validate(instanceText: string, schemaText?: string): ValidationR
   } catch (cause) {
     return {
       syntax: { ok: true },
+      extras,
       schema: {
         status: 'schema-error',
         message: cause instanceof Error ? cause.message : 'Could not evaluate the schema',
@@ -171,7 +176,7 @@ export function validate(instanceText: string, schemaText?: string): ValidationR
     };
   }
 
-  if (output.valid) return { syntax: { ok: true }, schema: { status: 'valid', issues: [] } };
+  if (output.valid) return { syntax: { ok: true }, extras, schema: { status: 'valid', issues: [] } };
 
   const units = output.errors ?? [];
   const locations = new Set(units.map((unit) => toPointer(unit.instanceLocation)));
@@ -186,7 +191,7 @@ export function validate(instanceText: string, schemaText?: string): ValidationR
     return true;
   });
 
-  const pointers = buildPointerMap(instanceText);
+  const pointers = buildPointerMap(parsed.clean);
   const issues: SchemaIssue[] = meaningful.map((unit) => {
     const pointer = toPointer(unit.instanceLocation);
     return {
@@ -198,5 +203,5 @@ export function validate(instanceText: string, schemaText?: string): ValidationR
     };
   });
 
-  return { syntax: { ok: true }, schema: { status: 'invalid', issues } };
+  return { syntax: { ok: true }, extras, schema: { status: 'invalid', issues } };
 }

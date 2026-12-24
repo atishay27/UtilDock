@@ -64,8 +64,8 @@ of the product, not marketing around it.
 
 ## Capabilities and Constraints
 
-Live today: JSON viewer, validator, comparator, and formatter. A JWT decoder is declared next in
-the tool registry. Longer term this is a **broad** developer-utility dock — encoding, hashing,
+Live today: eight tools. JSON formatter, viewer, validator and comparator; JWT decoder and
+encoder; word counter and text formatter. Longer term this is a **broad** developer-utility dock — encoding, hashing,
 identifiers, time, expressions — not a JSON-only site. Breadth is the intent; the tool registry
 (`src/lib/tools.ts`) exists to make adding one cheap.
 
@@ -140,8 +140,9 @@ commitment was broken deliberately, and the record of it is kept here rather tha
 
 - **Self-hosting is not a requirement.** It was offered and not chosen, so no architecture decision
   should be justified by it.
-- **Tool order after JWT is unset.** Breadth is committed; sequence is not.
-- No decision has been made about funding, licensing, or long-term maintenance ownership.
+- **Which tool comes next is unset.** Breadth is committed; sequence is not.
+- No decision has been made about funding or long-term maintenance ownership. Licensing is
+  decided: PolyForm Noncommercial 1.0.0 (`LICENSE.md`).
 
 ## Brand Commitments
 
@@ -175,7 +176,7 @@ What genuinely exists and can be shown:
    operation, readable source, plain-language guarantees. Unverifiable claims are worth less than
    no claim.
 3. **Breadth is earned one tool at a time.** The dock grows, but a new tool ships only when it meets
-   the same bar as the existing four. A wide drawer of mediocre tools defeats the purpose.
+   the same bar as the ones already live. A wide drawer of mediocre tools defeats the purpose.
 4. **Built for real inputs.** Large, malformed, and deeply nested data are the normal case. Handling
    them well is the baseline, not an optimization.
 5. **Longevity over reach.** No growth targets. Prefer decisions that keep the site correct and fast

@@ -305,6 +305,10 @@ export const zh: UIStrings = {
       removeNullsTitle:
         '删除所有取值为 null 的对象属性。数组里的 null 保持原样——删掉一个会让后面的所有下标整体前移。',
       nullsRemoved: p({ other: '去掉了 {count} 个 null' }),
+      notStrict: '不是严格的 JSON：{found}',
+      comments: p({ other: '{count} 条注释' }),
+      trailingCommas: p({ other: '{count} 个尾随逗号' }),
+      commentsRemoved: p({ other: '已移除 {count} 条注释' }),
     },
 
     formatter: {
@@ -373,6 +377,12 @@ export const zh: UIStrings = {
       okSchema: '该文档是有效的 JSON，并且满足模式中的每一条规则。',
       okPlain: '该文档是有效的 JSON。',
       atLine: '第 {line} 行',
+      makeStrict: '转为严格 JSON',
+      makeStrictTitle: '移除文档中的注释和尾随逗号',
+      matchesSchema: '符合模式',
+      violationsOnly: p({ other: '{count} 处模式违规' }),
+      okPlainLoose: '忽略注释和尾随逗号后，文档可以正常解析。',
+      okSchemaLoose: '数据满足模式中的所有规则，但文档不是严格的 JSON。',
     },
 
     diff: {
@@ -388,8 +398,7 @@ export const zh: UIStrings = {
       tidyTitle: '用旁边的设置重新缩进两份文档',
       tidyOne: '整理这份文档',
       autoTidy: '粘贴时整理',
-      autoTidyTitle:
-        '文档被粘贴、拖入或载入时立即重新缩进。正在输入的内容永远不会被悄悄改写。',
+      autoTidyTitle: '文档一经粘贴、拖入或载入，就重新缩进并移除注释。手动输入的内容不会被改动。',
       foldSame: '折叠相同',
       foldSameTitle: '把连续相同的多行折叠成一行',
       showAll: '全部展开',
@@ -409,11 +418,9 @@ export const zh: UIStrings = {
       idle: '在两侧各粘贴一份文档——或者按下**示例**，用一对在几个有意思的地方存在差异的文档试试看。两侧都可以直接编辑，中间的箭头可以把一整块往任意一边复制。',
       identicalBody:
         '两份文档是等价的。每个值都一致，键的顺序、缩进和空白的差异会被忽略，因为它们都不改变这份 JSON 的含义。',
-      formattingOnly:
-        '同样的数据，写法不同——所有的值都一致，所以标出来的是格式或键的顺序。把两侧对齐即可消除。',
+      formattingOnly: '数据相同，只是写法不同：所有值都一致，标出的只是格式、注释或键顺序。将两侧对齐即可消除。',
       alignSides: '对齐',
-      alignSidesTitle:
-        '把两份文档的键排序并重新缩进，让标出来的只剩真正的差异',
+      alignSidesTitle: '对两份文档的键排序、移除注释并重新缩进，只保留真正的差异',
       tallyTitle: '无论格式如何，数据本身的{kind}',
       kinds: {
         added: '新增',

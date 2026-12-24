@@ -312,6 +312,10 @@ export const fr: UIStrings = {
       removeNullsTitle:
         'Supprime toute propriété d’objet dont la valeur est null. Les null dans les tableaux sont laissés en place : en retirer un décalerait tous les indices suivants.',
       nullsRemoved: p({ one: '{count} nul retiré', other: '{count} nuls retirés' }),
+      notStrict: 'JSON non strict : {found}',
+      comments: p({ one: '{count} commentaire', other: '{count} commentaires' }),
+      trailingCommas: p({ one: '{count} virgule finale', other: '{count} virgules finales' }),
+      commentsRemoved: p({ one: '{count} commentaire supprimé', other: '{count} commentaires supprimés' }),
     },
 
     formatter: {
@@ -387,6 +391,12 @@ export const fr: UIStrings = {
       okSchema: 'Le document est du JSON valide et satisfait chaque règle du schéma.',
       okPlain: 'Le document est du JSON valide.',
       atLine: 'L{line}',
+      makeStrict: 'Rendre strict',
+      makeStrictTitle: 'Supprimer les commentaires et les virgules finales du document',
+      matchesSchema: 'Conforme au schéma',
+      violationsOnly: p({ one: '{count} violation du schéma', other: '{count} violations du schéma' }),
+      okPlainLoose: 'Le document se lit correctement une fois les commentaires et virgules finales mis de côté.',
+      okSchemaLoose: 'Les données respectent toutes les règles du schéma, mais le document n’est pas du JSON strict.',
     },
 
     diff: {
@@ -402,8 +412,7 @@ export const fr: UIStrings = {
       tidyTitle: 'Réindenter les deux documents avec les réglages voisins',
       tidyOne: 'Ranger ce document',
       autoTidy: 'Ranger au collage',
-      autoTidyTitle:
-        'Réindente un document dès qu’il est collé, déposé ou chargé. Ce que vous tapez n’est jamais reformaté sous vos doigts.',
+      autoTidyTitle: 'Réindente un document et supprime ses commentaires dès qu’il est collé, déposé ou chargé. La saisie n’est jamais reformatée.',
       foldSame: 'Replier les identiques',
       foldSameTitle: 'Replier les longues suites de lignes identiques en une seule ligne',
       showAll: 'Tout afficher',
@@ -423,11 +432,9 @@ export const fr: UIStrings = {
       idle: 'Collez un document de chaque côté — ou appuyez sur **Exemple** pour l’essayer avec une paire qui diffère de quelques façons intéressantes. Les deux côtés restent modifiables, et les flèches du milieu copient un bloc dans les deux sens.',
       identicalBody:
         'Les deux documents sont équivalents. Toutes les valeurs correspondent, et les différences d’ordre des clés, d’indentation et d’espaces sont ignorées puisqu’aucune ne change ce que le JSON signifie.',
-      formattingOnly:
-        'Les mêmes données, écrites autrement : toutes les valeurs correspondent, donc ce qui est marqué relève du formatage ou de l’ordre des clés. Alignez les deux côtés pour l’effacer.',
+      formattingOnly: 'Les mêmes données, écrites autrement : toutes les valeurs concordent, ce qui est marqué relève donc de la mise en forme, des commentaires ou de l’ordre des clés. Alignez les deux côtés pour l’effacer.',
       alignSides: 'Aligner',
-      alignSidesTitle:
-        'Trier les clés des deux documents et les réindenter, pour qu’il ne reste marqué que les vraies différences',
+      alignSidesTitle: 'Trier les clés des deux documents, supprimer les commentaires et les réindenter, pour ne laisser que les vraies différences',
       tallyTitle: '{kind} dans les données elles-mêmes, quoi qu’en dise le formatage',
       kinds: {
         added: 'ajouté',

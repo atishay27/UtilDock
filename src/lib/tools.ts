@@ -185,7 +185,7 @@ export const TOOLS: Tool[] = [
     faqs: [
       {
         q: 'Why is my JSON invalid when it looks correct?',
-        a: 'The usual causes are a trailing comma after the last item, keys or strings wrapped in single quotes instead of double, an unescaped newline or backslash inside a string, or a stray comment — JSON allows none of those. The validator points at the exact line and column so you can see which one it is.',
+        a: 'The usual causes are keys or strings wrapped in single quotes instead of double, an unquoted key, a missing comma, or an unescaped newline or backslash inside a string. The validator points at the exact line and column so you can see which one it is.',
       },
       {
         q: 'Which JSON Schema drafts are supported?',
@@ -197,7 +197,7 @@ export const TOOLS: Tool[] = [
       },
       {
         q: 'Can it validate JSON Lines or JSON with comments?',
-        a: 'Not yet — the validator checks strict RFC 8259 JSON, which is what most parsers and APIs accept. JSONC and NDJSON support are on the list.',
+        a: 'Comments and trailing commas: yes. The document is checked, you are told it is not strict JSON, and one button removes them. JSON Lines is not supported yet.',
       },
     ],
     keywords: [

@@ -8,16 +8,19 @@
  */
 
 import { collectStats, parseJson } from './parse';
-import type { JsonError, JsonStats } from './types';
+import { toStrictJson } from './comments';
+import type { Extras, JsonError, JsonStats } from './types';
+import { formatWithComments } from './formatComments';
 import { formatJson, minifyJson, stripNulls, type IndentStyle } from './format';
 import { diffJson, type DiffResult } from './diff';
 import { validate, type ValidationResult } from './validate';
 
 export type Request =
   | { op: 'parse'; text: string }
-  | { op: 'format'; text: string; indent: IndentStyle; sortKeys: boolean; removeNulls?: boolean }
+  | { op: 'format'; text: string; indent: IndentStyle; sortKeys: boolean; removeNulls?: boolean; stripComments?: boolean }
   | { op: 'minify'; text: string; sortKeys: boolean; removeNulls?: boolean }
   | { op: 'validate'; text: string; schema?: string }
+  | { op: 'strict'; text: string }
   /* `withRows` asks for the full aligned row model. The comparator draws its
      own comparison in CodeMirror and wants only the verdict and the counts, so
      it leaves this off — on a large pair the rows are tens of thousands of
@@ -25,18 +28,19 @@ export type Request =
   | { op: 'diff'; left: string; right: string; withRows?: boolean };
 
 export type Response =
-  | { op: 'parse'; ok: true; value: unknown; stats: JsonStats }
+  | { op: 'parse'; ok: true; value: unknown; stats: JsonStats; extras: Extras }
   | { op: 'parse'; ok: false; error: JsonError }
   /* `format` and `minify` are spelled out separately rather than shared as one
      `op: 'format' | 'minify'` member. `ResponseFor` extracts by op, and a
      member whose own op is a union only matches a request asking for that same
      union — so a caller running a lone `format` would narrow the reply to
      `never`. Two members, one op each, and every caller narrows correctly. */
-  | { op: 'format'; ok: true; output: string; stats: JsonStats; nullsRemoved: number }
+  | { op: 'format'; ok: true; output: string; stats: JsonStats; nullsRemoved: number; extras: Extras }
   | { op: 'format'; ok: false; error: JsonError }
-  | { op: 'minify'; ok: true; output: string; stats: JsonStats; nullsRemoved: number }
+  | { op: 'minify'; ok: true; output: string; stats: JsonStats; nullsRemoved: number; extras: Extras }
   | { op: 'minify'; ok: false; error: JsonError }
   | { op: 'validate'; ok: true; result: ValidationResult }
+  | { op: 'strict'; ok: true; output: string }
   | { op: 'diff'; ok: true; result: DiffResult }
   | { op: 'diff'; ok: false; side: 'left' | 'right'; error: JsonError };
 
@@ -45,7 +49,13 @@ export function runOperation(request: Request): Response {
     case 'parse': {
       const parsed = parseJson(request.text);
       if (!parsed.ok) return { op: 'parse', ok: false, error: parsed.error };
-      return { op: 'parse', ok: true, value: parsed.value, stats: collectStats(parsed.value) };
+      return {
+        op: 'parse',
+        ok: true,
+        value: parsed.value,
+        stats: collectStats(parsed.value),
+        extras: parsed.extras,
+      };
     }
 
     case 'format': {
@@ -60,7 +70,11 @@ export function runOperation(request: Request): Response {
       return {
         op: 'format',
         ok: true,
-        output: formatJson(cleaned.value, { indent: request.indent, sortKeys: request.sortKeys }),
+        output:
+          parsed.extras.comments && !request.stripComments
+            ? formatWithComments(request.text, request)
+            : formatJson(cleaned.value, { indent: request.indent, sortKeys: request.sortKeys }),
+        extras: parsed.extras,
         stats: collectStats(cleaned.value),
         nullsRemoved: cleaned.removed,
       };
@@ -76,10 +90,14 @@ export function runOperation(request: Request): Response {
         op: 'minify',
         ok: true,
         output: minifyJson(cleaned.value, request.sortKeys),
+        extras: parsed.extras,
         stats: collectStats(cleaned.value),
         nullsRemoved: cleaned.removed,
       };
     }
+
+    case 'strict':
+      return { op: 'strict', ok: true, output: toStrictJson(request.text) };
 
     case 'validate':
       return { op: 'validate', ok: true, result: validate(request.text, request.schema) };

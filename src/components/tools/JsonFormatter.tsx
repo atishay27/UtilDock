@@ -4,7 +4,8 @@ import { JsonEditor, type Marker } from '../JsonEditor';
 import { Button, CopyButton, FileButton, Panel, Select, Status, Toggle } from '../ui';
 import { useDebounced, useFileDrop, usePersistentState, downloadText } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
-import { formatBytes, positionToOffset, type JsonError, type JsonStats } from '../../lib/json/types';
+import { formatBytes, positionToOffset, type JsonError, type Extras, type JsonStats } from '../../lib/json/types';
+import { looseNotice } from '../../lib/json/notice';
 import type { IndentStyle } from '../../lib/json/format';
 import { SAMPLE_DOCUMENT } from '../../lib/json/samples';
 import { fill, plural } from '../../lib/i18n/format';
@@ -44,6 +45,8 @@ export default function JsonFormatter({
   const [stats, setStats] = useState<JsonStats | null>(null);
   const [nullsRemoved, setNullsRemoved] = useState(0);
 
+  const [extras, setExtras] = useState<Extras | null>(null);
+
   const run = useJsonWorker('json-formatter');
   const debouncedInput = useDebounced(input, 180);
 
@@ -53,6 +56,7 @@ export default function JsonFormatter({
       setError(null);
       setStats(null);
       setNullsRemoved(0);
+      setExtras(null);
       return;
     }
 
@@ -66,11 +70,13 @@ export default function JsonFormatter({
         setOutput(response.output);
         setStats(response.stats);
         setNullsRemoved(response.nullsRemoved);
+        setExtras(response.extras);
         setError(null);
       } else {
         setOutput('');
         setStats(null);
         setNullsRemoved(0);
+        setExtras(null);
         setError(response.error);
       }
     });
@@ -85,6 +91,7 @@ export default function JsonFormatter({
   const { isOver, dropHandlers } = useFileDrop((text) => setInput(text));
 
   const isEmpty = !input.trim();
+  const notice = looseNotice(lang, c, extras);
 
   return (
     <div className="grid gap-4 lg:h-[calc(100vh-19rem)] lg:min-h-[440px] lg:grid-cols-2 lg:grid-rows-[auto_minmax(0,1fr)_auto]">
@@ -120,7 +127,7 @@ export default function JsonFormatter({
             ) : isEmpty ? (
               <Status tone="idle">{s.idle}</Status>
             ) : (
-              <Status tone="ok">{c.validJson}</Status>
+              <Status tone={notice ? 'warn' : 'ok'}>{notice ?? c.validJson}</Status>
             )}
           </>
         }
@@ -195,6 +202,9 @@ export default function JsonFormatter({
             )}
             {nullsRemoved > 0 && (
               <span className="text-sound">{plural(lang, c.nullsRemoved, nullsRemoved)}</span>
+            )}
+            {mode === 'minified' && !!extras?.comments && (
+              <span className="text-warn">{plural(lang, c.commentsRemoved, extras.comments)}</span>
             )}
             {output && input && (
               <span className="text-faint">

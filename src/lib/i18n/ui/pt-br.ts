@@ -314,6 +314,10 @@ export const ptbr: UIStrings = {
       removeNullsTitle:
         'Remove toda propriedade de objeto cujo valor seja null. Os null dentro de arrays ficam onde estão — tirar um deslocaria todos os índices seguintes.',
       nullsRemoved: p({ one: '{count} nulo removido', other: '{count} nulos removidos' }),
+      notStrict: 'Não é JSON estrito: {found}',
+      comments: p({ one: '{count} comentário', other: '{count} comentários' }),
+      trailingCommas: p({ one: '{count} vírgula final', other: '{count} vírgulas finais' }),
+      commentsRemoved: p({ one: '{count} comentário removido', other: '{count} comentários removidos' }),
     },
 
     formatter: {
@@ -389,6 +393,12 @@ export const ptbr: UIStrings = {
       okSchema: 'O documento é JSON válido e satisfaz todas as regras do esquema.',
       okPlain: 'O documento é JSON válido.',
       atLine: 'L{line}',
+      makeStrict: 'Tornar estrito',
+      makeStrictTitle: 'Remover comentários e vírgulas finais do documento',
+      matchesSchema: 'Atende ao esquema',
+      violationsOnly: p({ one: '{count} violação do esquema', other: '{count} violações do esquema' }),
+      okPlainLoose: 'O documento é lido corretamente se os comentários e as vírgulas finais forem ignorados.',
+      okSchemaLoose: 'Os dados atendem a todas as regras do esquema, mas o documento não é JSON estrito.',
     },
 
     diff: {
@@ -404,8 +414,7 @@ export const ptbr: UIStrings = {
       tidyTitle: 'Reindentar os dois documentos com os ajustes ao lado',
       tidyOne: 'Arrumar este documento',
       autoTidy: 'Arrumar ao colar',
-      autoTidyTitle:
-        'Reindenta um documento assim que ele é colado, solto ou carregado. O que você digita nunca é reformatado por baixo.',
+      autoTidyTitle: 'Reindenta um documento e remove seus comentários assim que ele é colado, solto ou carregado. O que você digita nunca é reformatado.',
       foldSame: 'Dobrar iguais',
       foldSameTitle: 'Dobrar sequências longas de linhas idênticas em uma única linha',
       showAll: 'Mostrar tudo',
@@ -425,11 +434,9 @@ export const ptbr: UIStrings = {
       idle: 'Cole um documento de cada lado — ou aperte **Exemplo** para testar com um par que difere de algumas formas interessantes. Os dois lados continuam editáveis, e as setas do meio copiam um bloco nos dois sentidos.',
       identicalBody:
         'Os dois documentos são equivalentes. Todos os valores batem, e diferenças de ordem das chaves, indentação e espaços são ignoradas porque nenhuma delas muda o que o JSON significa.',
-      formattingOnly:
-        'Os mesmos dados, escritos de outro jeito — todos os valores batem, então o que está marcado é formatação ou ordem das chaves. Alinhe os dois lados para limpar.',
+      formattingOnly: 'Os mesmos dados, escritos de outra forma: todos os valores coincidem, então o que está marcado é formatação, comentários ou ordem das chaves. Alinhe os dois lados para limpar.',
       alignSides: 'Alinhar',
-      alignSidesTitle:
-        'Ordenar as chaves dos dois documentos e reindentá-los, para que só sobrem marcadas as diferenças reais',
+      alignSidesTitle: 'Ordenar as chaves dos dois documentos, remover comentários e reindentar, para sobrarem só as diferenças reais',
       tallyTitle: '{kind} nos dados em si, diga o que disser a formatação',
       kinds: {
         added: 'adicionado',

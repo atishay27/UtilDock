@@ -16,6 +16,12 @@ export interface JsonError {
   column: number;
 }
 
+/** What a document holds that strict JSON does not allow. */
+export interface Extras {
+  comments: number;
+  trailingCommas: number;
+}
+
 export interface JsonStats {
   keys: number;
   values: number;

@@ -106,7 +106,7 @@ export const toolsPtbr: ToolCopyOverrides = {
     faqs: [
       {
         q: 'Por que meu JSON está inválido se parece correto?',
-        a: 'As causas comuns são uma vírgula sobrando depois do último item, chaves ou strings entre aspas simples em vez de duplas, uma quebra de linha ou barra invertida sem escape dentro de uma string, ou um comentário perdido — JSON não permite nada disso. O validador aponta a linha e a coluna exatas para você ver qual é.',
+        a: 'As causas comuns são chaves ou strings entre aspas simples em vez de duplas, uma chave sem aspas, uma vírgula faltando ou uma quebra de linha ou barra invertida sem escape dentro de uma string. O validador aponta a linha e a coluna exatas para você ver qual é.',
       },
       {
         q: 'Quais drafts do JSON Schema são suportados?',
@@ -118,7 +118,7 @@ export const toolsPtbr: ToolCopyOverrides = {
       },
       {
         q: 'Ele valida JSON Lines ou JSON com comentários?',
-        a: 'Ainda não — o validador verifica JSON estrito conforme a RFC 8259, que é o que a maioria dos analisadores e APIs aceita. Suporte a JSONC e NDJSON está na lista.',
+        a: 'Comentários e vírgulas finais: sim. O documento é verificado, você é avisado de que não é JSON estrito e um botão os remove. JSON Lines ainda não é suportado.',
       },
     ],
     keywords: [

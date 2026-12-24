@@ -1,6 +1,7 @@
 import jsonMap from 'json-source-map';
 
-import { offsetToPosition, positionToOffset, type JsonError, type JsonStats } from './types';
+import { analyse } from './comments';
+import { offsetToPosition, positionToOffset, type Extras, type JsonError, type JsonStats } from './types';
 
 export type { JsonError, JsonStats } from './types';
 export { offsetToPosition, positionToOffset, formatBytes } from './types';
@@ -15,7 +16,7 @@ export { offsetToPosition, positionToOffset, formatBytes } from './types';
  */
 
 export type ParseResult<T = unknown> =
-  | { ok: true; value: T }
+  | { ok: true; value: T; extras: Extras; clean: string }
   | { ok: false; error: JsonError };
 
 function extractOffset(message: string, text: string): number | null {
@@ -60,9 +61,12 @@ function locateWithFallbackParser(text: string): JsonError | null {
   }
 }
 
-export function parseJson<T = unknown>(text: string): ParseResult<T> {
+/** Accepts comments and trailing commas, and says how many it found. */
+export function parseJson<T = unknown>(source: string): ParseResult<T> {
+  const { clean: text, comments, trailingCommas } = analyse(source);
+  const extras = { comments: comments.length, trailingCommas: trailingCommas.length };
   try {
-    return { ok: true, value: JSON.parse(text) as T };
+    return { ok: true, value: JSON.parse(text) as T, extras, clean: text };
   } catch (cause) {
     const raw = cause instanceof Error ? cause.message : String(cause);
     const message = cleanMessage(raw) || 'Invalid JSON';

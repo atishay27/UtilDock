@@ -6,6 +6,7 @@ import { JsonEditor, type Marker } from '../JsonEditor';
 import { Button, FileButton, Panel, Status, Toggle } from '../ui';
 import { useDebounced, useFileDrop, usePersistentState } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
+import { looseNotice } from '../../lib/json/notice';
 import { formatBytes, positionToOffset, type JsonError } from '../../lib/json/types';
 import type { SchemaIssue, ValidationResult } from '../../lib/json/validate';
 import { SAMPLE_BROKEN, SAMPLE_DOCUMENT, SAMPLE_SCHEMA } from '../../lib/json/samples';
@@ -77,6 +78,11 @@ export default function JsonValidator({
 
   const { isOver, dropHandlers } = useFileDrop((text) => setInput(text));
   const isEmpty = !input.trim();
+  const notice = isEmpty ? null : looseNotice(lang, c, result?.extras);
+
+  const makeStrict = () => {
+    void run({ op: 'strict', text: input }).then((response) => setInput(response.output));
+  };
 
   const verdict = (() => {
     if (isEmpty) return { tone: 'idle' as const, text: s.idle };
@@ -97,13 +103,19 @@ export default function JsonValidator({
     if (result.schema?.status === 'invalid') {
       return {
         tone: 'error' as const,
-        text: plural(lang, s.schemaViolations, issues.length),
+        text: notice
+          ? `${plural(lang, s.violationsOnly, issues.length)} · ${notice}`
+          : plural(lang, s.schemaViolations, issues.length),
       };
     }
     if (result.schema?.status === 'valid') {
-      return { tone: 'ok' as const, text: s.validAndMatches };
+      return notice
+        ? { tone: 'warn' as const, text: `${s.matchesSchema} · ${notice}` }
+        : { tone: 'ok' as const, text: s.validAndMatches };
     }
-    return { tone: 'ok' as const, text: c.validJson };
+    return notice
+      ? { tone: 'warn' as const, text: notice }
+      : { tone: 'ok' as const, text: c.validJson };
   })();
 
   return (
@@ -116,6 +128,11 @@ export default function JsonValidator({
         className="min-h-[320px]"
         actions={
           <>
+            {notice && (
+              <Button icon="convert" onClick={makeStrict} title={s.makeStrictTitle}>
+                {s.makeStrict}
+              </Button>
+            )}
             <FileButton onText={(text) => setInput(text)} label={c.load} title={c.loadTitle} />
             <Button icon="sparkle" onClick={() => setInput(SAMPLE_DOCUMENT)} title={s.sampleValidTitle}>
               {c.sample}
@@ -288,7 +305,13 @@ function ResultBody({
 
   return (
     <Empty icon="check">
-      {result?.schema?.status === 'valid' ? strings.okSchema : strings.okPlain}
+      {result?.extras?.comments || result?.extras?.trailingCommas
+        ? result.schema?.status === 'valid'
+          ? strings.okSchemaLoose
+          : strings.okPlainLoose
+        : result?.schema?.status === 'valid'
+          ? strings.okSchema
+          : strings.okPlain}
     </Empty>
   );
 }

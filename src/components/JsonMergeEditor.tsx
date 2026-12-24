@@ -2,11 +2,11 @@ import { useCallback, useEffect, useImperativeHandle, useRef } from 'react';
 import { Compartment, Prec } from '@codemirror/state';
 import { EditorView, keymap, placeholder } from '@codemirror/view';
 import { MergeView, goToNextChunk, goToPreviousChunk } from '@codemirror/merge';
-import { json as jsonLanguage } from '@codemirror/lang-json';
 import { linter, lintGutter, type Diagnostic } from '@codemirror/lint';
 import { basicSetup } from '@uiw/react-codemirror';
 
 import { editorHighlighting, editorTheme, mergeTheme } from '../lib/editorTheme';
+import { jsonc } from '../lib/jsoncLanguage';
 import { ICONS } from '../lib/icons';
 import type { Marker } from './JsonEditor';
 
@@ -229,7 +229,7 @@ export function JsonMergeEditor({
           setup(),
           chunkKeys,
           wrapping,
-          jsonLanguage(),
+          jsonc(),
           editorTheme,
           editorHighlighting,
           mergeTheme,
@@ -248,7 +248,7 @@ export function JsonMergeEditor({
           setup(),
           chunkKeys,
           wrapping,
-          jsonLanguage(),
+          jsonc(),
           editorTheme,
           editorHighlighting,
           mergeTheme,

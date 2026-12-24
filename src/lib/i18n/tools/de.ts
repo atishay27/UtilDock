@@ -107,7 +107,7 @@ export const toolsDe: ToolCopyOverrides = {
     faqs: [
       {
         q: 'Warum ist mein JSON ungültig, obwohl es korrekt aussieht?',
-        a: 'Die üblichen Ursachen sind ein überzähliges Komma nach dem letzten Eintrag, Schlüssel oder Zeichenketten in einfachen statt doppelten Anführungszeichen, ein nicht escapter Zeilenumbruch oder Backslash in einer Zeichenkette, oder ein verirrter Kommentar — JSON erlaubt nichts davon. Der Validator zeigt auf die exakte Zeile und Spalte, damit du siehst, welches es ist.',
+        a: 'Die üblichen Ursachen sind Schlüssel oder Zeichenketten in einfachen statt doppelten Anführungszeichen, ein Schlüssel ohne Anführungszeichen, ein fehlendes Komma oder ein nicht maskierter Zeilenumbruch oder Backslash in einer Zeichenkette. Der Validator zeigt die genaue Zeile und Spalte, damit du siehst, was zutrifft.',
       },
       {
         q: 'Welche JSON-Schema-Drafts werden unterstützt?',
@@ -119,7 +119,7 @@ export const toolsDe: ToolCopyOverrides = {
       },
       {
         q: 'Kann er JSON Lines oder JSON mit Kommentaren validieren?',
-        a: 'Noch nicht — der Validator prüft striktes JSON nach RFC 8259, das ist das, was die meisten Parser und APIs akzeptieren. Unterstützung für JSONC und NDJSON steht auf der Liste.',
+        a: 'Kommentare und abschließende Kommas: ja. Das Dokument wird geprüft, du erfährst, dass es kein striktes JSON ist, und eine Schaltfläche entfernt sie. JSON Lines wird noch nicht unterstützt.',
       },
     ],
     keywords: [

@@ -5,7 +5,8 @@ import { JsonEditor, type Marker } from '../JsonEditor';
 import { Button, FileButton, Panel, Status } from '../ui';
 import { useCopy, useDebounced, useFileDrop, usePersistentState } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
-import { formatBytes, positionToOffset, type JsonError, type JsonStats } from '../../lib/json/types';
+import { formatBytes, positionToOffset, type JsonError, type Extras, type JsonStats } from '../../lib/json/types';
+import { looseNotice } from '../../lib/json/notice';
 import { allContainerPaths, buildRows, pathsToDepth, search, type Row } from '../../lib/json/tree';
 import { SAMPLE_DOCUMENT } from '../../lib/json/samples';
 import { fill, plural } from '../../lib/i18n/format';
@@ -25,6 +26,8 @@ export default function JsonViewer({ lang, strings }: { lang: string; strings: I
   const [error, setError] = useState<JsonError | null>(null);
   const [stats, setStats] = useState<JsonStats | null>(null);
 
+  const [extras, setExtras] = useState<Extras | null>(null);
+
   const run = useJsonWorker('json-viewer');
   const debouncedInput = useDebounced(input, 180);
   const debouncedQuery = useDebounced(query, 160);
@@ -34,18 +37,21 @@ export default function JsonViewer({ lang, strings }: { lang: string; strings: I
       setValue(undefined);
       setError(null);
       setStats(null);
+      setExtras(null);
       return;
     }
     void run({ op: 'parse', text: debouncedInput }).then((response) => {
       if (response.ok) {
         setValue(response.value);
         setStats(response.stats);
+        setExtras(response.extras);
         setError(null);
         // Open the first two levels so the shape is visible immediately.
         setExpanded(pathsToDepth(response.value, 2));
       } else {
         setValue(undefined);
         setStats(null);
+        setExtras(null);
         setError(response.error);
       }
     });
@@ -84,6 +90,7 @@ export default function JsonViewer({ lang, strings }: { lang: string; strings: I
 
   const { isOver, dropHandlers } = useFileDrop((text) => setInput(text));
   const isEmpty = !input.trim();
+  const notice = looseNotice(lang, c, extras);
 
   return (
     <div className="grid gap-4 lg:h-[calc(100vh-19rem)] lg:min-h-[460px] lg:grid-cols-2 lg:grid-rows-[auto_minmax(0,1fr)_auto]">
@@ -124,7 +131,7 @@ export default function JsonViewer({ lang, strings }: { lang: string; strings: I
             ) : isEmpty ? (
               <Status tone="idle">{s.idle}</Status>
             ) : (
-              <Status tone="ok">{c.validJson}</Status>
+              <Status tone={notice ? 'warn' : 'ok'}>{notice ?? c.validJson}</Status>
             )}
           </>
         }

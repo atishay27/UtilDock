@@ -309,6 +309,10 @@ export const de: UIStrings = {
       removeNullsTitle:
         'Entfernt jede Objekteigenschaft, deren Wert null ist. Nulls in Arrays bleiben stehen — eines zu entfernen würde jeden folgenden Index verschieben.',
       nullsRemoved: p({ one: '{count} Null entfernt', other: '{count} Nulls entfernt' }),
+      notStrict: 'Kein striktes JSON: {found}',
+      comments: p({ one: '{count} Kommentar', other: '{count} Kommentare' }),
+      trailingCommas: p({ one: '{count} abschließendes Komma', other: '{count} abschließende Kommas' }),
+      commentsRemoved: p({ one: '{count} Kommentar entfernt', other: '{count} Kommentare entfernt' }),
     },
 
     formatter: {
@@ -381,6 +385,12 @@ export const de: UIStrings = {
       okSchema: 'Das Dokument ist gültiges JSON und erfüllt jede Regel des Schemas.',
       okPlain: 'Das Dokument ist gültiges JSON.',
       atLine: 'Z{line}',
+      makeStrict: 'Strikt machen',
+      makeStrictTitle: 'Kommentare und abschließende Kommas aus dem Dokument entfernen',
+      matchesSchema: 'Entspricht dem Schema',
+      violationsOnly: p({ one: '{count} Schemaverstoß', other: '{count} Schemaverstöße' }),
+      okPlainLoose: 'Das Dokument lässt sich lesen, wenn man Kommentare und abschließende Kommas außer Acht lässt.',
+      okSchemaLoose: 'Die Daten erfüllen jede Regel des Schemas, das Dokument ist jedoch kein striktes JSON.',
     },
 
     diff: {
@@ -396,8 +406,7 @@ export const de: UIStrings = {
       tidyTitle: 'Beide Dokumente mit den Einstellungen daneben neu einrücken',
       tidyOne: 'Dieses Dokument aufräumen',
       autoTidy: 'Beim Einfügen',
-      autoTidyTitle:
-        'Rückt ein Dokument neu ein, sobald es eingefügt, abgelegt oder geladen wird. Getipptes wird nie unter dir umformatiert.',
+      autoTidyTitle: 'Rückt ein Dokument neu ein und entfernt seine Kommentare, sobald es eingefügt, abgelegt oder geladen wird. Getipptes wird nie umformatiert.',
       foldSame: 'Gleiche falten',
       foldSameTitle: 'Lange Folgen identischer Zeilen zu einer Zeile falten',
       showAll: 'Alle zeigen',
@@ -417,11 +426,9 @@ export const de: UIStrings = {
       idle: 'Füge auf jeder Seite ein Dokument ein — oder drück **Beispiel**, um es mit einem Paar zu probieren, das sich auf ein paar interessante Arten unterscheidet. Beide Seiten bleiben editierbar, und die Pfeile in der Mitte kopieren einen Block in beide Richtungen.',
       identicalBody:
         'Die beiden Dokumente sind gleichwertig. Jeder Wert stimmt überein, und Unterschiede in Schlüsselreihenfolge, Einrückung und Leerraum werden ignoriert, weil keiner davon ändert, was das JSON bedeutet.',
-      formattingOnly:
-        'Dieselben Daten, anders aufgeschrieben — alle Werte stimmen überein, markiert ist also Formatierung oder Schlüsselreihenfolge. Gleich die beiden Seiten an, um es aufzulösen.',
+      formattingOnly: 'Dieselben Daten, anders geschrieben – alle Werte stimmen überein, markiert sind also nur Formatierung, Kommentare oder Schlüsselreihenfolge. Gleiche beide Seiten an, um das zu bereinigen.',
       alignSides: 'Angleichen',
-      alignSidesTitle:
-        'Die Schlüssel beider Dokumente sortieren und neu einrücken, sodass nur echte Unterschiede markiert bleiben',
+      alignSidesTitle: 'Schlüssel beider Dokumente sortieren, Kommentare entfernen und neu einrücken, sodass nur echte Unterschiede markiert bleiben',
       tallyTitle: '{kind} in den Daten selbst, was die Formatierung auch sagt',
       kinds: {
         added: 'hinzugefügt',

@@ -111,7 +111,7 @@ export const toolsFr: ToolCopyOverrides = {
     faqs: [
       {
         q: 'Pourquoi mon JSON est-il invalide alors qu’il a l’air correct ?',
-        a: 'Les causes habituelles sont une virgule en trop après le dernier élément, des clés ou des chaînes entre apostrophes plutôt que guillemets doubles, un saut de ligne ou une barre oblique inverse non échappé dans une chaîne, ou un commentaire égaré — JSON n’autorise rien de tout cela. Le validateur pointe la ligne et la colonne exactes pour que vous voyiez laquelle c’est.',
+        a: 'Les causes habituelles sont des clés ou des chaînes entre apostrophes plutôt que guillemets doubles, une clé sans guillemets, une virgule manquante, ou un saut de ligne ou une barre oblique inverse non échappés dans une chaîne. Le validateur indique la ligne et la colonne exactes pour voir de quoi il s’agit.',
       },
       {
         q: 'Quels drafts de JSON Schema sont pris en charge ?',
@@ -123,7 +123,7 @@ export const toolsFr: ToolCopyOverrides = {
       },
       {
         q: 'Peut-il valider du JSON Lines ou du JSON avec commentaires ?',
-        a: 'Pas encore — le validateur vérifie du JSON strict selon la RFC 8259, ce qu’acceptent la plupart des analyseurs et des API. La prise en charge de JSONC et NDJSON est sur la liste.',
+        a: 'Commentaires et virgules finales : oui. Le document est vérifié, on vous signale qu’il n’est pas du JSON strict et un bouton les supprime. JSON Lines n’est pas encore pris en charge.',
       },
     ],
     keywords: [

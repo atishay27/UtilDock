@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror';
-import { json as jsonLanguage } from '@codemirror/lang-json';
 import { linter, lintGutter, type Diagnostic } from '@codemirror/lint';
 import { EditorView } from '@codemirror/view';
 
 import { editorHighlighting, editorTheme } from '../lib/editorTheme';
+import { jsonc } from '../lib/jsoncLanguage';
 
 /** Stable identity so an editor without markers doesn't rebuild its extensions. */
 const NO_MARKERS: Marker[] = [];
@@ -50,7 +50,7 @@ export function JsonEditor({
     }));
 
     const list = [
-      jsonLanguage(),
+      jsonc(),
       editorTheme,
       editorHighlighting,
       lintGutter(),
