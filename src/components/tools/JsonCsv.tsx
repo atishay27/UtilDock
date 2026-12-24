@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { JsonEditor, type Marker } from '../JsonEditor';
 import { Share } from '../Share';
@@ -33,6 +33,16 @@ interface Written {
 type Stored = CsvOptions & { written?: Written };
 
 const firstLine = (text: string) => /^[^\r\n]*/.exec(text)![0];
+
+/** Opens like a JSON object or array, comments allowed before it. */
+const looksJson = (text: string) => {
+  /* One space or comment at a time. A single repeating pattern retries every way
+     of dividing a row of slashes, and freezes the page. */
+  const skip = /\s+|\/\/[^\n]*|\/\*[^]*?\*\//y;
+  let at = 0;
+  while (skip.test(text)) at = skip.lastIndex;
+  return /^(?:\{\s*["}/]|\[\s*(?:["{[\]/\d-]|true|false|null))/.test(text.slice(at));
+};
 
 /** Options from storage or from somebody else's link: keep only what is valid. */
 function readOptions(raw: unknown): Stored {
@@ -170,13 +180,68 @@ export default function JsonCsv({ lang, strings }: { lang: string; strings: Isla
   const notes = done ? describe(done.notes, outcome!.job.options, lang, s) : [];
   const nothing = done && toCsv && done.rows === 0;
 
+  /* What the last crossing replaced. A conversion cannot always be undone by
+     converting back, so going back to it unedited returns the original. Memory
+     only: it is document text. */
+  const crossed = useRef<{ original: string; became: string; from: Stored } | null>(null);
+
+  /* The result becomes the input, to be converted back. */
+  const takeResult = () => {
+    crossed.current = { original: input, became: output, from: options };
+    setInput(output);
+    /* The delimiter just written is known. Name it when a fresh guess would get
+       it wrong. */
+    set(
+      toCsv
+        ? {
+            direction: 'to-json',
+            readDelimiter: 'auto',
+            written:
+              detectDelimiter(output) === options.delimiter
+                ? undefined
+                : { delimiter: options.delimiter, line: firstLine(output) },
+          }
+        : { direction: 'to-csv' },
+    );
+  };
+
+  /* A change of direction asked for before the result was ready. */
+  const [pending, setPending] = useState<{
+    direction: CsvOptions['direction'];
+    input: string;
+  } | null>(null);
+
+  /* Changing direction takes the result across, or the editors would hold each
+     other's format. The text stays put when there is nothing to take, or when it
+     is JSON that was pasted on the CSV side and so is already what is wanted. */
+  const turn = (direction: CsvOptions['direction']) => {
+    setPending(null);
+    if (direction === options.direction) return;
+    const back = crossed.current;
+    if (back && back.became === input && back.from.direction === direction) {
+      crossed.current = null;
+      setInput(back.original);
+      set({ direction, readDelimiter: back.from.readDelimiter, written: back.from.written });
+    } else if (isEmpty || (!toCsv && looksJson(input))) set({ direction });
+    else if (!settled) setPending({ direction, input });
+    /* No rows would put `[]` or nothing over what was typed. */
+    else if (done && done.rows > 0) takeResult();
+    else set({ direction });
+  };
+
+  useEffect(() => {
+    if (!pending) return;
+    if (pending.input !== input) setPending(null);
+    else if (settled) turn(pending.direction);
+  }, [pending, input, settled]);
+
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border border-scribe-strong bg-bench px-3 py-2">
         <Segmented
           label={s.direction}
           value={options.direction}
-          onChange={(direction) => set({ direction })}
+          onChange={turn}
           options={[
             { value: 'to-csv', text: 'JSON → CSV' },
             { value: 'to-json', text: 'CSV → JSON' },
@@ -239,23 +304,7 @@ export default function JsonCsv({ lang, strings }: { lang: string; strings: Isla
         <span className="ml-auto">
           <Button
             icon="convert"
-            onClick={() => {
-              setInput(output);
-              /* The delimiter just written is known. Name it when a fresh guess
-                 would get it wrong. */
-              set(
-                toCsv
-                  ? {
-                      direction: 'to-json',
-                      readDelimiter: 'auto',
-                      written:
-                        detectDelimiter(output) === options.delimiter
-                          ? undefined
-                          : { delimiter: options.delimiter, line: firstLine(output) },
-                    }
-                  : { direction: 'to-csv' },
-              );
-            }}
+            onClick={takeResult}
             disabled={!output || !settled}
             title={s.swapTitle}
           >
