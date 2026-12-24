@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { Icon } from './Icon';
 import { Button, CopyButton, Status } from './ui';
 import { decodeShare, encodeShare, LONG_LINK, MAX_LINK, SHARE_PREFIX, type SharedDocument } from '../lib/share';
 import type { IslandStrings } from '../lib/i18n/ui/en';
+
+const NOTICE_TIME = 6_000;
+const RESTORE_TIME = 20_000;
 
 type Notice = { kind: 'loaded'; previous: SharedDocument } | { kind: 'broken' } | null;
 
@@ -31,11 +35,22 @@ export function Share({
   const [link, setLink] = useState('');
   const [notice, setNotice] = useState<Notice>(null);
   const [mounted, setMounted] = useState(false);
+  /* The pointer or keyboard focus is on the notice, so it is being read. */
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [visible, setVisible] = useState(true);
 
   const latest = useRef({ current, onLoad });
   latest.current = { current, onLoad };
 
   useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    const update = () => setVisible(document.visibilityState === 'visible');
+    update();
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, []);
 
   useEffect(() => {
     if (!ready) return;
@@ -51,6 +66,17 @@ export function Share({
     });
   }, [ready]);
 
+  const hadWork = notice?.kind === 'loaded' && Boolean(notice.previous.a.trim() || notice.previous.b?.trim());
+
+  /* The notice leaves by itself. It stays longer when it is the only way back to
+     what the link replaced, and the time counts only while the tab can be seen:
+     a link opened in the background must not use up that offer. */
+  useEffect(() => {
+    if (!notice || !visible || hovered || focused) return;
+    const timer = setTimeout(() => setNotice(null), hadWork ? RESTORE_TIME : NOTICE_TIME);
+    return () => clearTimeout(timer);
+  }, [notice, hadWork, visible, hovered, focused]);
+
   const create = async () => {
     const code = await encodeShare(current);
     setLink(`${location.origin}${location.pathname}${SHARE_PREFIX}${code}`);
@@ -58,7 +84,6 @@ export function Share({
   };
 
   const tooLong = link.length > MAX_LINK;
-  const hadWork = notice?.kind === 'loaded' && Boolean(notice.previous.a.trim() || notice.previous.b?.trim());
 
   return (
     <>
@@ -104,22 +129,49 @@ export function Share({
             {notice && (
               <div
                 role="status"
-                className="fixed top-3 left-1/2 z-50 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 border border-scribe-strong bg-bench px-3 py-2"
+                onPointerEnter={(event) => event.pointerType === 'mouse' && setHovered(true)}
+                onPointerLeave={() => setHovered(false)}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                className="fixed top-3 left-1/2 z-50 w-[min(27rem,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden border border-scribe-strong bg-anvil"
               >
-                <Status tone={notice.kind === 'loaded' ? 'ok' : 'error'}>
-                  {notice.kind === 'loaded' ? s.loaded : s.broken}
-                </Status>
-                {hadWork && (
-                  <Button
-                    onClick={() => {
-                      if (notice.kind === 'loaded') onLoad(notice.previous);
-                      setNotice(null);
-                    }}
+                {/* The billet, struck once as the notice lands. A broken link is a crack in the bar. */}
+                <div
+                  aria-hidden="true"
+                  className={`ud-strike h-1.5 ${notice.kind === 'loaded' ? 'ud-billet' : 'bg-fault'}`}
+                />
+                <div className="ud-scale flex items-center gap-3 py-2.5 pr-2 pl-3">
+                  <span
+                    className={`grid size-9 shrink-0 place-items-center border ${
+                      notice.kind === 'loaded' ? 'border-cherry text-cherry' : 'border-fault text-fault'
+                    }`}
                   >
-                    {s.restore}
-                  </Button>
+                    <Icon name={notice.kind === 'loaded' ? 'check-shield' : 'x'} size={18} strokeWidth={2} />
+                  </span>
+                  <p className="ud-struck min-w-0 flex-1 text-lg text-chalk">
+                    {notice.kind === 'loaded' ? s.loaded : s.broken}
+                  </p>
+                  <Button
+                    icon="x"
+                    variant="ghost"
+                    aria-label={s.close}
+                    title={s.close}
+                    onClick={() => setNotice(null)}
+                  />
+                </div>
+                {hadWork && (
+                  <div className="flex justify-end border-t border-scribe bg-bench px-3 py-2">
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        if (notice.kind === 'loaded') onLoad(notice.previous);
+                        setNotice(null);
+                      }}
+                    >
+                      {s.restore}
+                    </Button>
+                  </div>
                 )}
-                <Button icon="x" aria-label={s.close} title={s.close} onClick={() => setNotice(null)} />
               </div>
             )}
           </>,
