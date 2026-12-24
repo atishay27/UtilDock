@@ -71,11 +71,13 @@ export function Share({
   /* The notice leaves by itself. It stays longer when it is the only way back to
      what the link replaced, and the time counts only while the tab can be seen:
      a link opened in the background must not use up that offer. */
+  const running = Boolean(notice) && visible && !hovered && !focused;
+  const lasts = hadWork ? RESTORE_TIME : NOTICE_TIME;
   useEffect(() => {
-    if (!notice || !visible || hovered || focused) return;
-    const timer = setTimeout(() => setNotice(null), hadWork ? RESTORE_TIME : NOTICE_TIME);
+    if (!running) return;
+    const timer = setTimeout(() => setNotice(null), lasts);
     return () => clearTimeout(timer);
-  }, [notice, hadWork, visible, hovered, focused]);
+  }, [notice, running, lasts]);
 
   const create = async () => {
     const code = await encodeShare(current);
@@ -135,11 +137,15 @@ export function Share({
                 onBlur={() => setFocused(false)}
                 className="fixed top-3 left-1/2 z-50 w-[min(27rem,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden border border-scribe-strong bg-anvil"
               >
-                {/* The billet, struck once as the notice lands. A broken link is a crack in the bar. */}
-                <div
-                  aria-hidden="true"
-                  className={`ud-strike h-1.5 ${notice.kind === 'loaded' ? 'ud-billet' : 'bg-fault'}`}
-                />
+                {/* The billet, struck once as the notice lands, then used up as its time runs
+                    out. A broken link is a crack in the bar. It is full while the timer is
+                    stopped, because the timer then starts over. */}
+                <div aria-hidden="true" className="ud-strike h-1.5">
+                  <div
+                    className={`h-full ${notice.kind === 'loaded' ? 'ud-billet' : 'bg-fault'} ${running ? 'ud-drain' : ''}`}
+                    style={{ animationDuration: `${lasts}ms` }}
+                  />
+                </div>
                 <div className="ud-scale flex items-center gap-3 py-2.5 pr-2 pl-3">
                   <span
                     className={`grid size-9 shrink-0 place-items-center border ${

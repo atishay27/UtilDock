@@ -367,6 +367,24 @@
     animation: ud-draw 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
     animation-delay: var(--ud-delay, 0ms);
   }
+
+  /* A countdown: the bar is used up from its cold end. Clipped, not scaled, so
+     the heat stays where it was. The caller sets the duration. With reduced
+     motion the bar stays whole, since the rule above would empty it at once. */
+  @keyframes ud-drain {
+    from {
+      clip-path: inset(0 0 0 0);
+    }
+    to {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ud-drain {
+      animation: ud-drain linear forwards;
+    }
+  }
 }
 
 /* The side-by-side merge editor.

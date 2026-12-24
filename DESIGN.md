@@ -526,6 +526,7 @@ registers.
 - **Don't** scatter animation. The system has one authored motion idea — the strike — expressed as
   `.ud-strike` on arrival and a `cherry` bar when an operation lands (`.ud-draw`), with `.ud-shed` for
   the flecks that leave the bar. Everything else is a plain state transition, and all of it collapses
-  under `prefers-reduced-motion`.
+  under `prefers-reduced-motion`. One motion is a gauge rather than a gesture: `.ud-drain` uses
+  up the billet on a notice that closes itself, to show the time left.
 - **Don't** use a library that compiles code at runtime. The CSP omits `'unsafe-eval'`, which is why
   schema validation uses `@cfworker/json-schema` rather than ajv.
