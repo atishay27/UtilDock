@@ -310,6 +310,47 @@ export const toolsDe: ToolCopyOverrides = {
     ],
   },
 
+  'json-share': {
+    name: 'JSON teilen',
+    tagline: 'JSON in einen Link verwandeln, auf Wunsch mit Passphrase',
+    does: ['Nichts wird hochgeladen', 'Passphrase möglich', 'Ablaufdatum möglich', 'Funktioniert offline'],
+    title: 'JSON teilen — ein Dokument als Link senden',
+    description:
+      'JSON als Link teilen, kostenlos und ohne Upload. Auf Wunsch mit Passphrase und Ablaufdatum. Läuft vollständig in deinem Browser.',
+    overview:
+      'Füge dein JSON ein, drücke „Link erstellen“ und schicke den Link an die Person, die es braucht. Das Dokument steckt im Link selbst, es wird also nichts hochgeladen. Ist es vertraulich, füge eine Passphrase hinzu und, wenn du möchtest, ein Ablaufdatum.',
+    faqs: [
+      {
+        q: 'Wird mein JSON auf einem Server gespeichert?',
+        a: 'Nein. Das Dokument wird in den Link selbst gepackt, und der Browser der Person, die ihn öffnet, packt es dort wieder aus. Es kommt nie bei uns an, also haben wir nichts zu speichern. Du kannst die Internetverbindung trennen und trotzdem einen Link erstellen.',
+      },
+      {
+        q: 'Was macht die Passphrase?',
+        a: 'Sie verschließt das Dokument, bevor es in den Link kommt. Wer es lesen will, muss dieselbe Passphrase eingeben. Ohne sie kann jeder das Dokument lesen, der den Link bekommt. Wer den Link hat, kann beliebig oft raten, deshalb ist eine längere Passphrase sicherer: Drei oder vier Wörter ohne Zusammenhang eignen sich gut.',
+      },
+      {
+        q: 'Was passiert, wenn ein Link abläuft?',
+        a: 'Diese Seite öffnet ihn nicht mehr, auch nicht mit der richtigen Passphrase. Der Link wird nicht gelöscht, und das Datum wird mit der Uhr auf dem Gerät der lesenden Person verglichen. Wer die Passphrase kennt und es darauf anlegt, kann das also umgehen. Wenn du ein Passwort oder einen Schlüssel geteilt hast, ändere ihn danach.',
+      },
+      {
+        q: 'Kann ich einen Link nach dem Senden zurückziehen?',
+        a: 'Nein. Wir haben keine Kopie, also gibt es bei uns nichts abzuschalten. Wer das Dokument öffnet, kann es außerdem kopieren. Wenn ein Link später nicht mehr funktionieren soll, lege vor dem Erstellen ein Ablaufdatum fest.',
+      },
+      {
+        q: 'Speichert diese Seite mein JSON?',
+        a: 'Was du eingibst, bleibt in diesem Browser, damit es beim Neuladen nicht verloren geht. Drücke „Leeren“, um es zu entfernen. Ein Link, den du öffnest, wird nur gemerkt, bis du den Tab schließt, und Passphrasen werden nie gespeichert.',
+      },
+    ],
+    keywords: [
+      'json teilen',
+      'json online teilen',
+      'json als link senden',
+      'json link erstellen',
+      'json mit passwort schützen',
+      'share json',
+      'json teilen ohne upload',
+    ],
+  },
   'jwt-decoder': {
     name: 'JWT Decoder',
     tagline: 'Die Claims eines Tokens lesen — und seine Signatur beweisen',

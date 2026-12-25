@@ -61,6 +61,7 @@ export type IconName =
   | 'mend'
   | 'table'
   | 'types'
+  | 'link'
   | 'braces'
   | 'key'
   | 'key-stamp'
@@ -407,6 +408,52 @@ export const TOOLS: Tool[] = [
       'json to typescript without uploading',
     ],
     icon: 'types',
+    status: 'live',
+  },
+  {
+    id: 'json-share',
+    href: '/json/share',
+    category: 'json',
+    name: 'Share JSON',
+    tagline: 'Turn JSON into a link, with an optional passphrase',
+    does: ['Nothing uploaded', 'Optional passphrase', 'Optional expiry', 'Works offline'],
+    title: 'Share JSON — send a document as a link',
+    description:
+      'Share JSON as a link, free and with no upload. Add a passphrase and an expiry date if you need them. Runs entirely in your browser.',
+    overview:
+      'Paste your JSON, press Create link and send the link to whoever needs it. The document travels inside the link itself, so nothing is uploaded. If it is private, add a passphrase, and an expiry date if you want one.',
+    faqs: [
+      {
+        q: 'Is my JSON stored on a server?',
+        a: 'No. The document is packed into the link itself, and the reader’s browser unpacks it from there. It never reaches us, so we have nothing to store. You can turn off your internet connection and still create a link.',
+      },
+      {
+        q: 'What does the passphrase do?',
+        a: 'It locks the document before it goes into the link, and the reader has to type the same passphrase to see it. Without one, anyone who gets the link can read the document. Someone who has the link can keep guessing, so a longer passphrase is safer: three or four unrelated words work well.',
+      },
+      {
+        q: 'What happens when a link expires?',
+        a: 'This page stops opening it, even with the right passphrase. The link isn’t deleted, and the date is checked against the clock on the reader’s device, so a determined person who knows the passphrase could get around it. If you shared a password or a key, change it afterwards.',
+      },
+      {
+        q: 'Can I cancel a link after sending it?',
+        a: 'No. We don’t have a copy, so there is nothing for us to switch off. Anyone who opens the document can also copy it. If you may want a link to stop working later, set an expiry date before you create it.',
+      },
+      {
+        q: 'Does this page save my JSON?',
+        a: 'What you type is kept in this browser, so a refresh doesn’t lose it. Press Clear to remove it. A link you open is remembered only until you close the tab, and passphrases are never saved.',
+      },
+    ],
+    keywords: [
+      'share json',
+      'share json online',
+      'json share link',
+      'send json as a link',
+      'password protect json',
+      'encrypted json link',
+      'share json without uploading',
+    ],
+    icon: 'link',
     status: 'live',
   },
   {

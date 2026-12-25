@@ -410,6 +410,10 @@ interface ToggleProps {
   className?: string;
 }
 
+/** The real input is `sr-only`, so its own focus outline cannot be seen. */
+const FOCUS_WITHIN =
+  'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-heat';
+
 export function Toggle({
   checked,
   onChange,
@@ -420,7 +424,7 @@ export function Toggle({
 }: ToggleProps) {
   return (
     <label
-      className={`ud-legend inline-flex items-center gap-2 whitespace-nowrap transition-colors select-none ${
+      className={`ud-legend inline-flex items-center gap-2 whitespace-nowrap transition-colors select-none ${FOCUS_WITHIN} ${
         disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer hover:text-chalk'
       } ${className}`}
       title={title}
@@ -675,7 +679,7 @@ export function FileButton({
 )) {
   return (
     <label
-      className="ud-legend inline-flex cursor-pointer items-center gap-1.5 border border-scribe-strong bg-anvil px-2.5 py-1.5 text-chalk transition-colors hover:border-cherry hover:text-cherry"
+      className={`ud-legend inline-flex cursor-pointer items-center gap-1.5 border border-scribe-strong bg-anvil px-2.5 py-1.5 text-chalk transition-colors hover:border-cherry hover:text-cherry ${FOCUS_WITHIN}`}
       title={title}
     >
       <Icon name="upload" size={14} strokeWidth={2} />

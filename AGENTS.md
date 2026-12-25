@@ -71,7 +71,14 @@ Astro 7 static output + React 19 islands + Tailwind 4 (CSS-first, no config file
   formatter that keeps comments, and `src/lib/jsoncLanguage.ts` teaches the editor to skip them.
 - **Share links** (`src/lib/share.ts`, `src/components/Share.tsx`) carry the document in the URL
   fragment, which browsers do not send to a server. The inline script at the top of
-  `BaseLayout.astro` takes it out of the address and hands it to the island.
+  `BaseLayout.astro` takes it out of the address and hands it to the island. These links are not
+  encrypted.
+- `src/lib/jsonShare.ts` — the link formats of `/json/share`: plain, and encrypted with a passphrase
+  and an optional expiry. **Sent links live for years, so a format never changes**: a new one gets a
+  new marker, and `normalizePassphrase` is part of the format. The expiry is decrypted and checked
+  before the document. In `JsonShare.tsx` a received document never reaches the state that holds the
+  draft. The received link stays in `sessionStorage` as it arrived. **Never persist a passphrase or an
+  unlocked document.** The page keeps its wording plain; the exact description is on `/privacy`.
 - `src/lib/json/repair.ts` — the repair behind `/json/fix` and the validator's Smart fix. Edits
   the original text, lists every change, and changes nothing if the result would not parse. Never
   persist or report its input anywhere.

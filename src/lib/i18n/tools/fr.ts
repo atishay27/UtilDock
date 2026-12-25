@@ -314,6 +314,47 @@ export const toolsFr: ToolCopyOverrides = {
     ],
   },
 
+  'json-share': {
+    name: 'Partager du JSON',
+    tagline: 'Transformez du JSON en lien, avec une phrase secrète si besoin',
+    does: ['Rien n’est envoyé', 'Phrase secrète possible', 'Expiration possible', 'Fonctionne hors ligne'],
+    title: 'Partager du JSON — envoyer un document par lien',
+    description:
+      'Partagez du JSON par un lien, gratuitement et sans envoi à un serveur. Phrase secrète et date d’expiration en option. Tout se passe dans votre navigateur.',
+    overview:
+      'Collez votre JSON, appuyez sur Créer le lien et envoyez le lien à qui en a besoin. Le document voyage dans le lien lui-même : rien n’est envoyé à un serveur. S’il est privé, ajoutez une phrase secrète et, si vous le souhaitez, une date d’expiration.',
+    faqs: [
+      {
+        q: 'Mon JSON est-il stocké sur un serveur ?',
+        a: 'Non. Le document est placé dans le lien lui-même, et le navigateur du destinataire l’en ressort. Il ne nous parvient jamais, nous n’avons donc rien à stocker. Vous pouvez couper votre connexion internet et créer un lien quand même.',
+      },
+      {
+        q: 'À quoi sert la phrase secrète ?',
+        a: 'Elle verrouille le document avant qu’il entre dans le lien, et le destinataire doit saisir la même phrase pour le voir. Sans elle, toute personne qui obtient le lien peut lire le document. Quelqu’un qui a le lien peut continuer à deviner, une phrase plus longue est donc plus sûre : trois ou quatre mots sans rapport entre eux conviennent bien.',
+      },
+      {
+        q: 'Que se passe-t-il quand un lien expire ?',
+        a: 'Cette page ne l’ouvre plus, même avec la bonne phrase secrète. Le lien n’est pas supprimé, et la date est comparée à l’horloge de l’appareil du destinataire : une personne déterminée qui connaît la phrase pourrait donc contourner cette limite. Si vous avez partagé un mot de passe ou une clé, changez-les ensuite.',
+      },
+      {
+        q: 'Puis-je annuler un lien après l’avoir envoyé ?',
+        a: 'Non. Nous n’en avons aucune copie, il n’y a donc rien que nous puissions désactiver. Et toute personne qui ouvre le document peut le copier. Si vous pensez vouloir qu’un lien cesse de fonctionner plus tard, fixez une date d’expiration avant de le créer.',
+      },
+      {
+        q: 'Cette page enregistre-t-elle mon JSON ?',
+        a: 'Ce que vous saisissez reste dans ce navigateur, pour ne pas le perdre en rechargeant la page. Appuyez sur Effacer pour le retirer. Un lien que vous ouvrez n’est retenu que jusqu’à la fermeture de l’onglet, et les phrases secrètes ne sont jamais enregistrées.',
+      },
+    ],
+    keywords: [
+      'partager json',
+      'partager json en ligne',
+      'envoyer json par lien',
+      'lien json',
+      'protéger json par mot de passe',
+      'share json',
+      'partager json sans envoi',
+    ],
+  },
   'jwt-decoder': {
     name: 'Décodeur JWT',
     tagline: 'Lisez les claims d’un jeton, et prouvez sa signature',

@@ -14,6 +14,7 @@ Published in eight languages.
 | [JSON Comparator](https://utildock.dev/json/diff/) | See what actually changed between two documents |
 | [JSON CSV Converter](https://utildock.dev/json/csv/) | Turn JSON into CSV, or CSV into JSON |
 | [JSON to TypeScript](https://utildock.dev/json/typescript/) | Turn a JSON document into TypeScript types |
+| [Share JSON](https://utildock.dev/json/share/) | Turn JSON into a link, with an optional passphrase |
 | [JWT Decoder](https://utildock.dev/jwt/decoder/) | Read a token's claims, and prove its signature |
 | [JWT Encoder](https://utildock.dev/jwt/encoder/) | Build a token from claims, and really sign it |
 | [Word Counter](https://utildock.dev/text/counter/) | Words, characters, sentences and paragraphs at once |

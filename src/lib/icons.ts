@@ -53,6 +53,9 @@ export const ICONS = {
   /* The sign every escape in a URL begins with. */
   percent: '<circle cx="6.8" cy="7" r="3.3"/><circle cx="17.2" cy="17" r="3.3"/><path d="M18.5 4 5.5 20"/>',
 
+  /* Two links of a chain. */
+  link: '<path d="M10 13.6a4.4 4.4 0 0 0 6.2 0l3.6-3.6a4.4 4.4 0 0 0-6.2-6.2l-1.3 1.3"/><path d="M14 10.4a4.4 4.4 0 0 0-6.2 0L4.2 14a4.4 4.4 0 0 0 6.2 6.2l1.3-1.3"/>',
+
   /* --- UI icons --- */
 
   copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
