@@ -130,11 +130,21 @@ const structuredData = noindex ? undefined : graph(schema);
 
     {/* A share link carries a document in the URL fragment (src/lib/share.ts).
         Take it out of the address, so the document does not sit in the address bar
-        or get bookmarked, and leave it for the Share island to pick up. */}
+        or get bookmarked, and leave it for the Share island to pick up.
+        `/json/share` keeps its link for the tab (see JsonShare.tsx). That is done here,
+        because a reload before the island starts would otherwise lose it. */}
     <script is:inline>
       (function () {
         if (location.hash.indexOf('#share=') === 0) {
           window.utildockShare = location.hash.slice(7);
+          if (/\/json\/share\/?$/.test(location.pathname)) {
+            try {
+              sessionStorage.removeItem('utildock:json-share:received');
+              sessionStorage.setItem('utildock:json-share:received', window.utildockShare);
+            } catch (e) {
+              /* storage blocked or full: the link then lasts until the page is reloaded */
+            }
+          }
           history.replaceState(history.state, '', location.pathname + location.search);
         }
         /* A link pasted into an open tab only changes the fragment and loads

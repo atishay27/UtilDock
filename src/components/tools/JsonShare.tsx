@@ -24,7 +24,10 @@ import type { ValidationResult } from '../../lib/json/validate';
 import { fill, plural } from '../../lib/i18n/format';
 import type { IslandStrings } from '../../lib/i18n/ui/en';
 
-/** The link this tab is reading, exactly as it arrived. A protected one stays encrypted. */
+/**
+ * The link this tab is reading, exactly as it arrived. A protected one stays encrypted.
+ * The inline script in BaseLayout.astro writes it, under the same name.
+ */
 const RECEIVED = 'utildock:json-share:received';
 
 const HOUR = 3_600_000;
@@ -50,14 +53,12 @@ function takeReceived(): string | null {
   const holder = window as { utildockShare?: string };
   const arrived = holder.utildockShare;
   delete holder.utildockShare;
+  if (arrived !== undefined) return arrived;
   try {
-    if (arrived === undefined) return sessionStorage.getItem(RECEIVED);
-    sessionStorage.removeItem(RECEIVED);
-    sessionStorage.setItem(RECEIVED, arrived);
+    return sessionStorage.getItem(RECEIVED);
   } catch {
-    /* storage blocked or full — the link then lasts until the page is reloaded */
+    return null; // storage blocked, so nothing was stored
   }
-  return arrived ?? null;
 }
 
 function forgetReceived() {
@@ -246,7 +247,9 @@ function Maker({ lang, strings, secure }: Props & { secure: boolean }) {
             <>
               <div>
                 <PassphraseField value={passphrase} onChange={setPassphrase} strings={strings} />
-                <p role="status" className="ud-legend mt-2 empty:hidden">
+                {/* Every live region here is on the page before it has text, or a screen
+                    reader may not announce the first one. */}
+                <p role="status" className="ud-legend mt-2 empty:mt-0">
                   {strength && (
                     <Status tone={STRENGTH_TONES[strength]}>
                       {fill(s.strength, { rating: s.ratings[strength] })}
@@ -284,7 +287,8 @@ function Maker({ lang, strings, secure }: Props & { secure: boolean }) {
             {busy ? s.creating : s.create}
           </Button>
 
-          <div role="status" className="empty:hidden">
+          {/* While empty, it takes back the gap above it. */}
+          <div role="status" className="empty:-mt-4">
             {current?.done &&
               (current.link === null ? (
                 <Status tone="error">
@@ -413,18 +417,18 @@ function Reader({
           className="h-full -outline-offset-2"
         >
           {view.kind === 'open' && <JsonEditor label={s.sharedTitle} value={text} readOnly />}
-          {view.kind === 'locked' &&
-            (secure ? (
-              <LockedForm link={link!} strings={strings} onUnlocked={onUnlocked} />
-            ) : (
-              <Message icon="lock">{s.insecure}</Message>
-            ))}
-          {view.kind === 'expired' && (
-            <Message icon="lock">
-              {fill(s.expired, { date: formatTime(lang, view.expires) })}
-            </Message>
+          {view.kind === 'locked' && secure && (
+            <LockedForm link={link!} strings={strings} onUnlocked={onUnlocked} />
           )}
-          {view.kind === 'damaged' && <Message icon="x">{s.damaged}</Message>}
+          <div role="alert" className="h-full empty:h-0">
+            {view.kind === 'locked' && !secure && <Message icon="lock">{s.insecure}</Message>}
+            {view.kind === 'expired' && (
+              <Message icon="lock">
+                {fill(s.expired, { date: formatTime(lang, view.expires) })}
+              </Message>
+            )}
+            {view.kind === 'damaged' && <Message icon="x">{s.damaged}</Message>}
+          </div>
         </div>
       </Panel>
     </div>
@@ -434,7 +438,7 @@ function Reader({
 /** Why a link cannot be shown. */
 function Message({ icon, children }: { icon: 'lock' | 'x'; children: string }) {
   return (
-    <div role="alert" className="grid h-full min-h-[240px] place-items-center p-6">
+    <div className="grid h-full min-h-[240px] place-items-center p-6">
       <div className="max-w-sm text-center">
         <span className="mx-auto grid size-11 place-items-center border border-fault/40 bg-fault/10 text-fault">
           <Icon name={icon} size={20} />
@@ -484,7 +488,7 @@ function LockedForm({
         event.preventDefault();
         void open();
       }}
-      className="grid h-full min-h-[240px] place-items-center overflow-auto p-6"
+      className="grid h-full min-h-[240px] grid-cols-1 place-items-center overflow-auto p-6"
     >
       <div className="w-full max-w-sm">
         <span className="grid size-11 place-items-center border border-scribe bg-anvil-lit text-faint">
@@ -502,7 +506,7 @@ function LockedForm({
           readOnly={busy}
           errorId={wrong ? errorId : undefined}
         />
-        <p id={errorId} role="alert" className="mt-2 text-sm empty:hidden">
+        <p id={errorId} role="alert" className="mt-2 text-sm empty:mt-0">
           {wrong && <Status tone="error">{s.wrong}</Status>}
         </p>
         <Button
