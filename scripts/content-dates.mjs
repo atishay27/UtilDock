@@ -46,6 +46,7 @@ const PAGE_SOURCES = {
   '/json/diff': ['src/components/pages/tools/Diff.astro', REGISTRY],
   '/json/csv': ['src/components/pages/tools/Csv.astro', REGISTRY],
   '/json/typescript': ['src/components/pages/tools/TypeScript.astro', REGISTRY],
+  '/json/share': ['src/components/pages/tools/Share.astro', REGISTRY],
   '/jwt/decoder': ['src/components/pages/tools/JwtDecoder.astro', REGISTRY],
   '/jwt/encoder': ['src/components/pages/tools/JwtEncoder.astro', REGISTRY],
   '/text/counter': ['src/components/pages/tools/TextCounter.astro', REGISTRY],

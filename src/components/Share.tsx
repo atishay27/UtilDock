@@ -32,7 +32,8 @@ export function Share({
   const s = strings.share;
   const c = strings.common;
   const dialog = useRef<HTMLDialogElement>(null);
-  const [link, setLink] = useState('');
+  /** Null for a document too large for a link. */
+  const [link, setLink] = useState<string | null>('');
   const [notice, setNotice] = useState<Notice>(null);
   const [mounted, setMounted] = useState(false);
   /* The pointer or keyboard focus is on the notice, so it is being read. */
@@ -81,11 +82,11 @@ export function Share({
 
   const create = async () => {
     const code = await encodeShare(current);
-    setLink(`${location.origin}${location.pathname}${SHARE_PREFIX}${code}`);
+    setLink(code && `${location.origin}${location.pathname}${SHARE_PREFIX}${code}`);
     dialog.current?.showModal();
   };
 
-  const tooLong = link.length > MAX_LINK;
+  const tooLong = link === null || link.length > MAX_LINK;
 
   return (
     <>

@@ -309,6 +309,47 @@ export const toolsPtbr: ToolCopyOverrides = {
     ],
   },
 
+  'json-share': {
+    name: 'Compartilhar JSON',
+    tagline: 'Transforme JSON em um link, com frase secreta opcional',
+    does: ['Nada é enviado', 'Frase secreta opcional', 'Validade opcional', 'Funciona offline'],
+    title: 'Compartilhar JSON — envie um documento por link',
+    description:
+      'Compartilhe JSON por link, grátis e sem enviar nada a um servidor. Adicione uma frase secreta e uma data de validade, se precisar. Tudo no navegador.',
+    overview:
+      'Cole seu JSON, clique em Criar link e mande o link para quem precisa dele. O documento viaja dentro do próprio link, então nada é enviado a um servidor. Se for privado, adicione uma frase secreta e, se quiser, uma data de validade.',
+    faqs: [
+      {
+        q: 'Meu JSON fica guardado em um servidor?',
+        a: 'Não. O documento vai embalado no próprio link, e o navegador de quem recebe o desembala dali. Ele nunca chega até nós, então não temos nada para guardar. Você pode desligar a internet e ainda assim criar um link.',
+      },
+      {
+        q: 'Para que serve a frase secreta?',
+        a: 'Ela tranca o documento antes de ele entrar no link, e quem recebe precisa digitar a mesma frase para vê-lo. Sem ela, qualquer pessoa que conseguir o link pode ler o documento. Quem tem o link pode continuar tentando adivinhar, então uma frase mais longa é mais segura: três ou quatro palavras sem relação entre si funcionam bem.',
+      },
+      {
+        q: 'O que acontece quando um link expira?',
+        a: 'Esta página deixa de abri-lo, mesmo com a frase certa. O link não é apagado, e a data é conferida com o relógio do aparelho de quem o abre, então uma pessoa determinada que saiba a frase poderia contornar isso. Se você compartilhou uma senha ou uma chave, troque-a depois.',
+      },
+      {
+        q: 'Posso cancelar um link depois de enviá-lo?',
+        a: 'Não. Não temos uma cópia, então não há nada que possamos desativar. Quem abrir o documento também pode copiá-lo. Se talvez você queira que um link pare de funcionar mais tarde, defina uma data de validade antes de criá-lo.',
+      },
+      {
+        q: 'Esta página salva meu JSON?',
+        a: 'O que você digita fica neste navegador, para não se perder ao recarregar. Clique em Limpar para remover. Um link que você abre só é lembrado até você fechar a aba, e frases secretas nunca são salvas.',
+      },
+    ],
+    keywords: [
+      'compartilhar json',
+      'compartilhar json online',
+      'enviar json por link',
+      'link json',
+      'proteger json com senha',
+      'share json',
+      'compartilhar json sem upload',
+    ],
+  },
   'jwt-decoder': {
     name: 'Decodificador JWT',
     tagline: 'Leia as claims de um token e prove sua assinatura',

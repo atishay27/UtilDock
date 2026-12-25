@@ -63,10 +63,10 @@ of the product, not marketing around it.
 
 ## Capabilities and Constraints
 
-Live today: thirteen tools. JSON formatter, viewer, validator, repair, comparator, CSV converter
-and TypeScript generator; JWT decoder and encoder; word counter and text formatter; Base64 and URL
-encoder/decoder. Longer term this is a **broad** developer-utility dock — hashing, identifiers,
-time, expressions — not a JSON-only site. Breadth is the intent; the tool registry
+Live today: fourteen tools. JSON formatter, viewer, validator, repair, comparator, CSV converter,
+TypeScript generator and sharing by link; JWT decoder and encoder; word counter and text formatter;
+Base64 and URL encoder/decoder. Longer term this is a **broad** developer-utility dock — hashing,
+identifiers, time, expressions — not a JSON-only site. Breadth is the intent; the tool registry
 (`src/lib/tools.ts`) exists to make adding one cheap.
 
 Durable technical constraints, all currently true and all load-bearing:
@@ -81,7 +81,10 @@ Durable technical constraints, all currently true and all load-bearing:
 - **Heavy work runs in a Web Worker** so large documents never freeze the page.
 - Only client-side persistence: `localStorage` holds a tool's current input and preferences.
   Input that is usually a credential is held in memory only: JWT keys and secrets, and everything
-  entered in the Base64 and URL tools, which have no share links either.
+  entered in the Base64 and URL tools, which have no share links either. Share JSON keeps the link
+  it is reading in `sessionStorage`, as it arrived, and its passphrases in memory only.
+- **A link cannot be cancelled, and an expiry date only stops this site from opening it.** There is no
+  server to hold either. Never describe an expired link as deleted.
 
 ### Permanent commitments
 
