@@ -441,7 +441,7 @@ export const TOOLS: Tool[] = [
       },
       {
         q: 'Does this page save my JSON?',
-        a: 'What you type is kept in this browser, so a refresh doesn’t lose it. Press Clear to remove it. A link you open is remembered only until you close the tab, and passphrases are never saved.',
+        a: 'What you type is kept in this browser, so a refresh doesn’t lose it. Press Clear to remove it. This page forgets a link you open when you close the tab, and it never saves passphrases. Your browser’s history may still keep the link, though. If the link has no passphrase, anyone using this browser could open it again, so delete it from your history on a shared computer.',
       },
     ],
     keywords: [

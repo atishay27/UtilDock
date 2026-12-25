@@ -342,7 +342,7 @@ export const toolsFr: ToolCopyOverrides = {
       },
       {
         q: 'Cette page enregistre-t-elle mon JSON ?',
-        a: 'Ce que vous saisissez reste dans ce navigateur, pour ne pas le perdre en rechargeant la page. Appuyez sur Effacer pour le retirer. Un lien que vous ouvrez n’est retenu que jusqu’à la fermeture de l’onglet, et les phrases secrètes ne sont jamais enregistrées.',
+        a: 'Ce que vous saisissez reste dans ce navigateur, pour ne pas le perdre en rechargeant la page. Appuyez sur Effacer pour le retirer. Cette page oublie un lien que vous ouvrez quand vous fermez l’onglet, et elle n’enregistre jamais les phrases secrètes. L’historique de votre navigateur peut toutefois conserver le lien. Si le lien n’a pas de phrase secrète, toute personne qui utilise ce navigateur pourrait le rouvrir. Sur un ordinateur partagé, supprimez-le donc de l’historique.',
       },
     ],
     keywords: [

@@ -343,7 +343,7 @@ export const toolsEs: ToolCopyOverrides = {
       },
       {
         q: '¿Guarda esta página mi JSON?',
-        a: 'Lo que escribes se queda en este navegador para que no se pierda al recargar. Pulsa Limpiar para quitarlo. Un enlace que abras se recuerda solo hasta que cierres la pestaña, y las frases de contraseña no se guardan nunca.',
+        a: 'Lo que escribes se queda en este navegador para que no se pierda al recargar. Pulsa Limpiar para quitarlo. Cuando cierras la pestaña, esta página olvida el enlace que hayas abierto, y nunca guarda las frases de contraseña. Aun así, el historial de tu navegador puede conservar el enlace. Si el enlace no tiene frase de contraseña, cualquiera que use este navegador podría volver a abrirlo, así que bórralo del historial en un ordenador compartido.',
       },
     ],
     keywords: [
