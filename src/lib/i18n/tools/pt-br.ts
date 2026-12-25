@@ -337,7 +337,7 @@ export const toolsPtbr: ToolCopyOverrides = {
       },
       {
         q: 'Esta página salva meu JSON?',
-        a: 'O que você digita fica neste navegador, para não se perder ao recarregar. Clique em Limpar para remover. Um link que você abre só é lembrado até você fechar a aba, e frases secretas nunca são salvas.',
+        a: 'O que você digita fica neste navegador, para não se perder ao recarregar. Clique em Limpar para remover. Esta página esquece um link que você abriu quando você fecha a aba, e nunca salva frases secretas. Mesmo assim, o histórico do navegador pode guardar o link. Se o link não tiver frase secreta, qualquer pessoa que use este navegador poderá abri-lo de novo. Em um computador compartilhado, apague-o do histórico.',
       },
     ],
     keywords: [

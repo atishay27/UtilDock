@@ -45,8 +45,19 @@ interface Props {
   strings: IslandStrings;
 }
 
-const formatTime = (lang: string, time: number) =>
-  new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'medium' }).format(time);
+/** A sentence with its `{date}` filled in, set as a figure. */
+function Dated({ text, lang, time }: { text: string; lang: string; time: number }) {
+  const [before, after] = text.split('{date}');
+  return (
+    <>
+      {before}
+      <span className="ud-force text-xs tracking-normal normal-case">
+        {new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'medium' }).format(time)}
+      </span>
+      {after}
+    </>
+  );
+}
 
 /** The link that opened this page, or the one this tab was already reading. */
 function takeReceived(): string | null {
@@ -79,6 +90,9 @@ export default function JsonShare({ lang, strings }: Props) {
   const [received, setReceived] = useState<string | null>(null);
   const [secure, setSecure] = useState(true);
   const top = useRef<HTMLDivElement>(null);
+  /* Here and not in Maker, which is taken away at once when a link was received. Its
+     worker would go with it, perhaps before the script had loaded for offline use. */
+  const run = useJsonWorker();
 
   // Before the first paint, so a received link does not flash the maker.
   useLayoutEffect(() => {
@@ -96,7 +110,7 @@ export default function JsonShare({ lang, strings }: Props) {
   return (
     <div ref={top} tabIndex={-1}>
       {received === null ? (
-        <Maker lang={lang} strings={strings} secure={secure} />
+        <Maker lang={lang} strings={strings} secure={secure} run={run} />
       ) : (
         <Reader
           lang={lang}
@@ -112,7 +126,12 @@ export default function JsonShare({ lang, strings }: Props) {
 
 /* ---------------------------------------------------------- making a link --- */
 
-function Maker({ lang, strings, secure }: Props & { secure: boolean }) {
+function Maker({
+  lang,
+  strings,
+  secure,
+  run,
+}: Props & { secure: boolean; run: ReturnType<typeof useJsonWorker> }) {
   const s = strings.jsonShare;
   const c = strings.common;
   const [input, setInput] = usePersistentState('utildock:json-share:input', '');
@@ -122,7 +141,6 @@ function Maker({ lang, strings, secure }: Props & { secure: boolean }) {
 
   /* --- the document --- */
 
-  const run = useJsonWorker();
   const debouncedInput = useDebounced(input, 180);
   const [checked, setChecked] = useState<{ input: string; result: ValidationResult } | null>(null);
 
@@ -327,7 +345,7 @@ function Maker({ lang, strings, secure }: Props & { secure: boolean }) {
                     )}
                     {current.expires !== null && (
                       <li className="text-temper">
-                        {fill(s.expiresAt, { date: formatTime(lang, current.expires) })}
+                        <Dated text={s.expiresAt} lang={lang} time={current.expires} />
                       </li>
                     )}
                     {current.link.length > LONG_LINK && (
@@ -403,7 +421,9 @@ function Reader({
             <>
               <span>{formatBytes(new Blob([text]).size)}</span>
               {view.expires !== null && (
-                <span>{fill(s.expiresAt, { date: formatTime(lang, view.expires) })}</span>
+                <span>
+                  <Dated text={s.expiresAt} lang={lang} time={view.expires} />
+                </span>
               )}
             </>
           )
@@ -424,7 +444,7 @@ function Reader({
             {view.kind === 'locked' && !secure && <Message icon="lock">{s.insecure}</Message>}
             {view.kind === 'expired' && (
               <Message icon="lock">
-                {fill(s.expired, { date: formatTime(lang, view.expires) })}
+                <Dated text={s.expired} lang={lang} time={view.expires} />
               </Message>
             )}
             {view.kind === 'damaged' && <Message icon="x">{s.damaged}</Message>}
@@ -436,7 +456,7 @@ function Reader({
 }
 
 /** Why a link cannot be shown. */
-function Message({ icon, children }: { icon: 'lock' | 'x'; children: string }) {
+function Message({ icon, children }: { icon: 'lock' | 'x'; children: React.ReactNode }) {
   return (
     <div className="grid h-full min-h-[240px] place-items-center p-6">
       <div className="max-w-sm text-center">

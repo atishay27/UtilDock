@@ -338,7 +338,7 @@ export const toolsDe: ToolCopyOverrides = {
       },
       {
         q: 'Speichert diese Seite mein JSON?',
-        a: 'Was du eingibst, bleibt in diesem Browser, damit es beim Neuladen nicht verloren geht. Drücke „Leeren“, um es zu entfernen. Ein Link, den du öffnest, wird nur gemerkt, bis du den Tab schließt, und Passphrasen werden nie gespeichert.',
+        a: 'Was du eingibst, bleibt in diesem Browser, damit es beim Neuladen nicht verloren geht. Drücke „Leeren“, um es zu entfernen. Einen Link, den du öffnest, vergisst diese Seite, wenn du den Tab schließt, und Passphrasen speichert sie nie. Im Verlauf deines Browsers kann der Link aber trotzdem stehen bleiben. Hat der Link keine Passphrase, könnte ihn jeder, der diesen Browser benutzt, wieder öffnen. Lösche ihn deshalb an einem gemeinsam genutzten Computer aus dem Verlauf.',
       },
     ],
     keywords: [
