@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { FixList } from '../FixList';
 import { JsonEditor, type Marker } from '../JsonEditor';
 import { Share } from '../Share';
+import { TidyButton } from '../Tidy';
 import { Button, CopyButton, Empty, FileButton, Panel, Status, Toggle } from '../ui';
 import { downloadText, useDebounced, useFileDrop, usePersistentState } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
@@ -13,7 +14,7 @@ import { editorOffsets, formatBytes, positionToOffset } from '../../lib/json/typ
 import { fill, plural } from '../../lib/i18n/format';
 import type { IslandStrings } from '../../lib/i18n/ui/en';
 
-interface Outcome extends Pick<ResponseFor<'repair'>, 'result' | 'extras'> {
+interface Outcome extends Pick<ResponseFor<'repair'>, 'result' | 'extras' | 'tidied'> {
   source: string;
   strict: boolean;
 }
@@ -25,6 +26,7 @@ export default function JsonFix({ lang, strings }: { lang: string; strings: Isla
   const v = strings.validator;
   const [input, setInput, inputReady] = usePersistentState('utildock:json-fix:input', '');
   const [strict, setStrict, strictReady] = usePersistentState('utildock:json-fix:strict', true);
+  const [tidy, setTidy] = usePersistentState('utildock:json-fix:tidy', true);
   const [latest, setLatest] = useState<Outcome | null>(null);
 
   const run = useJsonWorker();
@@ -35,8 +37,8 @@ export default function JsonFix({ lang, strings }: { lang: string; strings: Isla
       setLatest(null);
       return;
     }
-    void run({ op: 'repair', text: debouncedInput, strict }).then(({ result, extras }) =>
-      setLatest({ source: debouncedInput, strict, result, extras }),
+    void run({ op: 'repair', text: debouncedInput, strict }).then(({ result, extras, tidied }) =>
+      setLatest({ source: debouncedInput, strict, result, extras, tidied }),
     );
   }, [debouncedInput, strict, run]);
 
@@ -50,9 +52,22 @@ export default function JsonFix({ lang, strings }: { lang: string; strings: Isla
 
   const failure = outcome && !outcome.result.ok ? outcome.result : null;
   const repaired = outcome?.result.ok ? outcome.result : null;
-  const output = repaired?.output ?? '';
+  /* Null when the repair left it tidy already, and then there is nothing to undo. */
+  const tidied = repaired ? outcome!.tidied : null;
+  const output = (tidy ? tidied : null) ?? repaired?.output ?? '';
   const fixes = repaired?.fixes ?? [];
   const guesses = useMemo(() => fixes.filter((fix) => fix.guess).length, [repaired]);
+
+  /** What the button just did, for a screen reader, and for the check it shows. */
+  const [announced, setAnnounced] = useState<'tidied' | 'restored' | 'already' | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => setAnnounced(null), [latest]);
+  const layOut = (next: boolean) => {
+    setTidy(next);
+    setAnnounced(!next ? 'restored' : tidied === null ? 'already' : 'tidied');
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setAnnounced(null), 1_600);
+  };
 
   const extras = repaired ? outcome!.extras : null;
   const notice = looseNotice(lang, c, extras);
@@ -67,9 +82,13 @@ export default function JsonFix({ lang, strings }: { lang: string; strings: Isla
       : '';
   const aside = outcome?.strict ? removed : notice;
 
-  const failureText = failure ? fill(v.noFix, { line: failure.line, column: failure.column }) : '';
+  const failureText = !failure
+    ? ''
+    : failure.tooDeep
+      ? c.tooDeep
+      : fill(v.noFix, { line: failure.line, column: failure.column });
   const markers: Marker[] = useMemo(() => {
-    if (!failure || !settled) return [];
+    if (!failure || failure.tooDeep || !settled) return [];
     const toEditor = editorOffsets(input);
     const at = toEditor(Math.min(positionToOffset(input, failure.line, failure.column), input.length - 1));
     return [{ from: at, to: at + 1, message: failureText }];
@@ -144,21 +163,39 @@ export default function JsonFix({ lang, strings }: { lang: string; strings: Isla
           footer={
             <>
               <span>{formatBytes(new Blob([output]).size)}</span>
-              <span className="ml-auto flex items-center gap-1.5">
-                <CopyButton
-                  text={output}
-                  disabled={!settled}
-                  label={c.copy}
-                  copiedLabel={c.copied}
-                  title={c.copyTitle}
-                />
-                <Button
-                  icon="download"
-                  onClick={() => downloadText(output, s.file)}
-                  aria-label={c.download}
-                  disabled={!output || !settled}
-                  title={c.download}
-                />
+              <span className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
+                {repaired && (
+                  <TidyButton
+                    tidied={tidy && tidied !== null}
+                    already={announced === 'already'}
+                    onTidy={() => layOut(true)}
+                    onUndo={() => layOut(false)}
+                    title={s.tidyTitle}
+                    undoTitle={s.undoTidyTitle}
+                    strings={strings}
+                  />
+                )}
+                <span role="status" className="sr-only">
+                  {announced === 'tidied' && c.tidied}
+                  {announced === 'restored' && c.tidyRestored}
+                  {announced === 'already' && c.alreadyTidy}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <CopyButton
+                    text={output}
+                    disabled={!settled}
+                    label={c.copy}
+                    copiedLabel={c.copied}
+                    title={c.copyTitle}
+                  />
+                  <Button
+                    icon="download"
+                    onClick={() => downloadText(output, s.file)}
+                    aria-label={c.download}
+                    disabled={!output || !settled}
+                    title={c.download}
+                  />
+                </span>
               </span>
             </>
           }
@@ -172,7 +209,9 @@ export default function JsonFix({ lang, strings }: { lang: string; strings: Isla
               <p className="border border-fault/40 bg-fault/8 p-3 text-sm text-chalk">
                 {failureText}
               </p>
-              <p className="mt-4 text-xs leading-relaxed text-faint">{s.stuck}</p>
+              {!failure.tooDeep && (
+                <p className="mt-4 text-xs leading-relaxed text-faint">{s.stuck}</p>
+              )}
             </div>
           ) : fixes.length ? (
             <div className="h-full overflow-auto">

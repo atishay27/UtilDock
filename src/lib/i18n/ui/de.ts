@@ -236,7 +236,7 @@ export const de: UIStrings = {
   toolAbout: {
     'json-formatter': [
       'Füge ein Dokument in das Eingabefeld ein oder zieh es hinein, und das formatierte Ergebnis erscheint während des Tippens. Wähle zwei, drei oder vier Leerzeichen oder Tabs — je nachdem, was dein Projekt verwendet. Wechsle zu **Minifizieren**, um jedes Byte Leerraum zu entfernen, was du willst, bevor du JSON in eine Umgebungsvariable oder eine URL einbettest.',
-      '**Schlüssel sortieren** schreibt jedes Objekt mit alphabetisch geordneten Schlüsseln neu. Zwei Dokumente, die sich nur in der Schlüsselreihenfolge unterscheiden, werden Byte für Byte identisch, wodurch sie sich in der Versionsverwaltung sauber vergleichen lassen.',
+      '**Schlüssel sortieren** schreibt jedes Objekt mit alphabetisch geordneten Schlüsseln neu. Zwei Dokumente, die sich nur in der Schlüsselreihenfolge unterscheiden, haben ihre Schlüssel danach an denselben Stellen, wodurch sie sich in der Versionsverwaltung sauber vergleichen lassen.',
       'Das Parsen läuft in einem Web Worker, sodass selbst Dokumente von mehreren Megabyte formatiert werden, ohne dass die Seite beim Tippen hängt.',
     ],
     'json-viewer': [
@@ -324,7 +324,7 @@ export const de: UIStrings = {
       stats: '{objects} Objekte · {arrays} Arrays · {keys} Schlüssel · Tiefe {depth}',
       removeNulls: 'Nulls entfernen',
       removeNullsTitle:
-        'Entfernt jede Objekteigenschaft, deren Wert null ist. Nulls in Arrays bleiben stehen — eines zu entfernen würde jeden folgenden Index verschieben.',
+        'Entfernt jede Objekteigenschaft, deren Wert null ist. Nulls in Arrays bleiben stehen — eines zu entfernen würde jeden folgenden Index verschieben. Auch ein wiederholter Schlüssel behält seine Nulls.',
       nullsRemoved: p({ one: '{count} Null entfernt', other: '{count} Nulls entfernt' }),
       notStrict: 'Kein striktes JSON: {found}',
       comments: p({ one: '{count} Kommentar', other: '{count} Kommentare' }),
@@ -332,6 +332,18 @@ export const de: UIStrings = {
       commentsRemoved: p({ one: '{count} Kommentar entfernt', other: '{count} Kommentare entfernt' }),
       trailingCommasRemoved: p({ one: '{count} abschließendes Komma entfernt', other: '{count} abschließende Kommas entfernt' }),
       showMore: '{count} weitere von {total} anzeigen',
+      tidy: 'Aufräumen',
+      undoTidy: 'Aufräumen rückgängig',
+      alreadyTidy: 'Schon aufgeräumt',
+      tidyTitle: 'Dieses Dokument neu einrücken. Nur der Leerraum ändert sich.',
+      undoTidyTitle: 'Den Text genau so wiederherstellen, wie er war',
+      tidyOnPaste: 'Beim Einfügen aufräumen',
+      tidyOnPasteTitle: 'Rückt ein ganzes Dokument neu ein, wenn es eingefügt, abgelegt oder geladen wird. Getipptes wird nie verändert.',
+      tidied: 'Aufgeräumt',
+      tidyRestored: 'Ursprünglicher Text wiederhergestellt',
+      notTidied: 'Nicht aufgeräumt. {reason}',
+      tooDeep: 'Zu tief verschachtelt oder zu groß, um hier gelesen zu werden',
+      repeats: p({ one: '{count} wiederholter Schlüssel · die meisten Programme nutzen nur den letzten', other: '{count} wiederholte Schlüssel · die meisten Programme nutzen nur den letzten' }),
     },
 
     formatter: {
@@ -475,6 +487,8 @@ export const de: UIStrings = {
         number: 'Zahl umgeschrieben: {detail}',
         extraComma: 'Überzähliges Komma entfernt',
       },
+      tidiedLines: 'Die Zeilennummern beziehen sich auf den aufgeräumten Text.',
+      inexact: p({ one: 'JavaScript kann {count} Zahl nicht exakt darstellen. Eine Regel zu ihrem Wert kann deshalb falsch ausfallen.', other: 'JavaScript kann {count} Zahlen nicht exakt darstellen. Regeln zu ihrem Wert können deshalb falsch ausfallen.' }),
     },
 
     fix: {
@@ -488,6 +502,8 @@ export const de: UIStrings = {
       nothingElse: 'Keine Syntaxfehler zu beheben.',
       emptyBody: 'Hier steht jede Korrektur mit ihrer Zeilennummer. Was vermutet werden musste, ist markiert.',
       file: 'repariert.json',
+      tidyTitle: 'Das Ergebnis neu einrücken. Deine Wahl wird gespeichert. Layoutänderungen stehen nicht in der Liste der Änderungen.',
+      undoTidyTitle: 'Das Ergebnis im ursprünglichen Layout zeigen. Deine Wahl wird gespeichert. Layoutänderungen stehen nicht in der Liste der Änderungen.',
     },
 
     csv: {
@@ -631,11 +647,9 @@ export const de: UIStrings = {
       secondPlaceholder: '{\n  "hier": "das zweite Dokument"\n}',
       swap: 'Tauschen',
       swapTitle: 'Die beiden Seiten tauschen',
-      tidy: 'Aufräumen',
-      tidyTitle: 'Beide Dokumente mit den Einstellungen daneben neu einrücken',
-      tidyOne: 'Dieses Dokument aufräumen',
-      autoTidy: 'Beim Einfügen aufräumen',
-      autoTidyTitle: 'Rückt ein Dokument neu ein und entfernt seine Kommentare, sobald es eingefügt, abgelegt oder geladen wird. Getipptes wird nie umformatiert.',
+      tidyTitle: 'Beide Dokumente mit den Einstellungen daneben neu einrücken und ihre Kommentare und abschließenden Kommas entfernen',
+      tidySideTitle: 'Diese Seite mit den Einstellungen oben neu einrücken. Kommentare und abschließende Kommas werden entfernt, ebenso Nulls, wenn du das eingestellt hast.',
+      autoTidyTitle: 'Rückt ein ganzes Dokument beim Einfügen, Ablegen oder Laden mit den Einstellungen oben neu ein und entfernt seine Kommentare und abschließenden Kommas. Getipptes wird nie verändert.',
       foldSame: 'Gleiche falten',
       foldSameTitle: 'Lange Folgen identischer Zeilen zu einer Zeile falten',
       showAll: 'Alle zeigen',
@@ -649,15 +663,15 @@ export const de: UIStrings = {
       applyRightTitle: 'Diesen Block nach JSON 2 kopieren',
       applyLeft: 'Nach JSON 1 kopieren',
       applyLeftTitle: 'Diesen Block nach JSON 1 kopieren',
-      truncated: 'Vergleich gekürzt — die Dokumente sind sehr groß',
       onlyFirst: 'nur in JSON 1',
       onlySecond: 'nur in JSON 2',
       idle: 'Füge auf jeder Seite ein Dokument ein — oder drück **Beispiel**, um es mit einem Paar zu probieren, das sich auf ein paar interessante Arten unterscheidet. Beide Seiten bleiben editierbar, und die Pfeile in der Mitte kopieren einen Block in beide Richtungen.',
       identicalBody:
         'Die beiden Dokumente sind gleichwertig. Jeder Wert stimmt überein, und Unterschiede in Schlüsselreihenfolge, Einrückung und Leerraum werden ignoriert, weil keiner davon ändert, was das JSON bedeutet.',
-      formattingOnly: 'Dieselben Daten, anders geschrieben – alle Werte stimmen überein, markiert sind also nur Formatierung, Kommentare oder Schlüsselreihenfolge. Gleiche beide Seiten an, um das zu bereinigen.',
+      formattingOnly: 'Dieselben Daten, anders geschrieben – alle Werte stimmen überein, markiert sind also nur Formatierung, Kommentare, Schlüsselreihenfolge oder die Schreibweise einer Zahl. Gleiche beide Seiten an, um das zu bereinigen.',
+      spellingOnly: 'Alle Werte stimmen überein. Was noch markiert ist, ist nur anders geschrieben, etwa 1.50 und 1.5.',
       alignSides: 'Angleichen',
-      alignSidesTitle: 'Schlüssel beider Dokumente sortieren, Kommentare entfernen und neu einrücken, sodass nur echte Unterschiede markiert bleiben',
+      alignSidesTitle: 'Schlüssel beider Dokumente sortieren, Kommentare und abschließende Kommas entfernen und neu einrücken',
       tallyTitle: '{kind} in den Daten selbst, was die Formatierung auch sagt',
       kinds: {
         added: 'hinzugefügt',

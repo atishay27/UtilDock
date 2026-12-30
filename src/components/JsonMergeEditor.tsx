@@ -2,9 +2,10 @@ import { useCallback, useEffect, useImperativeHandle, useRef } from 'react';
 import { Compartment, Prec } from '@codemirror/state';
 import { EditorView, keymap, placeholder } from '@codemirror/view';
 import { MergeView, goToNextChunk, goToPreviousChunk } from '@codemirror/merge';
-import { linter, lintGutter, type Diagnostic } from '@codemirror/lint';
+import { lintGutter } from '@codemirror/lint';
 import { basicSetup } from '@uiw/react-codemirror';
 
+import { DocSync, onEdit, onWholePaste, replayMarkers } from '../lib/editorDoc';
 import { editorHighlighting, editorTheme, mergeTheme } from '../lib/editorTheme';
 import { jsonc } from '../lib/jsoncLanguage';
 import { ICONS } from '../lib/icons';
@@ -26,6 +27,7 @@ export interface MergeHandle {
   /** Move the cursor to the next / previous changed chunk. */
   step: (direction: 1 | -1) => void;
   focus: () => void;
+  view: (side: 'left' | 'right') => EditorView | undefined;
 }
 
 interface JsonMergeEditorProps {
@@ -33,6 +35,8 @@ interface JsonMergeEditorProps {
   right: string;
   onLeftChange: (value: string) => void;
   onRightChange: (value: string) => void;
+  /** A paste that replaced everything on one side. Called as well as its `onChange`. */
+  onWholePaste: (side: 'left' | 'right', value: string) => void;
   leftLabel: string;
   rightLabel: string;
   leftPlaceholder: string;
@@ -45,15 +49,6 @@ interface JsonMergeEditorProps {
   applyIntoRight: string;
   applyIntoLeft: string;
   handleRef?: React.Ref<MergeHandle>;
-}
-
-function toDiagnostics(markers: Marker[]): Diagnostic[] {
-  return markers.map((marker) => ({
-    from: marker.from,
-    to: Math.max(marker.to, marker.from + 1),
-    severity: marker.severity ?? 'error',
-    message: marker.message,
-  }));
 }
 
 /**
@@ -91,24 +86,12 @@ function setup() {
   });
 }
 
-/** Replace a document only when it actually differs — see the note above. */
-function syncDoc(view: EditorView, text: string) {
-  const current = view.state.doc.toString();
-  if (current === text) return;
-  view.dispatch({
-    changes: { from: 0, to: current.length, insert: text },
-    /* An external rewrite — Tidy, Swap, Sample — is not something to undo one
-       character at a time, and the caret has no meaningful home in a document
-       that was just replaced wholesale. */
-    selection: { anchor: Math.min(view.state.selection.main.anchor, text.length) },
-  });
-}
-
 export function JsonMergeEditor({
   left,
   right,
   onLeftChange,
   onRightChange,
+  onWholePaste: onPaste,
   leftLabel,
   rightLabel,
   leftPlaceholder,
@@ -126,10 +109,10 @@ export function JsonMergeEditor({
   /* The listeners are installed once and live as long as the editor, so they
      read their callbacks through refs rather than closing over the first
      render's versions. */
-  const onLeft = useRef(onLeftChange);
-  const onRight = useRef(onRightChange);
-  onLeft.current = onLeftChange;
-  onRight.current = onRightChange;
+  const latest = useRef({ onLeftChange, onRightChange, onPaste });
+  latest.current = { onLeftChange, onRightChange, onPaste };
+  const syncLeft = useRef(new DocSync()).current;
+  const syncRight = useRef(new DocSync()).current;
 
   /* Read at render time by the seam controls, which the merge view builds
      itself and so cannot close over a prop. */
@@ -234,12 +217,11 @@ export function JsonMergeEditor({
           editorHighlighting,
           mergeTheme,
           lintGutter(),
-          lintLeft.current.of(linter(() => [], { delay: 0 })),
+          lintLeft.current.of(replayMarkers([])),
           placeholder(leftPlaceholder),
           EditorView.contentAttributes.of({ 'aria-label': leftLabel }),
-          EditorView.updateListener.of((update) => {
-            if (update.docChanged) onLeft.current(update.state.doc.toString());
-          }),
+          onEdit(syncLeft, (text) => latest.current.onLeftChange(text)),
+          onWholePaste((text) => latest.current.onPaste('left', text)),
         ],
       },
       b: {
@@ -253,12 +235,11 @@ export function JsonMergeEditor({
           editorHighlighting,
           mergeTheme,
           lintGutter(),
-          lintRight.current.of(linter(() => [], { delay: 0 })),
+          lintRight.current.of(replayMarkers([])),
           placeholder(rightPlaceholder),
           EditorView.contentAttributes.of({ 'aria-label': rightLabel }),
-          EditorView.updateListener.of((update) => {
-            if (update.docChanged) onRight.current(update.state.doc.toString());
-          }),
+          onEdit(syncRight, (text) => latest.current.onRightChange(text)),
+          onWholePaste((text) => latest.current.onPaste('right', text)),
         ],
       },
     });
@@ -273,20 +254,18 @@ export function JsonMergeEditor({
   }, []);
 
   useEffect(() => {
-    if (merge.current) syncDoc(merge.current.a, left);
-  }, [left]);
+    if (merge.current) syncLeft.receive(merge.current.a, left);
+  }, [left, syncLeft]);
 
   useEffect(() => {
-    if (merge.current) syncDoc(merge.current.b, right);
-  }, [right]);
+    if (merge.current) syncRight.receive(merge.current.b, right);
+  }, [right, syncRight]);
 
   useEffect(() => {
     const view = merge.current;
     if (!view) return;
     view.a.dispatch({
-      effects: lintLeft.current.reconfigure(
-        linter(() => toDiagnostics(leftMarkers), { delay: 0 }),
-      ),
+      effects: lintLeft.current.reconfigure(replayMarkers(leftMarkers)),
     });
   }, [leftMarkers]);
 
@@ -294,9 +273,7 @@ export function JsonMergeEditor({
     const view = merge.current;
     if (!view) return;
     view.b.dispatch({
-      effects: lintRight.current.reconfigure(
-        linter(() => toDiagnostics(rightMarkers), { delay: 0 }),
-      ),
+      effects: lintRight.current.reconfigure(replayMarkers(rightMarkers)),
     });
   }, [rightMarkers]);
 
@@ -322,6 +299,7 @@ export function JsonMergeEditor({
         });
       },
       focus: () => merge.current?.a.focus(),
+      view: (side) => (side === 'left' ? merge.current?.a : merge.current?.b),
     }),
     [],
   );

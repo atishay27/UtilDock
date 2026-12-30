@@ -39,7 +39,7 @@ export const toolsFr: ToolCopyOverrides = {
       },
       {
         q: 'Pourquoi voudrais-je trier les clés ?',
-        a: 'Deux documents qui décrivent la même chose mais listent leurs clés dans un ordre différent produisent un diff textuel bruyant. Trier les clés alphabétiquement les rend identiques octet pour octet là où ils concordent, si bien que seuls les vrais changements apparaissent dans le contrôle de version.',
+        a: 'Deux documents qui décrivent la même chose mais listent leurs clés dans un ordre différent produisent un diff textuel bruyant. Triées alphabétiquement, elles sont dans le même ordre des deux côtés, si bien que les clés déplacées ne masquent plus les vrais changements dans le contrôle de version.',
       },
       {
         q: 'Gère-t-il de très gros fichiers ?',

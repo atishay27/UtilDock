@@ -33,7 +33,8 @@ export interface Fix {
 
 export type RepairResult =
   | { ok: true; output: string; fixes: Fix[] }
-  | { ok: false; line: number; column: number };
+  /** `tooDeep` when it was the size of the document that stopped the repair. */
+  | { ok: false; line: number; column: number; tooDeep?: boolean };
 
 interface Token {
   type: 'punct' | 'string' | 'word';

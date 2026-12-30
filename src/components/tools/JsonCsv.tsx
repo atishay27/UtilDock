@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactCodeMirrorRef } from '@uiw/react-codemirror';
 
 import { JsonEditor, type Marker } from '../JsonEditor';
 import { Share } from '../Share';
+import { TidyControl } from '../Tidy';
 import { Button, CopyButton, Empty, FileButton, Panel, Select, Status, Toggle, Segmented } from '../ui';
 import { downloadText, useDebounced, useFileDrop, usePersistentState } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
-import { looseNotice } from '../../lib/json/notice';
+import { useTidy } from '../../lib/useTidy';
+import { errorText, looseNotice } from '../../lib/json/notice';
 import { detectDelimiter } from '../../lib/json/csvRead';
 import type { CsvNotes, CsvOptions, CsvResult, Delimiter } from '../../lib/json/csv';
 import { SAMPLE_CSV, SAMPLE_ROWS } from '../../lib/json/samples';
@@ -83,6 +86,7 @@ export default function JsonCsv({ lang, strings }: { lang: string; strings: Isla
     'utildock:json-csv:options',
     DEFAULTS,
   );
+  const [autoTidy, setAutoTidy] = usePersistentState('utildock:json-csv:autotidy', true);
   const options = useMemo(() => readOptions(stored), [stored]);
   const set = (change: Partial<Stored>) => setStored({ ...options, ...change });
   const toCsv = options.direction === 'to-csv';
@@ -111,6 +115,17 @@ export default function JsonCsv({ lang, strings }: { lang: string; strings: Isla
   const [latest, setLatest] = useState<{ job: typeof job; result: CsvResult } | null>(null);
 
   const run = useJsonWorker();
+  const editor = useRef<ReactCodeMirrorRef>(null);
+  /* For JSON only. CSV text goes through `replace` and `change`, which never tidy. */
+  const tidy = useTidy({
+    text: input,
+    setText: setInput,
+    view: () => editor.current?.view,
+    run,
+    lane: 'input',
+    auto: autoTidy,
+    options: { indent: '2' },
+  });
 
   useEffect(() => {
     if (!debounced.input.trim()) {
@@ -124,9 +139,14 @@ export default function JsonCsv({ lang, strings }: { lang: string; strings: Isla
 
   /* A file's name says which way it goes; pasted text does not. */
   const receive = (text: string, filename: string) => {
-    setInput(text);
-    if (/\.(csv|tsv)$/i.test(filename)) set({ direction: 'to-json' });
-    else if (/\.jsonc?$/i.test(filename)) set({ direction: 'to-csv' });
+    const direction = /\.(csv|tsv)$/i.test(filename)
+      ? 'to-json'
+      : /\.jsonc?$/i.test(filename)
+        ? 'to-csv'
+        : options.direction;
+    if (direction === 'to-csv') tidy.load(text);
+    else tidy.replace(text);
+    if (direction !== options.direction) set({ direction });
   };
   const { isOver, dropHandlers } = useFileDrop(receive);
 
@@ -145,11 +165,7 @@ export default function JsonCsv({ lang, strings }: { lang: string; strings: Isla
   const failureText = !failure
     ? ''
     : failure.fault === 'syntax'
-      ? fill(c.errorAt, {
-          line: failure.error.line,
-          column: failure.error.column,
-          message: failure.error.message,
-        })
+      ? errorText(c, failure.error)
       : failure.fault === 'unclosed'
         ? fill(s.unclosed, { line: failure.line, column: failure.column })
         : s.tooLarge;
@@ -166,6 +182,7 @@ export default function JsonCsv({ lang, strings }: { lang: string; strings: Isla
   const notice = looseNotice(lang, c, done?.extras);
   const verdict = (() => {
     if (isEmpty) return { tone: 'idle' as const, text: toCsv ? strings.formatter.idle : s.idle };
+    if (toCsv && tidy.error) return { tone: 'error' as const, text: errorText(c, tidy.error) };
     if (!settled) return { tone: 'idle' as const, text: strings.validator.checking };
     if (failure) return { tone: 'error' as const, text: failureText };
     if (notice) return { tone: 'warn' as const, text: notice };
@@ -188,7 +205,7 @@ export default function JsonCsv({ lang, strings }: { lang: string; strings: Isla
   /* The result becomes the input, to be converted back. */
   const takeResult = () => {
     crossed.current = { original: input, became: output, from: options };
-    setInput(output);
+    tidy.replace(output);
     /* The delimiter just written is known. Name it when a fresh guess would get
        it wrong. */
     set(
@@ -217,10 +234,11 @@ export default function JsonCsv({ lang, strings }: { lang: string; strings: Isla
   const turn = (direction: CsvOptions['direction']) => {
     setPending(null);
     if (direction === options.direction) return;
+    tidy.forget();
     const back = crossed.current;
     if (back && back.became === input && back.from.direction === direction) {
       crossed.current = null;
-      setInput(back.original);
+      tidy.replace(back.original);
       set({ direction, readDelimiter: back.from.readDelimiter, written: back.from.written });
     } else if (isEmpty || (!toCsv && looksJson(input))) set({ direction });
     else if (!settled) setPending({ direction, input });
@@ -322,6 +340,7 @@ export default function JsonCsv({ lang, strings }: { lang: string; strings: Isla
           highlighted={isOver}
           dropHandlers={dropHandlers}
           dropLabel={c.dropHere}
+          strikeKey={tidy.landed}
           className="min-h-[300px] lg:gap-y-0"
           actions={
             <>
@@ -331,7 +350,7 @@ export default function JsonCsv({ lang, strings }: { lang: string; strings: Isla
                    remembered about a swap. */
                 current={{ a: input, b: isEmpty ? undefined : JSON.stringify(job.options) }}
                 onLoad={(d) => {
-                  setInput(d.a);
+                  tidy.replace(d.a);
                   if (d.b) setStored({ ...parseOptions(d.b), written: undefined });
                 }}
                 ready={inputReady && optionsReady}
@@ -340,12 +359,12 @@ export default function JsonCsv({ lang, strings }: { lang: string; strings: Isla
               <FileButton onText={receive} label={c.load} title={c.loadTitle} accept={ACCEPT} />
               <Button
                 icon="sparkle"
-                onClick={() => setInput(toCsv ? SAMPLE_ROWS : SAMPLE_CSV)}
+                onClick={() => tidy.change(toCsv ? SAMPLE_ROWS : SAMPLE_CSV)}
                 title={c.sampleTitle}
               >
                 {c.sample}
               </Button>
-              <Button icon="trash" variant="danger" onClick={() => setInput('')} disabled={!input}>
+              <Button icon="trash" variant="danger" onClick={() => tidy.replace('')} disabled={!input}>
                 {c.clear}
               </Button>
             </>
@@ -354,6 +373,9 @@ export default function JsonCsv({ lang, strings }: { lang: string; strings: Isla
             <>
               <span>{formatBytes(new Blob([input]).size)}</span>
               <Status tone={verdict.tone}>{verdict.text}</Status>
+              {toCsv && (
+                <TidyControl tidy={tidy} auto={autoTidy} onAuto={setAutoTidy} strings={strings} />
+              )}
             </>
           }
         >
@@ -362,7 +384,9 @@ export default function JsonCsv({ lang, strings }: { lang: string; strings: Isla
             language={toCsv ? 'json' : 'plain'}
             label={toCsv ? strings.formatter.inputLabel : s.inputLabel}
             value={input}
-            onChange={setInput}
+            onChange={tidy.change}
+            onWholePaste={toCsv ? tidy.pasted : undefined}
+            editorRef={editor}
             markers={markers}
             placeholder={toCsv ? strings.formatter.placeholder : s.placeholder}
           />

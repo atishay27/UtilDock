@@ -40,7 +40,7 @@ export const toolsDe: ToolCopyOverrides = {
       },
       {
         q: 'Wozu sollte ich die Schlüssel sortieren?',
-        a: 'Zwei Dokumente, die dasselbe beschreiben, ihre Schlüssel aber in unterschiedlicher Reihenfolge auflisten, erzeugen einen verrauschten Text-Diff. Schlüssel alphabetisch zu sortieren macht sie dort byte-identisch, wo sie übereinstimmen, sodass in der Versionsverwaltung nur echte Änderungen erscheinen.',
+        a: 'Zwei Dokumente, die dasselbe beschreiben, ihre Schlüssel aber in unterschiedlicher Reihenfolge auflisten, erzeugen einen verrauschten Text-Diff. Alphabetisch sortiert stehen die Schlüssel in beiden in derselben Reihenfolge, sodass verschobene Schlüssel in der Versionsverwaltung nicht mehr die echten Änderungen verdecken.',
       },
       {
         q: 'Kommt er mit sehr großen Dateien zurecht?',

@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactCodeMirrorRef } from '@uiw/react-codemirror';
 
 import { JsonEditor, type Marker } from '../JsonEditor';
 import { Share } from '../Share';
+import { TidyControl } from '../Tidy';
 import { Button, CopyButton, FileButton, Panel, Select, Status, Toggle } from '../ui';
 import { useDebounced, useFileDrop, usePersistentState, downloadText } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
+import { useTidy } from '../../lib/useTidy';
 import { editorOffsets, formatBytes, positionToOffset, type JsonError, type Extras, type JsonStats } from '../../lib/json/types';
-import { looseNotice } from '../../lib/json/notice';
+import { errorText, looseNotice } from '../../lib/json/notice';
 import type { IndentStyle } from '../../lib/json/format';
 import { SAMPLE_DOCUMENT } from '../../lib/json/samples';
 import { fill, plural } from '../../lib/i18n/format';
@@ -39,6 +42,7 @@ export default function JsonFormatter({
     'utildock:json-formatter:nulls',
     false,
   );
+  const [autoTidy, setAutoTidy] = usePersistentState('utildock:json-formatter:autotidy', true);
   const [mode, setMode] = useState<Mode>('pretty');
 
   const [output, setOutput] = useState('');
@@ -47,8 +51,19 @@ export default function JsonFormatter({
   const [nullsRemoved, setNullsRemoved] = useState(0);
 
   const [extras, setExtras] = useState<Extras | null>(null);
+  const [repeats, setRepeats] = useState(0);
 
   const run = useJsonWorker();
+  const editor = useRef<ReactCodeMirrorRef>(null);
+  const tidy = useTidy({
+    text: input,
+    setText: setInput,
+    view: () => editor.current?.view,
+    run,
+    lane: 'input',
+    auto: autoTidy,
+    options: { indent },
+  });
   const debouncedInput = useDebounced(input, 180);
 
   useEffect(() => {
@@ -58,6 +73,7 @@ export default function JsonFormatter({
       setStats(null);
       setNullsRemoved(0);
       setExtras(null);
+      setRepeats(0);
       return;
     }
 
@@ -72,27 +88,38 @@ export default function JsonFormatter({
         setStats(response.stats);
         setNullsRemoved(response.nullsRemoved);
         setExtras(response.extras);
+        setRepeats(response.repeats);
         setError(null);
       } else {
         setOutput('');
         setStats(null);
         setNullsRemoved(0);
         setExtras(null);
+        setRepeats(0);
         setError(response.error);
       }
     });
   }, [debouncedInput, indent, sortKeys, removeNulls, mode, run]);
 
   const markers: Marker[] = useMemo(() => {
-    if (!error) return [];
+    if (!error || error.fault) return [];
     const from = editorOffsets(input)(error.offset ?? positionToOffset(input, error.line, error.column));
     return [{ from: Math.max(0, from - 1), to: from + 1, message: error.message }];
   }, [error, input]);
 
-  const { isOver, dropHandlers } = useFileDrop((text) => setInput(text));
+  const { isOver, dropHandlers } = useFileDrop(tidy.load);
 
   const isEmpty = !input.trim();
   const notice = looseNotice(lang, c, extras);
+  const problem = tidy.error ?? error;
+
+  /* Against what was pasted. Tidy is this page's doing, and would otherwise
+     count as a saving. */
+  const change = useMemo(() => {
+    if (!output || !input) return null;
+    const before = new Blob([tidy.original ?? input]).size;
+    return Math.round(((new Blob([output]).size - before) / before) * 100);
+  }, [output, input, tidy.original]);
 
   return (
     <div className="grid gap-4 lg:h-[calc(100vh-19rem)] lg:min-h-[440px] lg:grid-cols-2 lg:grid-rows-[auto_minmax(0,1fr)_auto]">
@@ -102,15 +129,16 @@ export default function JsonFormatter({
         highlighted={isOver}
         dropHandlers={dropHandlers}
         dropLabel={c.dropHere}
+        strikeKey={tidy.landed}
         className="min-h-[300px]"
         actions={
           <>
-            <Share current={{ a: input }} onLoad={(d) => setInput(d.a)} ready={ready} strings={strings} />
-            <FileButton onText={(text) => setInput(text)} label={c.load} title={c.loadTitle} />
-            <Button icon="sparkle" onClick={() => setInput(SAMPLE_DOCUMENT)} title={c.sampleTitle}>
+            <Share current={{ a: input }} onLoad={(d) => tidy.replace(d.a)} ready={ready} strings={strings} />
+            <FileButton onText={tidy.load} label={c.load} title={c.loadTitle} />
+            <Button icon="sparkle" onClick={() => tidy.change(SAMPLE_DOCUMENT)} title={c.sampleTitle}>
               {c.sample}
             </Button>
-            <Button icon="trash" variant="danger" onClick={() => setInput('')} disabled={isEmpty}>
+            <Button icon="trash" variant="danger" onClick={() => tidy.replace('')} disabled={isEmpty}>
               {c.clear}
             </Button>
           </>
@@ -118,26 +146,26 @@ export default function JsonFormatter({
         footer={
           <>
             <span>{formatBytes(new Blob([input]).size)}</span>
-            {error ? (
-              <Status tone="error">
-                {fill(c.errorAt, {
-                  line: error.line,
-                  column: error.column,
-                  message: error.message,
-                })}
-              </Status>
+            {problem ? (
+              <Status tone="error">{errorText(c, problem)}</Status>
             ) : isEmpty ? (
               <Status tone="idle">{s.idle}</Status>
             ) : (
               <Status tone={notice ? 'warn' : 'ok'}>{notice ?? c.validJson}</Status>
             )}
+            {repeats > 0 && !problem && !isEmpty && (
+              <Status tone="warn">{plural(lang, c.repeats, repeats)}</Status>
+            )}
+            <TidyControl tidy={tidy} auto={autoTidy} onAuto={setAutoTidy} strings={strings} />
           </>
         }
       >
         <JsonEditor
           label={s.inputLabel}
           value={input}
-          onChange={setInput}
+          onChange={tidy.change}
+          onWholePaste={tidy.pasted}
+          editorRef={editor}
           markers={markers}
           placeholder={s.placeholder}
         />
@@ -208,16 +236,11 @@ export default function JsonFormatter({
             {mode === 'minified' && !!extras?.comments && (
               <span className="text-warn">{plural(lang, c.commentsRemoved, extras.comments)}</span>
             )}
-            {output && input && (
+            {change !== null && (
               <span className="text-faint">
-                {(() => {
-                  const before = new Blob([input]).size;
-                  const after = new Blob([output]).size;
-                  const delta = Math.round(((after - before) / before) * 100);
-                  return delta === 0
-                    ? s.sameSize
-                    : fill(s.sizeDelta, { delta: `${delta > 0 ? '+' : ''}${delta}` });
-                })()}
+                {change === 0
+                  ? s.sameSize
+                  : fill(s.sizeDelta, { delta: `${change > 0 ? '+' : ''}${change}` })}
               </span>
             )}
             <span className="ml-auto flex items-center gap-1.5">

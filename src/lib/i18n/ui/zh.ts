@@ -231,7 +231,7 @@ export const zh: UIStrings = {
   toolAbout: {
     'json-formatter': [
       '把文档粘贴或拖放到输入面板，格式化结果会随着你的输入即时出现。可以选择 2 个、3 个或 4 个空格，也可以选择制表符——用你项目里采用的那种。切换到**压缩**可以去掉每一个空白字节，把 JSON 放进环境变量或 URL 之前正需要这样。',
-      '**键排序**会把每个对象的键按字母顺序重写。两份仅在键顺序上不同的文档会变得逐字节一致，从而在版本控制中干净地比对。',
+      '**键排序**会把每个对象的键按字母顺序重写。两份仅在键顺序上不同的文档会让键处在相同的位置，从而在版本控制中干净地比对。',
       '解析在 Web Worker 中运行，因此即便是几兆字节的文档，也能在你输入时完成格式化而不会让页面失去响应。',
     ],
     'json-viewer': [
@@ -319,7 +319,7 @@ export const zh: UIStrings = {
       stats: '对象 {objects} · 数组 {arrays} · 键 {keys} · 深度 {depth}',
       removeNulls: '去掉 null',
       removeNullsTitle:
-        '删除所有取值为 null 的对象属性。数组里的 null 保持原样——删掉一个会让后面的所有下标整体前移。',
+        '删除所有取值为 null 的对象属性。数组里的 null 保持原样——删掉一个会让后面的所有下标整体前移。重复的键中的 null 也会保留。',
       nullsRemoved: p({ other: '去掉了 {count} 个 null' }),
       notStrict: '不是严格的 JSON：{found}',
       comments: p({ other: '{count} 条注释' }),
@@ -327,6 +327,18 @@ export const zh: UIStrings = {
       commentsRemoved: p({ other: '已移除 {count} 条注释' }),
       trailingCommasRemoved: p({ other: '已移除 {count} 个尾随逗号' }),
       showMore: '再显示 {count} 处（剩余 {total} 处）',
+      tidy: '整理',
+      undoTidy: '撤销整理',
+      alreadyTidy: '已经很整齐',
+      tidyTitle: '重新缩进这份文档，只改变空白。',
+      undoTidyTitle: '把文本恢复成原来的样子，一字不差',
+      tidyOnPaste: '粘贴时整理',
+      tidyOnPasteTitle: '整份文档被粘贴、拖入或载入时重新缩进。手动输入的内容不会被改动。',
+      tidied: '已整理',
+      tidyRestored: '已恢复原文',
+      notTidied: '未整理。{reason}',
+      tooDeep: '嵌套过深或体积过大，无法在此读取',
+      repeats: p({ other: '{count} 个重复的键 · 大多数程序只使用最后一个' }),
     },
 
     formatter: {
@@ -466,6 +478,8 @@ export const zh: UIStrings = {
         number: '已改写数字：{detail}',
         extraComma: '已删除多余的逗号',
       },
+      tidiedLines: '行号对应整理后的文本。',
+      inexact: p({ other: '有 {count} 个数字无法在 JavaScript 中精确表示，针对其数值的规则可能判断有误。' }),
     },
 
     fix: {
@@ -479,6 +493,8 @@ export const zh: UIStrings = {
       nothingElse: '没有需要修复的语法错误。',
       emptyBody: '每一处修复都会连同行号列在这里，凡是靠推测得出的都会标明。',
       file: 'fixed.json',
+      tidyTitle: '重新缩进结果。你的选择会被保存。排版上的变化不会列入改动。',
+      undoTidyTitle: '按原来的排版显示结果。你的选择会被保存。排版上的变化不会列入改动。',
     },
 
     csv: {
@@ -622,11 +638,9 @@ export const zh: UIStrings = {
       secondPlaceholder: '{\n  "粘贴": "第二份文档"\n}',
       swap: '交换',
       swapTitle: '交换左右两侧',
-      tidy: '整理',
-      tidyTitle: '用旁边的设置重新缩进两份文档',
-      tidyOne: '整理这份文档',
-      autoTidy: '粘贴时整理',
-      autoTidyTitle: '文档一经粘贴、拖入或载入，就重新缩进并移除注释。手动输入的内容不会被改动。',
+      tidyTitle: '用旁边的设置重新缩进两份文档，并移除其中的注释和尾随逗号',
+      tidySideTitle: '用上方的设置重新缩进这一侧。注释和尾随逗号会被移除；如果开启了去掉 null，null 也会被移除。',
+      autoTidyTitle: '整份文档被粘贴、拖入或载入时，用上方的设置重新缩进，并移除其中的注释和尾随逗号。手动输入的内容不会被改动。',
       foldSame: '折叠相同',
       foldSameTitle: '把连续相同的多行折叠成一行',
       showAll: '全部展开',
@@ -640,15 +654,15 @@ export const zh: UIStrings = {
       applyRightTitle: '把这一块复制到 JSON 2',
       applyLeft: '复制到 JSON 1',
       applyLeftTitle: '把这一块复制到 JSON 1',
-      truncated: '比较已截断——文档非常大',
       onlyFirst: '仅在 JSON 1 中',
       onlySecond: '仅在 JSON 2 中',
       idle: '在两侧各粘贴一份文档——或者按下**示例**，用一对在几个有意思的地方存在差异的文档试试看。两侧都可以直接编辑，中间的箭头可以把一整块往任意一边复制。',
       identicalBody:
         '两份文档是等价的。每个值都一致，键的顺序、缩进和空白的差异会被忽略，因为它们都不改变这份 JSON 的含义。',
-      formattingOnly: '数据相同，只是写法不同：所有值都一致，标出的只是格式、注释或键顺序。将两侧对齐即可消除。',
+      formattingOnly: '数据相同，只是写法不同：所有值都一致，标出的只是格式、注释、键顺序或数字的写法。将两侧对齐即可消除。',
+      spellingOnly: '所有值都一致。仍被标出的只是写法不同，例如 1.50 和 1.5。',
       alignSides: '对齐',
-      alignSidesTitle: '对两份文档的键排序、移除注释并重新缩进，只保留真正的差异',
+      alignSidesTitle: '对两份文档的键排序，移除注释和尾随逗号，并重新缩进',
       tallyTitle: '无论格式如何，数据本身的{kind}',
       kinds: {
         added: '新增',

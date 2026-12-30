@@ -1,10 +1,7 @@
 import jsonMap from 'json-source-map';
 
 import { analyse } from './comments';
-import { offsetToPosition, positionToOffset, type Extras, type JsonError, type JsonStats } from './types';
-
-export type { JsonError, JsonStats } from './types';
-export { offsetToPosition, positionToOffset, formatBytes } from './types';
+import { offsetToPosition, positionToOffset, type Extras, type JsonError } from './types';
 
 /**
  * JSON parsing with error locations good enough to point at in an editor.
@@ -61,9 +58,40 @@ function locateWithFallbackParser(text: string): JsonError | null {
   }
 }
 
+/**
+ * Deeper than any real document, and what every tool here can still work on.
+ * Indenting costs the square of the depth: at this one, 32 MB of spaces.
+ */
+export const MAX_DEPTH = 4_000;
+
+/** Where the nesting passes `MAX_DEPTH`, or -1. */
+function tooDeepAt(text: string): number {
+  let depth = 0;
+  for (let at = 0; at < text.length; at++) {
+    const code = text.charCodeAt(at);
+    if (code === 34 /* " */) {
+      for (at++; at < text.length && text.charCodeAt(at) !== 34; at++) {
+        if (text.charCodeAt(at) === 92) at++;
+      }
+    } else if (code === 91 || code === 123) {
+      if (++depth > MAX_DEPTH) return at;
+    } else if (code === 93 || code === 125) depth--;
+  }
+  return -1;
+}
+
+export const tooDeep = (text = '', offset = 0): JsonError => ({
+  message: 'Too large or too deeply nested',
+  fault: 'too-deep',
+  offset,
+  ...offsetToPosition(text, offset),
+});
+
 /** Accepts comments and trailing commas, and says how many it found. */
 export function parseJson<T = unknown>(source: string): ParseResult<T> {
   const { clean: text, comments, trailingCommas } = analyse(source);
+  const deep = tooDeepAt(text);
+  if (deep >= 0) return { ok: false, error: tooDeep(text, deep) };
   const extras = { comments: comments.length, trailingCommas: trailingCommas.length };
   try {
     return { ok: true, value: JSON.parse(text) as T, extras, clean: text };
@@ -82,31 +110,4 @@ export function parseJson<T = unknown>(source: string): ParseResult<T> {
 
     return { ok: false, error: { message, offset: null, line: 1, column: 1 } };
   }
-}
-
-/** Walk a parsed value once to collect the counts shown in tool status bars. */
-export function collectStats(value: unknown): JsonStats {
-  const stats: JsonStats = { keys: 0, values: 0, arrays: 0, objects: 0, depth: 0 };
-
-  const walk = (node: unknown, depth: number): void => {
-    if (depth > stats.depth) stats.depth = depth;
-
-    if (Array.isArray(node)) {
-      stats.arrays++;
-      for (const item of node) walk(item, depth + 1);
-      return;
-    }
-    if (node !== null && typeof node === 'object') {
-      stats.objects++;
-      for (const [, child] of Object.entries(node)) {
-        stats.keys++;
-        walk(child, depth + 1);
-      }
-      return;
-    }
-    stats.values++;
-  };
-
-  walk(value, 1);
-  return stats;
 }

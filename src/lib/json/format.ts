@@ -1,85 +1,179 @@
+/**
+ * Writes a document out again: indented or minified, keys sorted, nulls dropped,
+ * comments kept or removed.
+ *
+ * It copies ranges of the source text and never writes a parsed value, so every
+ * number, string and key keeps its spelling. A comment belongs to the field or
+ * item it sits above or beside: it moves with it when keys are sorted and goes
+ * with it when a null is dropped.
+ */
+
+import {
+  childrenOf,
+  isContainer,
+  keyOf,
+  NULL,
+  OBJECT,
+  rawOf,
+  readDocument,
+  repeatedIn,
+  type Comment,
+  type JsonDocument,
+} from './document';
+import { toLineFeeds } from './types';
+
 export type IndentStyle = '2' | '3' | '4' | 'tab';
 
-export interface FormatOptions {
-  indent: IndentStyle;
+export interface WriteOptions {
+  /** Null writes everything on one line. */
+  indent: IndentStyle | null;
   /** Sort object keys alphabetically — makes diffs of generated JSON stable. */
-  sortKeys: boolean;
+  sortKeys?: boolean;
+  /**
+   * Drop every object field whose value is `null`.
+   *
+   * Nulls sitting in an array are left where they are: removing one shifts every
+   * index after it. A repeated key is left alone too: in `{"a":2,"a":null}` the
+   * null hides the 2, and dropping it would bring the 2 back.
+   *
+   * Objects and arrays left empty by this are also kept — collapsing them is a
+   * different rule, and guessing at it would be a second unannounced edit.
+   */
+  removeNulls?: boolean;
+  /** `strict` keeps neither, `comments` keeps comments, `all` trailing commas as well. */
+  keep: 'strict' | 'comments' | 'all';
 }
 
-export function indentFor(style: IndentStyle): string | number {
-  return style === 'tab' ? '\t' : Number(style);
+export interface Written {
+  output: string;
+  doc: JsonDocument;
+  /** The fields `removeNulls` left out. */
+  dropped: Set<number>;
 }
 
-/** Recursively rebuild objects with their keys in alphabetical order. */
-export function sortObjectKeys<T>(value: T): T {
-  if (Array.isArray(value)) return value.map(sortObjectKeys) as T;
-  if (value !== null && typeof value === 'object') {
-    const sorted: Record<string, unknown> = {};
-    for (const key of Object.keys(value as Record<string, unknown>).sort()) {
-      sorted[key] = sortObjectKeys((value as Record<string, unknown>)[key]);
+/** The text must already have passed `parseJson`. */
+export function writeDocument(source: string, options: WriteOptions): Written {
+  const { doc, loose } = readDocument(toLineFeeds(source));
+  const { sortKeys, removeNulls } = options;
+  const flat = options.indent === null;
+  const unit = flat ? '' : options.indent === 'tab' ? '\t' : ' '.repeat(Number(options.indent));
+  const comments = !flat && options.keep !== 'strict';
+  const commas = !flat && options.keep === 'all';
+  const colon = flat ? ':' : ': ';
+  const dropped = new Set<number>();
+
+  /** What to write inside a container, and in which order. */
+  const membersOf = (node: number): number[] => {
+    let members = childrenOf(doc, node);
+    if (doc.kind[node] !== OBJECT) return members;
+    if (removeNulls && members.some((field) => doc.kind[field] === NULL)) {
+      const repeated = repeatedIn(doc, members);
+      members = members.filter((field) => {
+        if (doc.kind[field] !== NULL || repeated.has(keyOf(doc, field))) return true;
+        dropped.add(field);
+        return false;
+      });
     }
-    return sorted as T;
-  }
-  return value;
-}
-
-/**
- * Drop every object property whose value is `null`.
- *
- * "Field" means object property, and only that. Nulls sitting in an array are
- * left where they are: removing one shifts every index after it, so a document
- * that used `data[3]` to mean something would quietly start meaning something
- * else. A tool that silently renumbers your data is worse than one that leaves
- * a null alone.
- *
- * Empty objects and arrays left behind by the strip are also kept — collapsing
- * them is a different rule, and guessing at it would be a second unannounced
- * edit to the document.
- */
-export function stripNulls<T>(value: T): { value: T; removed: number } {
-  let removed = 0;
-
-  const walk = (node: unknown): unknown => {
-    if (Array.isArray(node)) return node.map(walk);
-    if (node !== null && typeof node === 'object') {
-      const kept: Record<string, unknown> = {};
-      for (const [key, child] of Object.entries(node as Record<string, unknown>)) {
-        if (child === null) {
-          removed++;
-          continue;
-        }
-        kept[key] = walk(child);
-      }
-      return kept;
+    if (sortKeys && members.length > 1) {
+      members = members
+        .map((field) => ({ field, key: keyOf(doc, field) }))
+        .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+        .map(({ field }) => field);
     }
-    return node;
+    return members;
   };
 
-  return { value: walk(value) as T, removed };
-}
+  const pads = [''];
+  const padAt = (depth: number) => {
+    while (pads.length <= depth) pads.push(pads[pads.length - 1]! + unit);
+    return pads[depth]!;
+  };
 
-export function formatJson(value: unknown, options: FormatOptions): string {
-  const prepared = options.sortKeys ? sortObjectKeys(value) : value;
-  return JSON.stringify(prepared, null, indentFor(options.indent));
-}
+  /** Re-indent the continuation lines of a `*`-ruled block comment. */
+  const comment = ({ text }: Comment, pad: string) =>
+    text.replace(/\n[ \t]*(?=\*)/g, `\n${pad} `);
 
-export function minifyJson(value: unknown, sortKeys = false): string {
-  return JSON.stringify(sortKeys ? sortObjectKeys(value) : value);
-}
+  /** Same-line comments; nothing may follow a `//` on its line. */
+  const beside = (found: Comment[] | undefined, pad: string) => {
+    let out = '';
+    let ended = false;
+    for (const item of found ?? []) {
+      out += `${ended ? `\n${pad}` : ' '}${comment(item, pad)}`;
+      ended = item.line;
+    }
+    return out;
+  };
+  /** The same between a key and its value, where something always follows. */
+  const between = (found: Comment[] | undefined, pad: string, space: string) =>
+    found ? beside(found, pad) + (found[found.length - 1]!.line ? `\n${pad}` : space) : space;
 
-/** Wrap a document as a JSON string literal — handy for embedding in configs. */
-export function escapeToStringLiteral(text: string): string {
-  return JSON.stringify(text);
-}
+  const parts: string[] = [];
+  /** The containers being written, outermost first. */
+  const stack: { node: number; members: number[]; at: number }[] = [];
 
-/** Inverse of the above: turn a quoted/escaped literal back into raw text. */
-export function unescapeFromStringLiteral(text: string): string {
-  const trimmed = text.trim();
-  if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
-    const parsed: unknown = JSON.parse(trimmed);
-    if (typeof parsed === 'string') return parsed;
+  /** Writes a value, or as much of it as comes before its first member. */
+  const begin = (node: number) => {
+    if (!isContainer(doc, node)) {
+      parts.push(rawOf(doc, node));
+      return;
+    }
+    const members = membersOf(node);
+    const [open, close] = doc.kind[node] === OBJECT ? ['{', '}'] : ['[', ']'];
+    const opening = comments ? loose.opening.get(node) : undefined;
+    if (!members.length && !opening && !(comments && loose.dangling.has(node))) {
+      parts.push(open + close);
+      return;
+    }
+    parts.push(open);
+    if (opening) parts.push(beside(opening, padAt(stack.length + 1)));
+    stack.push({ node, members, at: 0 });
+  };
+
+  if (comments) for (const item of loose.head) parts.push(`${comment(item, '')}\n`);
+  begin(0);
+
+  while (stack.length) {
+    const top = stack[stack.length - 1]!;
+    const { node, members } = top;
+    const depth = stack.length;
+    const pad = padAt(depth);
+
+    if (top.at > 0) {
+      // The member before this point is finished, whatever it held.
+      if (top.at < members.length || (commas && loose.trailingCommas.has(node))) parts.push(',');
+      if (comments) parts.push(beside(loose.after.get(members[top.at - 1]!), pad));
+    }
+
+    if (top.at === members.length) {
+      stack.pop();
+      if (!flat) {
+        if (comments) {
+          for (const item of loose.dangling.get(node) ?? []) parts.push(`\n${pad}${comment(item, pad)}`);
+        }
+        parts.push(`\n${padAt(depth - 1)}`);
+      }
+      parts.push(doc.kind[node] === OBJECT ? '}' : ']');
+      continue;
+    }
+
+    const member = members[top.at++]!;
+    if (!flat) parts.push('\n', pad);
+    if (comments) {
+      for (const item of loose.leading.get(member) ?? []) parts.push(`${comment(item, pad)}\n${pad}`);
+    }
+    if (doc.keyTo[member]) {
+      parts.push(doc.text.slice(doc.keyFrom[member], doc.keyTo[member]));
+      if (comments && (loose.afterKey.has(member) || loose.beforeValue.has(member))) {
+        const deeper = padAt(depth + 1);
+        parts.push(between(loose.afterKey.get(member), deeper, ''), ':');
+        parts.push(between(loose.beforeValue.get(member), deeper, ' '));
+      } else parts.push(colon);
+    }
+    begin(member);
   }
-  // Not a quoted literal — treat the whole thing as escaped content.
-  const parsed: unknown = JSON.parse(`"${trimmed.replace(/"/g, '\\"')}"`);
-  return typeof parsed === 'string' ? parsed : text;
+
+  if (comments) {
+    for (const item of loose.tail) parts.push(`${item.newlineBefore ? '\n' : ' '}${comment(item, '')}`);
+  }
+  return { output: parts.join(''), doc, dropped };
 }

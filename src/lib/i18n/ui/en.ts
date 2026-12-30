@@ -271,7 +271,7 @@ export const en = {
   toolAbout: {
     'json-formatter': [
       'Paste or drop a document into the input panel and the formatted result appears as you type. Choose two, three or four spaces, or tabs — whichever your project uses. Switch to **Minify** to strip every byte of whitespace, which is what you want before embedding JSON in an environment variable or a URL.',
-      '**Sort keys** rewrites every object with its keys in alphabetical order. Two documents that differ only in key order become byte-identical, which makes them diff cleanly in version control.',
+      '**Sort keys** rewrites every object with its keys in alphabetical order. Two documents that differ only in key order end up with their keys in the same places, which makes them diff cleanly in version control.',
       'Parsing runs in a Web Worker, so even multi-megabyte documents format without the page going unresponsive while you type.',
     ],
     'json-viewer': [
@@ -367,7 +367,7 @@ export const en = {
       stats: '{objects} objects · {arrays} arrays · {keys} keys · depth {depth}',
       removeNulls: 'Drop nulls',
       removeNullsTitle:
-        'Remove every object property whose value is null. Nulls inside arrays are left alone — removing one would shift every index after it.',
+        'Remove every object property whose value is null. Nulls inside arrays are left alone — removing one would shift every index after it. A repeated key keeps its nulls too.',
       nullsRemoved: p({ one: '{count} null dropped', other: '{count} nulls dropped' }),
       notStrict: 'Not strict JSON: {found}',
       comments: p({ one: '{count} comment', other: '{count} comments' }),
@@ -375,6 +375,18 @@ export const en = {
       commentsRemoved: p({ one: '{count} comment removed', other: '{count} comments removed' }),
       trailingCommasRemoved: p({ one: '{count} trailing comma removed', other: '{count} trailing commas removed' }),
       showMore: 'Show {count} more of {total}',
+      tidy: 'Tidy',
+      undoTidy: 'Undo tidy',
+      alreadyTidy: 'Already tidy',
+      tidyTitle: 'Re-indent this document. Only the spacing changes.',
+      undoTidyTitle: 'Put the text back exactly as it was',
+      tidyOnPaste: 'Tidy on paste',
+      tidyOnPasteTitle: 'Re-indent a whole document when it is pasted, dropped or loaded. Typing is never changed.',
+      tidied: 'Tidied',
+      tidyRestored: 'Original text restored',
+      notTidied: 'Not tidied. {reason}',
+      tooDeep: 'Nested too deeply, or too large, to read here',
+      repeats: p({ one: '{count} repeated key · most programs use only the last', other: '{count} repeated keys · most programs use only the last' }),
     },
 
     formatter: {
@@ -517,6 +529,8 @@ export const en = {
         number: 'Rewrote the number {detail}',
         extraComma: 'Removed an extra comma',
       },
+      tidiedLines: 'Line numbers refer to the tidied text.',
+      inexact: p({ one: '{count} number cannot be held exactly by JavaScript, so a rule about its value may give the wrong answer.', other: '{count} numbers cannot be held exactly by JavaScript, so rules about their value may give the wrong answer.' }),
     },
 
     fix: {
@@ -530,6 +544,8 @@ export const en = {
       nothingElse: 'No syntax errors to fix.',
       emptyBody: 'Every fix is listed here with its line number. Anything that had to be guessed is marked.',
       file: 'fixed.json',
+      tidyTitle: 'Re-indent the result. Your choice is saved. Layout changes are not in the list of changes.',
+      undoTidyTitle: 'Show the result in its original layout. Your choice is saved. Layout changes are not in the list of changes.',
     },
 
     csv: {
@@ -673,11 +689,9 @@ export const en = {
       secondPlaceholder: '{\n  "paste": "the second document"\n}',
       swap: 'Swap',
       swapTitle: 'Swap the two sides',
-      tidy: 'Tidy',
-      tidyTitle: 'Re-indent both documents using the settings beside this button',
-      tidyOne: 'Tidy this document',
-      autoTidy: 'Tidy on paste',
-      autoTidyTitle: 'Re-indent a document and remove its comments the moment it is pasted, dropped or loaded. Typing is never reformatted under you.',
+      tidyTitle: 'Re-indent both documents using the settings beside this button, and remove their comments and trailing commas',
+      tidySideTitle: 'Re-indent this side using the settings above. Comments and trailing commas are removed, and so are nulls if you chose to drop them.',
+      autoTidyTitle: 'When a whole document is pasted, dropped or loaded, re-indent it using the settings above and remove its comments and trailing commas. Typing is never changed.',
       foldSame: 'Fold same',
       foldSameTitle: 'Fold long runs of identical lines down to a single row',
       showAll: 'Show all',
@@ -691,15 +705,15 @@ export const en = {
       applyRightTitle: 'Copy this block into JSON 2',
       applyLeft: 'Copy into JSON 1',
       applyLeftTitle: 'Copy this block into JSON 1',
-      truncated: 'Comparison truncated — the documents are very large',
       onlyFirst: 'only in JSON 1',
       onlySecond: 'only in JSON 2',
       idle: 'Paste a document into each side — or press **Sample** to try it with a pair that differs in a few interesting ways. Both sides stay editable, and the arrows in the middle copy a block either way.',
       identicalBody:
         'The two documents are equivalent. Every value matches, and differences in key order, indentation and whitespace are ignored since none of them change what the JSON means.',
-      formattingOnly: 'Same data, written down differently — the values all match, so what you see marked is formatting, comments or key order. Line the two sides up to clear it.',
+      formattingOnly: 'Same data, written down differently — the values all match, so what you see marked is formatting, comments, key order or the spelling of a number. Line the two sides up to clear it.',
+      spellingOnly: 'The values all match. What is still marked is only spelled differently, like 1.50 and 1.5.',
       alignSides: 'Line them up',
-      alignSidesTitle: 'Sort the keys of both documents, remove comments and re-indent them, so the only marks left are real differences',
+      alignSidesTitle: 'Sort the keys of both documents, remove comments and trailing commas, and re-indent them',
       tallyTitle: '{kind} in the data itself, whatever the formatting says',
       kinds: {
         added: 'added',

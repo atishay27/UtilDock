@@ -243,7 +243,7 @@ export const ptbr: UIStrings = {
   toolAbout: {
     'json-formatter': [
       'Cole ou solte um documento no painel de entrada e o resultado formatado aparece enquanto você digita. Escolha dois, três ou quatro espaços, ou tabulações — o que seu projeto usar. Mude para **Minificar** para tirar cada byte de espaço em branco, que é o que você quer antes de embutir JSON em uma variável de ambiente ou em uma URL.',
-      '**Ordenar chaves** reescreve cada objeto com as chaves em ordem alfabética. Dois documentos que diferem apenas na ordem das chaves ficam idênticos byte a byte, o que faz com que se comparem de forma limpa no controle de versão.',
+      '**Ordenar chaves** reescreve cada objeto com as chaves em ordem alfabética. Dois documentos que diferem apenas na ordem das chaves ficam com as chaves nos mesmos lugares, o que faz com que se comparem de forma limpa no controle de versão.',
       'A análise roda em um Web Worker, então até documentos de vários megabytes são formatados sem a página deixar de responder enquanto você digita.',
     ],
     'json-viewer': [
@@ -331,7 +331,7 @@ export const ptbr: UIStrings = {
       stats: '{objects} objetos · {arrays} arrays · {keys} chaves · profundidade {depth}',
       removeNulls: 'Remover nulos',
       removeNullsTitle:
-        'Remove toda propriedade de objeto cujo valor seja null. Os null dentro de arrays ficam onde estão — tirar um deslocaria todos os índices seguintes.',
+        'Remove toda propriedade de objeto cujo valor seja null. Os null dentro de arrays ficam onde estão — tirar um deslocaria todos os índices seguintes. Uma chave repetida também mantém seus nulos.',
       nullsRemoved: p({ one: '{count} nulo removido', other: '{count} nulos removidos' }),
       notStrict: 'Não é JSON estrito: {found}',
       comments: p({ one: '{count} comentário', other: '{count} comentários' }),
@@ -339,6 +339,18 @@ export const ptbr: UIStrings = {
       commentsRemoved: p({ one: '{count} comentário removido', other: '{count} comentários removidos' }),
       trailingCommasRemoved: p({ one: '{count} vírgula final removida', other: '{count} vírgulas finais removidas' }),
       showMore: 'Mostrar mais {count} de {total}',
+      tidy: 'Arrumar',
+      undoTidy: 'Desfazer arrumação',
+      alreadyTidy: 'Já está arrumado',
+      tidyTitle: 'Reindentar este documento. Só os espaços mudam.',
+      undoTidyTitle: 'Deixar o texto exatamente como estava',
+      tidyOnPaste: 'Arrumar ao colar',
+      tidyOnPasteTitle: 'Reindenta um documento inteiro quando ele é colado, solto ou carregado. O que você digita nunca é alterado.',
+      tidied: 'Arrumado',
+      tidyRestored: 'Texto original restaurado',
+      notTidied: 'Não arrumado. {reason}',
+      tooDeep: 'Aninhado demais, ou grande demais, para ser lido aqui',
+      repeats: p({ one: '{count} chave repetida · a maioria dos programas usa só a última', other: '{count} chaves repetidas · a maioria dos programas usa só a última' }),
     },
 
     formatter: {
@@ -485,6 +497,8 @@ export const ptbr: UIStrings = {
         number: 'Número reescrito: {detail}',
         extraComma: 'Vírgula sobrando removida',
       },
+      tidiedLines: 'Os números de linha se referem ao texto arrumado.',
+      inexact: p({ one: 'O JavaScript não consegue representar {count} número com exatidão, então uma regra sobre o valor dele pode dar um resultado errado.', other: 'O JavaScript não consegue representar {count} números com exatidão, então regras sobre o valor deles podem dar um resultado errado.' }),
     },
 
     fix: {
@@ -498,6 +512,8 @@ export const ptbr: UIStrings = {
       nothingElse: 'Nenhum erro de sintaxe a corrigir.',
       emptyBody: 'Cada correção aparece aqui com o número da linha. O que precisou ser suposto fica marcado.',
       file: 'corrigido.json',
+      tidyTitle: 'Reindentar o resultado. Sua escolha fica salva. Mudanças de layout não aparecem na lista de alterações.',
+      undoTidyTitle: 'Mostrar o resultado no layout original. Sua escolha fica salva. Mudanças de layout não aparecem na lista de alterações.',
     },
 
     csv: {
@@ -641,11 +657,9 @@ export const ptbr: UIStrings = {
       secondPlaceholder: '{\n  "cole": "o segundo documento"\n}',
       swap: 'Trocar',
       swapTitle: 'Trocar os dois lados',
-      tidy: 'Arrumar',
-      tidyTitle: 'Reindentar os dois documentos com os ajustes ao lado',
-      tidyOne: 'Arrumar este documento',
-      autoTidy: 'Arrumar ao colar',
-      autoTidyTitle: 'Reindenta um documento e remove seus comentários assim que ele é colado, solto ou carregado. O que você digita nunca é reformatado.',
+      tidyTitle: 'Reindentar os dois documentos com os ajustes ao lado e remover seus comentários e vírgulas finais',
+      tidySideTitle: 'Reindentar este lado com os ajustes acima. Comentários e vírgulas finais são removidos, e também os nulos, se você escolheu isso.',
+      autoTidyTitle: 'Quando um documento inteiro é colado, solto ou carregado, reindenta com os ajustes acima e remove seus comentários e vírgulas finais. O que você digita nunca é alterado.',
       foldSame: 'Dobrar iguais',
       foldSameTitle: 'Dobrar sequências longas de linhas idênticas em uma única linha',
       showAll: 'Mostrar tudo',
@@ -659,15 +673,15 @@ export const ptbr: UIStrings = {
       applyRightTitle: 'Copiar este bloco para JSON 2',
       applyLeft: 'Copiar para JSON 1',
       applyLeftTitle: 'Copiar este bloco para JSON 1',
-      truncated: 'Comparação truncada — os documentos são muito grandes',
       onlyFirst: 'só no JSON 1',
       onlySecond: 'só no JSON 2',
       idle: 'Cole um documento de cada lado — ou aperte **Exemplo** para testar com um par que difere de algumas formas interessantes. Os dois lados continuam editáveis, e as setas do meio copiam um bloco nos dois sentidos.',
       identicalBody:
         'Os dois documentos são equivalentes. Todos os valores batem, e diferenças de ordem das chaves, indentação e espaços são ignoradas porque nenhuma delas muda o que o JSON significa.',
-      formattingOnly: 'Os mesmos dados, escritos de outra forma: todos os valores coincidem, então o que está marcado é formatação, comentários ou ordem das chaves. Alinhe os dois lados para limpar.',
+      formattingOnly: 'Os mesmos dados, escritos de outra forma: todos os valores coincidem, então o que está marcado é formatação, comentários, ordem das chaves ou a escrita de um número. Alinhe os dois lados para limpar.',
+      spellingOnly: 'Todos os valores coincidem. O que ainda está marcado só está escrito de outra forma, como 1.50 e 1.5.',
       alignSides: 'Alinhar',
-      alignSidesTitle: 'Ordenar as chaves dos dois documentos, remover comentários e reindentar, para sobrarem só as diferenças reais',
+      alignSidesTitle: 'Ordenar as chaves dos dois documentos, remover comentários e vírgulas finais e reindentar',
       tallyTitle: '{kind} nos dados em si, diga o que disser a formatação',
       kinds: {
         added: 'adicionado',
