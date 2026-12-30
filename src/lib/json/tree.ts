@@ -1,205 +1,135 @@
 /**
- * Flattens a parsed JSON value into the linear row list the tree viewer renders.
- * The flat array (rather than nested components) is what makes windowing work:
- * a 200k-node document still renders only the ~40 rows on screen.
+ * The rows of the tree viewer, worked out from a flat document.
+ *
+ * A row is just the number of a value, and only the forty or so on screen are
+ * ever turned into anything more. Numbers also tell two repeated keys apart,
+ * which their path cannot.
  */
 
-export type NodeKind = 'object' | 'array' | 'string' | 'number' | 'boolean' | 'null';
+import { ARRAY, isContainer, keyOf, OBJECT, rawOf, STRING, unquote, type JsonDocument } from './document';
 
 export interface Row {
-  /** JSONPath-ish identity, also used as the expand/collapse key. */
-  path: string;
+  id: number;
   depth: number;
   /** Object key or array index; null for the root. */
   key: string | null;
   keyIsIndex: boolean;
-  kind: NodeKind;
-  /** Primitives only. */
-  value?: string | number | boolean | null;
+  kind: number;
+  /** Primitives only: what a string says, and anything else as it was typed. */
+  value?: string;
   /** Containers only. */
   childCount?: number;
   expandable: boolean;
   expanded: boolean;
 }
 
-export function kindOf(value: unknown): NodeKind {
-  if (value === null) return 'null';
-  if (Array.isArray(value)) return 'array';
-  switch (typeof value) {
-    case 'object':
-      return 'object';
-    case 'number':
-      return 'number';
-    case 'boolean':
-      return 'boolean';
-    default:
-      return 'string';
-  }
-}
-
-export function childPath(parent: string, key: string, isIndex: boolean): string {
+function childPath(parent: string, key: string, isIndex: boolean): string {
   if (isIndex) return `${parent}[${key}]`;
   return /^[A-Za-z_$][\w$]*$/.test(key) ? `${parent}.${key}` : `${parent}[${JSON.stringify(key)}]`;
 }
 
-interface Frame {
-  value: unknown;
-  path: string;
-  depth: number;
-  key: string | null;
-  keyIsIndex: boolean;
+const nameOf = (doc: JsonDocument, node: number) =>
+  doc.keyTo[node] ? keyOf(doc, node) : String(doc.index[node]);
+
+/** `$.users[0].email`, which is the same for each repeat of a key. */
+export function pathOf(doc: JsonDocument, node: number): string {
+  const steps: number[] = [];
+  for (let at = node; at > 0; at = doc.parent[at]!) steps.push(at);
+  return steps.reduceRight((path, at) => childPath(path, nameOf(doc, at), !doc.keyTo[at]), '$');
 }
 
-/**
- * Walk the value depth-first, emitting a row per visible node.
- * `expanded` holds the paths of containers whose children should be included.
- */
-export function buildRows(root: unknown, expanded: Set<string>): Row[] {
-  const rows: Row[] = [];
-  const stack: Frame[] = [{ value: root, path: '$', depth: 0, key: null, keyIsIndex: false }];
-
-  while (stack.length > 0) {
-    const frame = stack.pop()!;
-    const kind = kindOf(frame.value);
-    const isContainer = kind === 'object' || kind === 'array';
-    const entries = isContainer
-      ? kind === 'array'
-        ? (frame.value as unknown[]).map((item, index) => [String(index), item] as const)
-        : Object.entries(frame.value as Record<string, unknown>)
-      : [];
-    const isExpanded = isContainer && expanded.has(frame.path);
-
-    rows.push({
-      path: frame.path,
-      depth: frame.depth,
-      key: frame.key,
-      keyIsIndex: frame.keyIsIndex,
-      kind,
-      value: isContainer ? undefined : (frame.value as Row['value']),
-      childCount: isContainer ? entries.length : undefined,
-      expandable: isContainer && entries.length > 0,
-      expanded: isExpanded,
-    });
-
-    if (isExpanded) {
-      // Push in reverse so the stack pops them back in document order.
-      for (let i = entries.length - 1; i >= 0; i--) {
-        const [key, value] = entries[i]!;
-        stack.push({
-          value,
-          path: childPath(frame.path, key, kind === 'array'),
-          depth: frame.depth + 1,
-          key,
-          keyIsIndex: kind === 'array',
-        });
-      }
-    }
+/** The values to draw: everything whose containers are all open. */
+export function visibleRows(
+  doc: JsonDocument,
+  isOpen: (node: number) => boolean,
+  isShown?: (node: number) => boolean,
+): number[] {
+  const rows: number[] = [];
+  for (let node = 0; node < doc.length; ) {
+    if (!isShown || isShown(node)) rows.push(node);
+    node = isContainer(doc, node) && !isOpen(node) ? doc.end[node]! : node + 1;
   }
-
   return rows;
 }
 
-/** Every container path in the document, for "expand all". */
-export function allContainerPaths(root: unknown, limit = 50_000): Set<string> {
-  const paths = new Set<string>();
-  const stack: Array<{ value: unknown; path: string }> = [{ value: root, path: '$' }];
-
-  while (stack.length > 0 && paths.size < limit) {
-    const { value, path } = stack.pop()!;
-    const kind = kindOf(value);
-    if (kind !== 'object' && kind !== 'array') continue;
-    paths.add(path);
-
-    const entries =
-      kind === 'array'
-        ? (value as unknown[]).map((item, index) => [String(index), item] as const)
-        : Object.entries(value as Record<string, unknown>);
-    for (const [key, child] of entries) {
-      stack.push({ value: child, path: childPath(path, key, kind === 'array') });
-    }
-  }
-
-  return paths;
+export function describeRow(doc: JsonDocument, node: number, isOpen: boolean): Row {
+  let depth = 0;
+  for (let at = doc.parent[node]!; at >= 0; at = doc.parent[at]!) depth++;
+  const kind = doc.kind[node]!;
+  const container = isContainer(doc, node);
+  const raw = container ? undefined : rawOf(doc, node);
+  return {
+    id: node,
+    depth,
+    key: node === 0 ? null : nameOf(doc, node),
+    keyIsIndex: !doc.keyTo[node],
+    kind,
+    value: raw !== undefined && kind === STRING ? unquote(raw) : raw,
+    childCount: container ? doc.size[node] : undefined,
+    expandable: container && doc.size[node]! > 0,
+    expanded: container && isOpen,
+  };
 }
 
-/** Container paths down to `depth` levels, used for the default view. */
-export function pathsToDepth(root: unknown, depth: number): Set<string> {
-  const paths = new Set<string>();
-  const stack: Array<{ value: unknown; path: string; level: number }> = [
-    { value: root, path: '$', level: 0 },
-  ];
-
-  while (stack.length > 0) {
-    const { value, path, level } = stack.pop()!;
-    const kind = kindOf(value);
-    if (kind !== 'object' && kind !== 'array') continue;
-    if (level >= depth) continue;
-    paths.add(path);
-
-    const entries =
-      kind === 'array'
-        ? (value as unknown[]).map((item, index) => [String(index), item] as const)
-        : Object.entries(value as Record<string, unknown>);
-    for (const [key, child] of entries) {
-      stack.push({ value: child, path: childPath(path, key, kind === 'array'), level: level + 1 });
-    }
+/** Every container in the document, for "expand all". */
+export function allContainers(doc: JsonDocument, limit = 50_000): Set<number> {
+  const open = new Set<number>();
+  for (let node = 0; node < doc.length && open.size < limit; node++) {
+    if (isContainer(doc, node)) open.add(node);
   }
+  return open;
+}
 
-  return paths;
+/** Containers down to `depth` levels, used for the default view. */
+export function containersToDepth(doc: JsonDocument, depth: number): Set<number> {
+  const open = new Set<number>();
+  const visit = (node: number, level: number) => {
+    if (level >= depth || !isContainer(doc, node)) return;
+    open.add(node);
+    for (let child = node + 1; child < doc.end[node]!; child = doc.end[child]!) visit(child, level + 1);
+  };
+  visit(0, 0);
+  return open;
 }
 
 export interface SearchOutcome {
-  /** Paths of nodes that matched, plus every ancestor needed to reach them. */
-  visible: Set<string>;
-  /** Paths that matched the query itself, for highlighting. */
-  matches: Set<string>;
-  /** Ancestors to force open so matches are reachable. */
-  expand: Set<string>;
+  /** How many values matched the query itself. */
+  count: number;
+  isMatch: (node: number) => boolean;
+  /** Matched, or leads to one that did. */
+  isVisible: (node: number) => boolean;
+  /** Has a match somewhere inside, so it has to be open. */
+  isAncestor: (node: number) => boolean;
 }
 
-/** Find nodes whose key or primitive value contains `query` (case-insensitive). */
-export function search(root: unknown, query: string): SearchOutcome {
+const MATCH = 1;
+const ANCESTOR = 2;
+
+/** Find values whose key or own text contains `query` (case-insensitive). */
+export function search(doc: JsonDocument, query: string): SearchOutcome | null {
   const needle = query.trim().toLowerCase();
-  const visible = new Set<string>();
-  const matches = new Set<string>();
-  const expand = new Set<string>();
-  if (!needle) return { visible, matches, expand };
+  if (!needle) return null;
 
-  const walk = (value: unknown, path: string, key: string | null, ancestors: string[]): boolean => {
-    const kind = kindOf(value);
-    const keyHit = key !== null && key.toLowerCase().includes(needle);
-    const valueHit =
-      kind !== 'object' && kind !== 'array' && String(value).toLowerCase().includes(needle);
-
-    let hasMatchBelow = false;
-    if (kind === 'object' || kind === 'array') {
-      const entries =
-        kind === 'array'
-          ? (value as unknown[]).map((item, index) => [String(index), item] as const)
-          : Object.entries(value as Record<string, unknown>);
-      const nextAncestors = [...ancestors, path];
-      for (const [childKey, child] of entries) {
-        if (walk(child, childPath(path, childKey, kind === 'array'), childKey, nextAncestors)) {
-          hasMatchBelow = true;
-        }
-      }
+  const marks = new Uint8Array(doc.length);
+  let count = 0;
+  for (let node = 0; node < doc.length; node++) {
+    const kind = doc.kind[node]!;
+    const isHit =
+      (node > 0 && nameOf(doc, node).toLowerCase().includes(needle)) ||
+      (kind !== OBJECT &&
+        kind !== ARRAY &&
+        (kind === STRING ? unquote(rawOf(doc, node)) : rawOf(doc, node)).toLowerCase().includes(needle));
+    if (!isHit) continue;
+    count++;
+    marks[node]! |= MATCH;
+    for (let at = doc.parent[node]!; at >= 0 && !(marks[at]! & ANCESTOR); at = doc.parent[at]!) {
+      marks[at]! |= ANCESTOR;
     }
-
-    if (keyHit || valueHit) {
-      matches.add(path);
-    }
-    if (keyHit || valueHit || hasMatchBelow) {
-      visible.add(path);
-      for (const ancestor of ancestors) {
-        visible.add(ancestor);
-        expand.add(ancestor);
-      }
-      if (hasMatchBelow) expand.add(path);
-      return true;
-    }
-    return false;
+  }
+  return {
+    count,
+    isMatch: (node) => (marks[node]! & MATCH) !== 0,
+    isVisible: (node) => marks[node] !== 0,
+    isAncestor: (node) => (marks[node]! & ANCESTOR) !== 0,
   };
-
-  walk(root, '$', null, []);
-  return { visible, matches, expand };
 }

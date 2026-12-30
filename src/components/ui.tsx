@@ -36,6 +36,17 @@ function useStrike(key: string | number | undefined, duration = 720) {
   return struck;
 }
 
+/** The blow: a bar of heat runs across the panel when a result lands. */
+export function Strike({ on, className = 'inset-x-0' }: { on?: string | number; className?: string }) {
+  if (!useStrike(on)) return null;
+  return (
+    <span
+      className={`ud-draw pointer-events-none absolute top-0 z-10 h-0.5 bg-cherry ${className}`}
+      aria-hidden="true"
+    />
+  );
+}
+
 /** Shop controls: square corners, engraved legends, tabular figures. */
 
 interface ButtonBase extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -517,8 +528,6 @@ export function Panel({
   dropLabel,
   aligned = false,
 }: PanelProps) {
-  const struck = useStrike(strikeKey);
-
   return (
     <section
       className={`flex min-h-0 flex-col overflow-hidden border transition-colors ${
@@ -540,13 +549,7 @@ export function Panel({
       </header>
 
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        {/* The blow: a bar of heat runs across the panel when a result lands. */}
-        {struck && (
-          <span
-            className="ud-draw pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 bg-cherry"
-            aria-hidden="true"
-          />
-        )}
+        <Strike on={strikeKey} />
         {children}
         {highlighted && dropLabel && (
           <div className="ud-legend pointer-events-none absolute inset-0 grid place-items-center bg-ground/85 text-cherry">

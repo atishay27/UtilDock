@@ -239,7 +239,7 @@ export const fr: UIStrings = {
   toolAbout: {
     'json-formatter': [
       'Collez ou déposez un document dans le panneau d’entrée et le résultat formaté apparaît pendant que vous tapez. Choisissez deux, trois ou quatre espaces, ou des tabulations — selon ce qu’utilise votre projet. Passez à **Minifier** pour retirer chaque octet d’espace blanc, ce que vous voulez avant d’intégrer du JSON dans une variable d’environnement ou une URL.',
-      '**Trier les clés** réécrit chaque objet avec ses clés dans l’ordre alphabétique. Deux documents qui ne diffèrent que par l’ordre des clés deviennent identiques octet pour octet, ce qui les fait se comparer proprement dans le contrôle de version.',
+      '**Trier les clés** réécrit chaque objet avec ses clés dans l’ordre alphabétique. Deux documents qui ne diffèrent que par l’ordre des clés ont alors leurs clés aux mêmes endroits, ce qui les fait se comparer proprement dans le contrôle de version.',
       'L’analyse tourne dans un Web Worker, si bien que même des documents de plusieurs mégaoctets se formatent sans que la page cesse de répondre pendant que vous tapez.',
     ],
     'json-viewer': [
@@ -327,7 +327,7 @@ export const fr: UIStrings = {
       stats: '{objects} objets · {arrays} tableaux · {keys} clés · profondeur {depth}',
       removeNulls: 'Retirer les nuls',
       removeNullsTitle:
-        'Supprime toute propriété d’objet dont la valeur est null. Les null dans les tableaux sont laissés en place : en retirer un décalerait tous les indices suivants.',
+        'Supprime toute propriété d’objet dont la valeur est null. Les null dans les tableaux sont laissés en place : en retirer un décalerait tous les indices suivants. Une clé répétée garde aussi ses nuls.',
       nullsRemoved: p({ one: '{count} nul retiré', other: '{count} nuls retirés' }),
       notStrict: 'JSON non strict : {found}',
       comments: p({ one: '{count} commentaire', other: '{count} commentaires' }),
@@ -335,6 +335,18 @@ export const fr: UIStrings = {
       commentsRemoved: p({ one: '{count} commentaire supprimé', other: '{count} commentaires supprimés' }),
       trailingCommasRemoved: p({ one: '{count} virgule finale supprimée', other: '{count} virgules finales supprimées' }),
       showMore: 'Afficher {count} de plus sur {total}',
+      tidy: 'Ranger',
+      undoTidy: 'Annuler le rangement',
+      alreadyTidy: 'Déjà rangé',
+      tidyTitle: 'Réindenter ce document. Seuls les espaces changent.',
+      undoTidyTitle: 'Remettre le texte exactement comme il était',
+      tidyOnPaste: 'Ranger au collage',
+      tidyOnPasteTitle: 'Réindente un document entier quand il est collé, déposé ou chargé. La saisie n’est jamais modifiée.',
+      tidied: 'Rangé',
+      tidyRestored: 'Texte d’origine rétabli',
+      notTidied: 'Non rangé. {reason}',
+      tooDeep: 'Trop imbriqué, ou trop volumineux, pour être lu ici',
+      repeats: p({ one: '{count} clé répétée · la plupart des programmes n’utilisent que la dernière', other: '{count} clés répétées · la plupart des programmes n’utilisent que la dernière' }),
     },
 
     formatter: {
@@ -481,6 +493,8 @@ export const fr: UIStrings = {
         number: 'Nombre réécrit : {detail}',
         extraComma: 'Virgule en trop supprimée',
       },
+      tidiedLines: 'Les numéros de ligne correspondent au texte rangé.',
+      inexact: p({ one: 'JavaScript ne peut pas représenter exactement {count} nombre : une règle sur sa valeur peut donner un résultat faux.', other: 'JavaScript ne peut pas représenter exactement {count} nombres : les règles sur leur valeur peuvent donner un résultat faux.' }),
     },
 
     fix: {
@@ -494,6 +508,8 @@ export const fr: UIStrings = {
       nothingElse: 'Aucune erreur de syntaxe à corriger.',
       emptyBody: 'Chaque correction est listée ici avec son numéro de ligne. Ce qu’il a fallu supposer est signalé.',
       file: 'repare.json',
+      tidyTitle: 'Réindenter le résultat. Votre choix est enregistré. Les changements de mise en page ne figurent pas dans la liste des modifications.',
+      undoTidyTitle: 'Afficher le résultat dans sa mise en page d’origine. Votre choix est enregistré. Les changements de mise en page ne figurent pas dans la liste des modifications.',
     },
 
     csv: {
@@ -637,11 +653,9 @@ export const fr: UIStrings = {
       secondPlaceholder: '{\n  "collez": "le second document"\n}',
       swap: 'Inverser',
       swapTitle: 'Inverser les deux côtés',
-      tidy: 'Ranger',
-      tidyTitle: 'Réindenter les deux documents avec les réglages voisins',
-      tidyOne: 'Ranger ce document',
-      autoTidy: 'Ranger au collage',
-      autoTidyTitle: 'Réindente un document et supprime ses commentaires dès qu’il est collé, déposé ou chargé. La saisie n’est jamais reformatée.',
+      tidyTitle: 'Réindenter les deux documents avec les réglages voisins et supprimer leurs commentaires et virgules finales',
+      tidySideTitle: 'Réindenter ce côté avec les réglages ci-dessus. Les commentaires et les virgules finales sont supprimés, ainsi que les nuls si vous l’avez choisi.',
+      autoTidyTitle: 'Quand un document entier est collé, déposé ou chargé, le réindente avec les réglages ci-dessus et supprime ses commentaires et virgules finales. La saisie n’est jamais modifiée.',
       foldSame: 'Replier les identiques',
       foldSameTitle: 'Replier les longues suites de lignes identiques en une seule ligne',
       showAll: 'Tout afficher',
@@ -655,15 +669,15 @@ export const fr: UIStrings = {
       applyRightTitle: 'Copier ce bloc vers JSON 2',
       applyLeft: 'Copier vers JSON 1',
       applyLeftTitle: 'Copier ce bloc vers JSON 1',
-      truncated: 'Comparaison tronquée — les documents sont très volumineux',
       onlyFirst: 'seulement dans JSON 1',
       onlySecond: 'seulement dans JSON 2',
       idle: 'Collez un document de chaque côté — ou appuyez sur **Exemple** pour l’essayer avec une paire qui diffère de quelques façons intéressantes. Les deux côtés restent modifiables, et les flèches du milieu copient un bloc dans les deux sens.',
       identicalBody:
         'Les deux documents sont équivalents. Toutes les valeurs correspondent, et les différences d’ordre des clés, d’indentation et d’espaces sont ignorées puisqu’aucune ne change ce que le JSON signifie.',
-      formattingOnly: 'Les mêmes données, écrites autrement : toutes les valeurs concordent, ce qui est marqué relève donc de la mise en forme, des commentaires ou de l’ordre des clés. Alignez les deux côtés pour l’effacer.',
+      formattingOnly: 'Les mêmes données, écrites autrement : toutes les valeurs concordent, ce qui est marqué relève donc de la mise en forme, des commentaires, de l’ordre des clés ou de l’écriture d’un nombre. Alignez les deux côtés pour l’effacer.',
+      spellingOnly: 'Toutes les valeurs concordent. Ce qui reste marqué est seulement écrit autrement, comme 1.50 et 1.5.',
       alignSides: 'Aligner',
-      alignSidesTitle: 'Trier les clés des deux documents, supprimer les commentaires et les réindenter, pour ne laisser que les vraies différences',
+      alignSidesTitle: 'Trier les clés des deux documents, supprimer les commentaires et les virgules finales, et les réindenter',
       tallyTitle: '{kind} dans les données elles-mêmes, quoi qu’en dise le formatage',
       kinds: {
         added: 'ajouté',

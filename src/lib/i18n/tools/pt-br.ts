@@ -34,7 +34,7 @@ export const toolsPtbr: ToolCopyOverrides = {
       },
       {
         q: 'Por que eu iria querer ordenar as chaves?',
-        a: 'Dois documentos que descrevem a mesma coisa mas listam as chaves em ordens diferentes produzem um diff de texto barulhento. Ordenar as chaves alfabeticamente os deixa idênticos byte a byte onde coincidem, então só as mudanças reais aparecem no controle de versão.',
+        a: 'Dois documentos que descrevem a mesma coisa mas listam as chaves em ordens diferentes produzem um diff de texto barulhento. Em ordem alfabética, elas ficam na mesma ordem nos dois, então chaves movidas não escondem mais as mudanças reais no controle de versão.',
       },
       {
         q: 'Ele dá conta de arquivos muito grandes?',

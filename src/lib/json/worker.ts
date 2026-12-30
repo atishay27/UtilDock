@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { runOperation, type Request, type Response } from './ops';
+import { buffersOf, runOperation, type Request } from './ops';
 
 /**
  * The JSON worker. Receives a request, runs it, posts the result back.
@@ -14,13 +14,6 @@ interface Envelope {
 
 self.addEventListener('message', (event: MessageEvent<Envelope>) => {
   const { id, request } = event.data;
-  try {
-    const response: Response = runOperation(request);
-    (self as unknown as Worker).postMessage({ id, response });
-  } catch (cause) {
-    (self as unknown as Worker).postMessage({
-      id,
-      failure: cause instanceof Error ? cause.message : 'Unexpected error',
-    });
-  }
+  const response = runOperation(request);
+  (self as unknown as Worker).postMessage({ id, response }, buffersOf(response));
 });

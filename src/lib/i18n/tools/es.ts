@@ -40,7 +40,7 @@ export const toolsEs: ToolCopyOverrides = {
       },
       {
         q: '¿Para qué querría ordenar las claves?',
-        a: 'Dos documentos que describen lo mismo pero listan sus claves en distinto orden producen una comparación de texto ruidosa. Ordenar las claves alfabéticamente los deja idénticos byte a byte allí donde coinciden, así que en el control de versiones solo aparecen los cambios reales.',
+        a: 'Dos documentos que describen lo mismo pero listan sus claves en distinto orden producen una comparación de texto ruidosa. Al ordenarlas alfabéticamente quedan en el mismo orden en ambos, así que las claves movidas ya no ocultan los cambios reales en el control de versiones.',
       },
       {
         q: '¿Puede con archivos muy grandes?',

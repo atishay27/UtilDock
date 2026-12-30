@@ -1,6 +1,8 @@
 import { Validator, type OutputUnit, type SchemaDraft } from '@cfworker/json-schema';
 import jsonMap from 'json-source-map';
 
+import { NUMBER, rawOf, readDocument } from './document';
+import { survivesNumber } from './numbers';
 import { parseJson } from './parse';
 import type { Extras, JsonError } from './types';
 
@@ -134,6 +136,18 @@ export interface ValidationResult {
   schema?: SchemaValidation;
   /** Set whenever the document parsed. */
   extras?: Extras;
+  /** Numbers in the document or the schema that the schema check had to round. */
+  inexact?: number;
+}
+
+/** The schema library works on JavaScript numbers, so it never saw these as written. */
+function countInexact(text: string): number {
+  const { doc } = readDocument(text);
+  let count = 0;
+  for (let node = 0; node < doc.length; node++) {
+    if (doc.kind[node] === NUMBER && !survivesNumber(rawOf(doc, node))) count++;
+  }
+  return count;
 }
 
 export function validate(instanceText: string, schemaText?: string): ValidationResult {
@@ -176,7 +190,10 @@ export function validate(instanceText: string, schemaText?: string): ValidationR
     };
   }
 
-  if (output.valid) return { syntax: { ok: true }, extras, schema: { status: 'valid', issues: [] } };
+  const inexact = countInexact(instanceText) + countInexact(schemaText);
+  if (output.valid) {
+    return { syntax: { ok: true }, extras, inexact, schema: { status: 'valid', issues: [] } };
+  }
 
   const units = output.errors ?? [];
   const locations = new Set(units.map((unit) => toPointer(unit.instanceLocation)));
@@ -203,5 +220,5 @@ export function validate(instanceText: string, schemaText?: string): ValidationR
     };
   });
 
-  return { syntax: { ok: true }, extras, schema: { status: 'invalid', issues } };
+  return { syntax: { ok: true }, extras, inexact, schema: { status: 'invalid', issues } };
 }

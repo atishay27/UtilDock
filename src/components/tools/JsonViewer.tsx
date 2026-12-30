@@ -1,14 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactCodeMirrorRef } from '@uiw/react-codemirror';
 
 import { Icon } from '../Icon';
 import { Share } from '../Share';
+import { TidyControl } from '../Tidy';
 import { JsonEditor, type Marker } from '../JsonEditor';
 import { Button, FileButton, Panel, Status } from '../ui';
 import { useCopy, useDebounced, useFileDrop, usePersistentState } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
+import { useTidy } from '../../lib/useTidy';
+import { ARRAY, BOOLEAN, isContainer, NUMBER, STRING, type JsonDocument } from '../../lib/json/document';
 import { editorOffsets, formatBytes, positionToOffset, type JsonError, type Extras, type JsonStats } from '../../lib/json/types';
-import { looseNotice } from '../../lib/json/notice';
-import { allContainerPaths, buildRows, pathsToDepth, search, type Row } from '../../lib/json/tree';
+import { errorText, looseNotice } from '../../lib/json/notice';
+import {
+  allContainers,
+  containersToDepth,
+  describeRow,
+  pathOf,
+  search,
+  visibleRows,
+  type Row,
+} from '../../lib/json/tree';
 import { SAMPLE_DOCUMENT } from '../../lib/json/samples';
 import { fill, plural } from '../../lib/i18n/format';
 import type { IslandStrings } from '../../lib/i18n/ui/en';
@@ -22,76 +34,90 @@ export default function JsonViewer({ lang, strings }: { lang: string; strings: I
   const c = strings.common;
   const [input, setInput, ready] = usePersistentState('utildock:json-viewer:input', '');
   const [query, setQuery] = useState('');
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(['$']));
-  const [value, setValue] = useState<unknown>(undefined);
+  const [autoTidy, setAutoTidy] = usePersistentState('utildock:json-viewer:autotidy', true);
+  /** The numbers of the open containers in `doc`. 0 is the root. */
+  const [expanded, setExpanded] = useState<Set<number>>(() => new Set([0]));
+  const [doc, setDoc] = useState<JsonDocument | null>(null);
   const [error, setError] = useState<JsonError | null>(null);
   const [stats, setStats] = useState<JsonStats | null>(null);
 
   const [extras, setExtras] = useState<Extras | null>(null);
+  const [repeats, setRepeats] = useState(0);
 
   const run = useJsonWorker();
+  const editor = useRef<ReactCodeMirrorRef>(null);
+  const tidy = useTidy({
+    text: input,
+    setText: setInput,
+    view: () => editor.current?.view,
+    run,
+    lane: 'input',
+    auto: autoTidy,
+    options: { indent: '2' },
+  });
   const debouncedInput = useDebounced(input, 180);
   const debouncedQuery = useDebounced(query, 160);
 
   useEffect(() => {
     if (!debouncedInput.trim()) {
-      setValue(undefined);
+      setDoc(null);
       setError(null);
       setStats(null);
       setExtras(null);
+      setRepeats(0);
       return;
     }
     void run({ op: 'parse', text: debouncedInput }).then((response) => {
       if (response.ok) {
-        setValue(response.value);
+        const parsed = { ...response.doc, text: debouncedInput };
+        setDoc(parsed);
         setStats(response.stats);
         setExtras(response.extras);
+        setRepeats(response.repeats);
         setError(null);
         // Open the first two levels so the shape is visible immediately.
-        setExpanded(pathsToDepth(response.value, 2));
+        setExpanded(containersToDepth(parsed, 2));
       } else {
-        setValue(undefined);
+        setDoc(null);
         setStats(null);
         setExtras(null);
+        setRepeats(0);
         setError(response.error);
       }
     });
   }, [debouncedInput, run]);
 
-  const searchOutcome = useMemo(
-    () => (value === undefined ? null : search(value, debouncedQuery)),
-    [value, debouncedQuery],
+  const found = useMemo(() => (doc ? search(doc, debouncedQuery) : null), [doc, debouncedQuery]);
+
+  // While searching, force what holds a match open and hide everything else.
+  const isOpen = useCallback(
+    (node: number) => expanded.has(node) || Boolean(found?.isAncestor(node)),
+    [expanded, found],
+  );
+  const rows = useMemo(
+    () => (doc ? visibleRows(doc, isOpen, found?.isVisible) : []),
+    [doc, isOpen, found],
   );
 
-  const rows = useMemo(() => {
-    if (value === undefined) return [];
-    // While searching, force ancestors of matches open and hide everything else.
-    const effective = searchOutcome?.expand.size
-      ? new Set([...expanded, ...searchOutcome.expand])
-      : expanded;
-    const all = buildRows(value, effective);
-    if (!debouncedQuery.trim() || !searchOutcome) return all;
-    return all.filter((row) => searchOutcome.visible.has(row.path));
-  }, [value, expanded, searchOutcome, debouncedQuery]);
-
-  const toggle = useCallback((path: string) => {
+  const toggle = useCallback((node: number) => {
     setExpanded((current) => {
       const next = new Set(current);
-      if (next.has(path)) next.delete(path);
-      else next.add(path);
+      if (next.has(node)) next.delete(node);
+      else next.add(node);
       return next;
     });
   }, []);
 
   const markers: Marker[] = useMemo(() => {
-    if (!error) return [];
+    if (!error || error.fault) return [];
     const from = editorOffsets(input)(error.offset ?? positionToOffset(input, error.line, error.column));
     return [{ from: Math.max(0, from - 1), to: from + 1, message: error.message }];
   }, [error, input]);
 
-  const { isOver, dropHandlers } = useFileDrop((text) => setInput(text));
+  const { isOver, dropHandlers } = useFileDrop(tidy.load);
   const isEmpty = !input.trim();
   const notice = looseNotice(lang, c, extras);
+  const problem = tidy.error ?? error;
 
   return (
     <div className="grid gap-4 lg:h-[calc(100vh-19rem)] lg:min-h-[460px] lg:grid-cols-2 lg:grid-rows-[auto_minmax(0,1fr)_auto]">
@@ -101,18 +127,19 @@ export default function JsonViewer({ lang, strings }: { lang: string; strings: I
         highlighted={isOver}
         dropHandlers={dropHandlers}
         dropLabel={c.dropHere}
+        strikeKey={tidy.landed}
         className="min-h-[320px]"
         actions={
           <>
-            <Share current={{ a: input }} onLoad={(d) => setInput(d.a)} ready={ready} strings={strings} />
-            <FileButton onText={(text) => setInput(text)} label={c.load} title={c.loadTitle} />
-            <Button icon="sparkle" onClick={() => setInput(SAMPLE_DOCUMENT)} title={c.sampleTitle}>
+            <Share current={{ a: input }} onLoad={(d) => tidy.replace(d.a)} ready={ready} strings={strings} />
+            <FileButton onText={tidy.load} label={c.load} title={c.loadTitle} />
+            <Button icon="sparkle" onClick={() => tidy.change(SAMPLE_DOCUMENT)} title={c.sampleTitle}>
               {c.sample}
             </Button>
             <Button
               icon="trash"
               variant="danger"
-              onClick={() => setInput('')}
+              onClick={() => tidy.replace('')}
               disabled={isEmpty}
               aria-label={c.clear}
               title={c.clear}
@@ -122,26 +149,26 @@ export default function JsonViewer({ lang, strings }: { lang: string; strings: I
         footer={
           <>
             <span>{formatBytes(new Blob([input]).size)}</span>
-            {error ? (
-              <Status tone="error">
-                {fill(c.errorAt, {
-                  line: error.line,
-                  column: error.column,
-                  message: error.message,
-                })}
-              </Status>
+            {problem ? (
+              <Status tone="error">{errorText(c, problem)}</Status>
             ) : isEmpty ? (
               <Status tone="idle">{s.idle}</Status>
             ) : (
               <Status tone={notice ? 'warn' : 'ok'}>{notice ?? c.validJson}</Status>
             )}
+            {repeats > 0 && !problem && !isEmpty && (
+              <Status tone="warn">{plural(lang, c.repeats, repeats)}</Status>
+            )}
+            <TidyControl tidy={tidy} auto={autoTidy} onAuto={setAutoTidy} strings={strings} />
           </>
         }
       >
         <JsonEditor
           label={s.sourceLabel}
           value={input}
-          onChange={setInput}
+          onChange={tidy.change}
+          onWholePaste={tidy.pasted}
+          editorRef={editor}
           markers={markers}
           placeholder={s.placeholder}
         />
@@ -165,21 +192,21 @@ export default function JsonViewer({ lang, strings }: { lang: string; strings: I
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={s.filter}
                 aria-label={s.filterAria}
-                disabled={value === undefined}
+                disabled={!doc}
                 /* w-44 cut the placeholder off mid-word at every width. */
                 className="w-52 border border-scribe bg-anvil-lit py-1.5 pr-2 pl-8 text-[13px] text-chalk transition-colors placeholder:text-faint hover:border-scribe-strong focus:w-64"
               />
             </div>
             <Button
-              onClick={() => value !== undefined && setExpanded(allContainerPaths(value))}
-              disabled={value === undefined}
+              onClick={() => doc && setExpanded(allContainers(doc))}
+              disabled={!doc}
               title={s.expandAllTitle}
             >
               {s.expandAll}
             </Button>
             <Button
-              onClick={() => setExpanded(new Set(['$']))}
-              disabled={value === undefined}
+              onClick={() => setExpanded(new Set([0]))}
+              disabled={!doc}
               title={s.collapseTitle}
             >
               {s.collapse}
@@ -200,7 +227,7 @@ export default function JsonViewer({ lang, strings }: { lang: string; strings: I
                 </span>
                 {debouncedQuery.trim() && (
                   <span className="text-cherry">
-                    {plural(lang, s.matching, searchOutcome?.matches.size ?? 0)}
+                    {plural(lang, s.matching, found?.count ?? 0)}
                   </span>
                 )}
                 <span className="ml-auto text-faint">
@@ -213,7 +240,7 @@ export default function JsonViewer({ lang, strings }: { lang: string; strings: I
           </>
         }
       >
-        {value === undefined ? (
+        {!doc ? (
           <div className="grid h-full place-items-center p-6 text-center">
             <p className="max-w-xs text-sm leading-relaxed text-temper">
               {/* Named panels rather than sides: below lg the two stack, and
@@ -223,8 +250,10 @@ export default function JsonViewer({ lang, strings }: { lang: string; strings: I
           </div>
         ) : (
           <TreeRows
+            doc={doc}
             rows={rows}
-            matches={searchOutcome?.matches}
+            isOpen={isOpen}
+            isMatch={found?.isMatch}
             onToggle={toggle}
             strings={s}
             common={c}
@@ -236,9 +265,11 @@ export default function JsonViewer({ lang, strings }: { lang: string; strings: I
 }
 
 interface TreeRowsProps {
-  rows: Row[];
-  matches?: Set<string>;
-  onToggle: (path: string) => void;
+  doc: JsonDocument;
+  rows: number[];
+  isOpen: (node: number) => boolean;
+  isMatch?: (node: number) => boolean;
+  onToggle: (node: number) => void;
   strings: IslandStrings['viewer'];
   common: IslandStrings['common'];
 }
@@ -247,7 +278,7 @@ interface TreeRowsProps {
  * Windowed row list. Every row is exactly ROW_HEIGHT tall, so the visible slice
  * is pure arithmetic — no measurement, no per-row observers.
  */
-function TreeRows({ rows, matches, onToggle, strings, common }: TreeRowsProps) {
+function TreeRows({ doc, rows, isOpen, isMatch, onToggle, strings, common }: TreeRowsProps) {
   const scroller = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [height, setHeight] = useState(600);
@@ -282,11 +313,12 @@ function TreeRows({ rows, matches, onToggle, strings, common }: TreeRowsProps) {
     >
       <div style={{ height: rows.length * ROW_HEIGHT, position: 'relative' }}>
         <div style={{ transform: `translateY(${start * ROW_HEIGHT}px)` }}>
-          {slice.map((row) => (
+          {slice.map((node) => (
             <TreeRow
-              key={row.path}
-              row={row}
-              isMatch={matches?.has(row.path) ?? false}
+              key={node}
+              doc={doc}
+              row={describeRow(doc, node, isOpen(node))}
+              isMatch={isMatch?.(node) ?? false}
               onToggle={onToggle}
               strings={strings}
               common={common}
@@ -299,20 +331,22 @@ function TreeRows({ rows, matches, onToggle, strings, common }: TreeRowsProps) {
 }
 
 function TreeRow({
+  doc,
   row,
   isMatch,
   onToggle,
   strings,
   common,
 }: {
+  doc: JsonDocument;
   row: Row;
   isMatch: boolean;
-  onToggle: (path: string) => void;
+  onToggle: (node: number) => void;
   strings: IslandStrings['viewer'];
   common: IslandStrings['common'];
 }) {
   const { copy, copied } = useCopy(1200);
-  const isContainer = row.kind === 'object' || row.kind === 'array';
+  const path = pathOf(doc, row.id);
 
   return (
     <div
@@ -326,7 +360,7 @@ function TreeRow({
       {row.expandable ? (
         <button
           type="button"
-          onClick={() => onToggle(row.path)}
+          onClick={() => onToggle(row.id)}
           className="mr-1 grid size-4 shrink-0 place-items-center text-faint hover:text-chalk"
           aria-label={row.expanded ? strings.collapse : strings.expand}
         >
@@ -345,12 +379,12 @@ function TreeRow({
         </>
       )}
 
-      {isContainer ? <Container row={row} /> : <Value row={row} />}
+      {isContainer(doc, row.id) ? <Container row={row} /> : <Value row={row} />}
 
       <button
         type="button"
-        onClick={() => void copy(row.path)}
-        title={fill(common.copyPathTitle, { path: row.path })}
+        onClick={() => void copy(path)}
+        title={fill(common.copyPathTitle, { path })}
         className="ml-2 hidden shrink-0 items-center gap-1 px-1.5 py-0.5 text-[11px] text-faint group-hover:inline-flex hover:bg-bench hover:text-chalk"
       >
         <Icon name={copied ? 'check' : 'copy'} size={11} />
@@ -362,7 +396,7 @@ function TreeRow({
 
 /** `{` when open; `{ … 5 }` when collapsed, so the size stays visible. */
 function Container({ row }: { row: Row }) {
-  const [open, close] = row.kind === 'array' ? ['[', ']'] : ['{', '}'];
+  const [open, close] = row.kind === ARRAY ? ['[', ']'] : ['{', '}'];
   if (row.expanded) return <span className="text-temper">{open}</span>;
   return (
     <span className="text-temper">
@@ -375,12 +409,12 @@ function Container({ row }: { row: Row }) {
 
 function Value({ row }: { row: Row }) {
   switch (row.kind) {
-    case 'string':
-      return <span className="text-string">"{String(row.value)}"</span>;
-    case 'number':
-      return <span className="text-number">{String(row.value)}</span>;
-    case 'boolean':
-      return <span className="text-boolean">{String(row.value)}</span>;
+    case STRING:
+      return <span className="text-string">"{row.value}"</span>;
+    case NUMBER:
+      return <span className="text-number">{row.value}</span>;
+    case BOOLEAN:
+      return <span className="text-boolean">{row.value}</span>;
     default:
       return <span className="text-nullish italic">null</span>;
   }

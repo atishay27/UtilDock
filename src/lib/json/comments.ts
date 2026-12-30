@@ -9,41 +9,6 @@
  * Dependency-free on purpose: the editor imports it on the main thread.
  */
 
-export interface Token {
-  type: 'punct' | 'string' | 'scalar' | 'line' | 'block' | 'unterminated';
-  from: number;
-  to: number;
-  /** A line break separates this token from the one before it. */
-  newlineBefore: boolean;
-}
-
-export function tokenize(text: string): Token[] {
-  const tokens: Token[] = [];
-  const pattern =
-    /(\s+)|(\/\/[^\r\n]*)|(\/\*[\s\S]*?\*\/)|(\/\*[\s\S]*)|("(?:\\.|[^"\\\r\n])*"?)|([{}[\],:])|([^\s{}[\],:"/]+|\/)/g;
-  let newlineBefore = false;
-  for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
-    if (match[1] !== undefined) {
-      newlineBefore ||= match[1].includes('\n');
-      continue;
-    }
-    const type = match[2]
-      ? 'line'
-      : match[3]
-        ? 'block'
-        : match[4]
-          ? 'unterminated'
-          : match[5]
-            ? 'string'
-            : match[6]
-              ? 'punct'
-              : 'scalar';
-    tokens.push({ type, from: match.index, to: pattern.lastIndex, newlineBefore });
-    newlineBefore = false;
-  }
-  return tokens;
-}
-
 export interface Range {
   from: number;
   to: number;
@@ -56,30 +21,65 @@ export interface Analysis {
   trailingCommas: Range[];
 }
 
+/** Where the string opening at `from` ends. A line break ends it too: it is broken. */
+function endOfString(text: string, from: number): number {
+  for (let at = from + 1; at < text.length; at++) {
+    const code = text.charCodeAt(at);
+    if (code === 34 /* " */) return at + 1;
+    if (code === 10 || code === 13) return at;
+    if (code === 92 /* a backslash */) {
+      const next = text.charCodeAt(at + 1);
+      if (!(next >= 0) || next === 10 || next === 13 || next === 0x2028 || next === 0x2029) return at;
+      at++;
+    }
+  }
+  return text.length;
+}
+
 export function analyse(text: string): Analysis {
-  // Most documents have neither, and can be megabytes: skip the tokenizer.
+  // Most documents have neither, and can be megabytes.
   if (!text.includes('/') && !/,\s*[\]}]/.test(text)) {
     return { clean: text, comments: [], trailingCommas: [] };
   }
 
   const comments: Range[] = [];
   const trailingCommas: Range[] = [];
-  let before = '';
-  let comma: Token | null = null;
+  /** The last character that was neither space nor comment, however long its token. */
+  let before = 0;
+  /** A comma that will be a trailing one if a closing bracket comes next, or -1. */
+  let comma = -1;
 
-  for (const token of tokenize(text)) {
-    if (token.type === 'line' || token.type === 'block') {
-      comments.push({ from: token.from, to: token.to });
+  for (let at = 0; at < text.length; ) {
+    const code = text.charCodeAt(at);
+    if (code <= 32 || (code > 127 && /\s/.test(text[at]!))) {
+      at++;
       continue;
     }
-    const first = text[token.from]!;
-    if (comma && (first === '}' || first === ']')) {
-      trailingCommas.push({ from: comma.from, to: comma.to });
+    const from = at;
+    if (code === 47 /* / */) {
+      const kind = text.charCodeAt(at + 1);
+      if (kind === 47) {
+        while (at < text.length && text.charCodeAt(at) !== 10 && text.charCodeAt(at) !== 13) at++;
+        comments.push({ from, to: at });
+        continue;
+      }
+      const close = kind === 42 /* * */ ? text.indexOf('*/', at + 2) : -1;
+      if (close >= 0) {
+        at = close + 2;
+        comments.push({ from, to: at });
+        continue;
+      }
+      // One that is never closed is left for the parser to report.
+      if (kind === 42) break;
+    }
+    if (comma >= 0 && (code === 125 /* } */ || code === 93) /* ] */) {
+      trailingCommas.push({ from: comma, to: comma + 1 });
     }
     /* A comma only "trails" if a value came before it: `[,]` and `[1,,]` stay
        the errors they are. */
-    comma = first === ',' && !['', '[', '{', ',', ':'].includes(before) ? token : null;
-    before = first;
+    comma = code === 44 /* , */ && !'\0[{,:'.includes(String.fromCharCode(before)) ? at : -1;
+    before = code;
+    at = code === 34 /* " */ ? endOfString(text, at) : at + 1;
   }
 
   let clean = '';

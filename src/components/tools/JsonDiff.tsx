@@ -1,17 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Icon } from '../Icon';
 import { Share } from '../Share';
+import { TidyControl } from '../Tidy';
 import { JsonMergeEditor, type MergeHandle } from '../JsonMergeEditor';
 import type { Marker } from '../JsonEditor';
-import { Button, FileButton, Select, Status, Toggle } from '../ui';
+import { Button, FileButton, Select, Status, Strike, Toggle } from '../ui';
 import { useDebounced, usePersistentState, readFileAsText } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
-import { editorOffsets, formatBytes, positionToOffset, type JsonError } from '../../lib/json/types';
+import { useTidy, type Tidy } from '../../lib/useTidy';
+import { editorOffsets, formatBytes, positionToOffset, toLineFeeds, type JsonError } from '../../lib/json/types';
+import { errorText } from '../../lib/json/notice';
 import type { IndentStyle } from '../../lib/json/format';
 import type { ChangeKind, DiffResult } from '../../lib/json/diff';
 import { SAMPLE_DIFF_LEFT, SAMPLE_DIFF_RIGHT } from '../../lib/json/samples';
-import { fill, parseRich } from '../../lib/i18n/format';
+import { fill, parseRich, plural } from '../../lib/i18n/format';
 import type { IslandStrings } from '../../lib/i18n/ui/en';
 
 type Side = 'left' | 'right';
@@ -50,11 +53,9 @@ function Rich({ text }: { text: string }) {
  * the action that resolves it.
  */
 export default function JsonDiff({
+  lang,
   strings,
 }: {
-  /* Accepted so every tool island has the same signature. The comparator has
-     no counted phrases left — the fold counter went with the row model — so
-     nothing here needs `plural()`. */
   lang: string;
   strings: IslandStrings;
 }) {
@@ -78,6 +79,7 @@ export default function JsonDiff({
   );
   const [result, setResult] = useState<DiffResult | null>(null);
   const [sideError, setSideError] = useState<SideError>(null);
+  const [repeats, setRepeats] = useState({ left: 0, right: 0 });
 
   const merge = useRef<MergeHandle>(null);
   const run = useJsonWorker();
@@ -86,37 +88,33 @@ export default function JsonDiff({
 
   // --- Tidy ---------------------------------------------------------------
 
-  /** Re-indent one document. Resolves null if it does not parse. */
-  const tidyText = useCallback(
-    async (
-      text: string,
-      force?: { sortKeys?: boolean; stripComments?: boolean },
-    ): Promise<string | null> => {
-      if (!text.trim()) return null;
-      const response = await run({
-        op: 'format',
-        text,
-        indent,
-        sortKeys: force?.sortKeys ?? sortKeys,
-        removeNulls,
-        /* "Tidy on paste" also means comments go: they are not part of the
-           comparison, and would only show up as noise between the two sides. */
-        stripComments: force?.stripComments ?? autoTidy,
-      });
-      return response.ok ? response.output : null;
-    },
-    [run, indent, sortKeys, removeNulls, autoTidy],
-  );
+  /* Comments always go: they are not part of the comparison, and would only
+     show up as noise between the two sides. */
+  const options = { indent, sortKeys, removeNulls, strict: true };
+  const leftTidy = useTidy({
+    text: left,
+    setText: setLeft,
+    view: () => merge.current?.view('left'),
+    run,
+    lane: 'left',
+    auto: autoTidy,
+    options,
+  });
+  const rightTidy = useTidy({
+    text: right,
+    setText: setRight,
+    view: () => merge.current?.view('right'),
+    run,
+    lane: 'right',
+    auto: autoTidy,
+    options,
+  });
+  const tidyOf = { left: leftTidy, right: rightTidy };
 
-  /* Sequential, not parallel. The worker hook drops all but the newest reply
-     for a given op, so firing both formats at once would leave the first
-     unresolved and one side untidied. */
-  const tidyBoth = useCallback(async () => {
-    const tidiedLeft = await tidyText(left);
-    if (tidiedLeft !== null) setLeft(tidiedLeft);
-    const tidiedRight = await tidyText(right);
-    if (tidiedRight !== null) setRight(tidiedRight);
-  }, [left, right, tidyText, setLeft, setRight]);
+  const tidyBoth = (force?: { sortKeys: boolean }) => {
+    void leftTidy.tidy({ quiet: true, options: force });
+    void rightTidy.tidy({ quiet: true, options: force });
+  };
 
   /**
    * Resolve a formatting-only difference. Tidying alone will not: two documents
@@ -124,67 +122,29 @@ export default function JsonDiff({
    * is most of what puts this state on screen. So sorting goes on — and stays
    * visibly on, rather than firing once and being undone by the next Tidy.
    */
-  const alignSides = useCallback(async () => {
+  const alignSides = () => {
     setSortKeys(true);
-    const alignedLeft = await tidyText(left, { sortKeys: true, stripComments: true });
-    if (alignedLeft !== null) setLeft(alignedLeft);
-    const alignedRight = await tidyText(right, { sortKeys: true, stripComments: true });
-    if (alignedRight !== null) setRight(alignedRight);
-  }, [left, right, tidyText, setLeft, setRight, setSortKeys]);
-
-  const tidyOne = useCallback(
-    async (side: Side) => {
-      const tidied = await tidyText(side === 'left' ? left : right);
-      if (tidied === null) return;
-      (side === 'left' ? setLeft : setRight)(tidied);
-    },
-    [left, right, tidyText, setLeft, setRight],
-  );
-
-  /** A whole document landed in one side — dropped, or loaded from a file. */
-  const receive = useCallback(
-    (side: Side, text: string) => {
-      (side === 'left' ? setLeft : setRight)(text);
-      if (!autoTidy) return;
-      void tidyText(text).then((tidied) => {
-        if (tidied !== null) (side === 'left' ? setLeft : setRight)(tidied);
-      });
-    },
-    [autoTidy, tidyText, setLeft, setRight],
-  );
-
-  /* Paste is the one arrival we cannot read directly: CodeMirror applies it
-     itself, so the finished document exists only once the debounce settles.
-     The paste handler leaves a note here and this picks it up. */
-  const pendingTidy = useRef<Side | null>(null);
-
-  useEffect(() => {
-    const side = pendingTidy.current;
-    if (!side) return;
-    pendingTidy.current = null;
-    if (!autoTidy) return;
-    void tidyText(side === 'left' ? debouncedLeft : debouncedRight).then((tidied) => {
-      if (tidied !== null) (side === 'left' ? setLeft : setRight)(tidied);
-    });
-    // A one-shot reaction to a paste, not a rule about the current options.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedLeft, debouncedRight]);
+    tidyBoth({ sortKeys: true });
+  };
 
   // --- The structural verdict ---------------------------------------------
 
   useEffect(() => {
-    if (!debouncedLeft.trim() || !debouncedRight.trim()) {
+    if (!debouncedLeft.trim() && !debouncedRight.trim()) {
       setResult(null);
       setSideError(null);
+      setRepeats({ left: 0, right: 0 });
       return;
     }
     void run({ op: 'diff', left: debouncedLeft, right: debouncedRight }).then((response) => {
       if (response.ok) {
         setResult(response.result);
         setSideError(null);
+        setRepeats(response.repeats);
       } else {
         setResult(null);
         setSideError({ side: response.side, error: response.error });
+        setRepeats({ left: 0, right: 0 });
       }
     });
   }, [debouncedLeft, debouncedRight, run]);
@@ -195,13 +155,13 @@ export default function JsonDiff({
   // --- Actions ------------------------------------------------------------
 
   const loadSample = () => {
-    setLeft(SAMPLE_DIFF_LEFT);
-    setRight(SAMPLE_DIFF_RIGHT);
+    leftTidy.change(SAMPLE_DIFF_LEFT);
+    rightTidy.change(SAMPLE_DIFF_RIGHT);
   };
 
   const swap = () => {
-    setLeft(right);
-    setRight(left);
+    leftTidy.replace(right);
+    rightTidy.replace(left);
   };
 
   /* One frame, two documents: a dropped file belongs to whichever half it
@@ -225,13 +185,15 @@ export default function JsonDiff({
       if (frame.current?.contains(event.relatedTarget as Node)) return;
       setDropSide(null);
     },
-    onDrop: (event: React.DragEvent) => {
+    /* Before the editor sees it, or CodeMirror inserts the file as well. */
+    onDropCapture: (event: React.DragEvent) => {
       const file = event.dataTransfer.files[0];
       const side = sideAt(event.clientX);
       setDropSide(null);
       if (!file) return;
       event.preventDefault();
-      void readFileAsText(file).then((text) => receive(side, text));
+      event.stopPropagation();
+      void readFileAsText(file).then(tidyOf[side].load);
     },
   };
 
@@ -240,7 +202,7 @@ export default function JsonDiff({
   const hasChanges = Boolean(result && !result.identical);
   /* Structurally the same document, written down two different ways. The text
      diff is showing chunks; the data has nothing to report. */
-  const formattingOnly = Boolean(result?.identical) && left !== right;
+  const formattingOnly = Boolean(result?.identical) && toLineFeeds(left) !== toLineFeeds(right);
 
   return (
     <div className="flex flex-col gap-3">
@@ -254,17 +216,17 @@ export default function JsonDiff({
           </Button>
           <Button
             icon="braces"
-            onClick={() => void tidyBoth()}
+            onClick={() => tidyBoth()}
             disabled={isEmpty}
             title={s.tidyTitle}
           >
-            {s.tidy}
+            {c.tidy}
           </Button>
           <Share
             current={{ a: left, b: right }}
             onLoad={(d) => {
-              setLeft(d.a);
-              setRight(d.b ?? '');
+              leftTidy.replace(d.a);
+              rightTidy.replace(d.b ?? '');
             }}
             ready={leftReady && rightReady}
             strings={strings}
@@ -287,9 +249,6 @@ export default function JsonDiff({
           </Toggle>
           <Toggle checked={removeNulls} onChange={setRemoveNulls} title={c.removeNullsTitle}>
             {c.removeNulls}
-          </Toggle>
-          <Toggle checked={autoTidy} onChange={setAutoTidy} title={s.autoTidyTitle}>
-            {s.autoTidy}
           </Toggle>
         </div>
 
@@ -341,16 +300,19 @@ export default function JsonDiff({
       {formattingOnly && (
         <div className="flex flex-col gap-2 border border-sound/40 bg-sound/8 px-3 py-2 sm:flex-row sm:items-center sm:gap-4">
           <span className="min-w-0 max-w-prose">
-            <Status tone="ok">{s.formattingOnly}</Status>
+            <Status tone="ok">{result?.spelling ? s.spellingOnly : s.formattingOnly}</Status>
           </span>
-          <Button
-            icon="braces"
-            className="shrink-0 self-start sm:ml-auto sm:self-auto"
-            onClick={() => void alignSides()}
-            title={s.alignSidesTitle}
-          >
-            {s.alignSides}
-          </Button>
+          {/* Lining them up again would change nothing. */}
+          {!result?.spelling && (
+            <Button
+              icon="braces"
+              className="shrink-0 self-start sm:ml-auto sm:self-auto"
+              onClick={alignSides}
+              title={s.alignSidesTitle}
+            >
+              {s.alignSides}
+            </Button>
+          )}
         </div>
       )}
 
@@ -367,35 +329,30 @@ export default function JsonDiff({
           <SideHeader
             title={s.firstTitle}
             text={left}
-            onFile={(text) => receive('left', text)}
-            onTidy={() => void tidyOne('left')}
-            onClear={() => setLeft('')}
+            onFile={leftTidy.load}
+            onClear={() => leftTidy.replace('')}
             strings={strings}
           />
           <SideHeader
             title={s.secondTitle}
             text={right}
-            onFile={(text) => receive('right', text)}
-            onTidy={() => void tidyOne('right')}
-            onClear={() => setRight('')}
+            onFile={rightTidy.load}
+            onClear={() => rightTidy.replace('')}
             strings={strings}
             divided
           />
         </header>
 
-        <div className="relative min-h-0 flex-1 overflow-hidden" onPasteCapture={(event) => {
-          /* Which document the paste landed in, decided by where the caret
-             was rather than by the pointer — a paste can be a keystroke. */
-          const target = event.target as HTMLElement;
-          const editors = frame.current?.querySelectorAll('.cm-mergeViewEditor');
-          pendingTidy.current = editors?.[1]?.contains(target) ? 'right' : 'left';
-        }}>
+        <div className="relative min-h-0 flex-1 overflow-hidden">
+          <Strike on={leftTidy.landed} className="left-0 right-1/2" />
+          <Strike on={rightTidy.landed} className="left-1/2 right-0" />
           <JsonMergeEditor
             handleRef={merge}
             left={left}
             right={right}
-            onLeftChange={setLeft}
-            onRightChange={setRight}
+            onLeftChange={leftTidy.change}
+            onRightChange={rightTidy.change}
+            onWholePaste={(side, text) => tidyOf[side].pasted(text)}
             leftLabel={s.firstLabel}
             rightLabel={s.secondLabel}
             leftPlaceholder={s.firstPlaceholder}
@@ -420,18 +377,41 @@ export default function JsonDiff({
 
         <footer className="ud-legend grid shrink-0 grid-cols-2 border-t border-scribe bg-bench">
           <SideFooter
+            title={s.firstTitle}
             text={left}
-            error={sideError?.side === 'left' ? sideError.error : null}
+            error={leftTidy.error ?? (sideError?.side === 'left' ? sideError.error : null)}
+            tidy={leftTidy}
+            auto={autoTidy}
+            onAuto={setAutoTidy}
+            lang={lang}
             strings={strings}
           />
           <SideFooter
+            title={s.secondTitle}
             text={right}
-            error={sideError?.side === 'right' ? sideError.error : null}
+            error={rightTidy.error ?? (sideError?.side === 'right' ? sideError.error : null)}
+            tidy={rightTidy}
+            auto={autoTidy}
+            onAuto={setAutoTidy}
+            /* One switch for both sides, so it is not shown twice. */
+            showSwitch={!isEmpty}
+            lang={lang}
             strings={strings}
             divided
           />
         </footer>
       </section>
+
+      {(['left', 'right'] as const).map(
+        (side) =>
+          repeats[side] > 0 && (
+            <p key={side} className="ud-legend">
+              <Status tone="warn">
+                {side === 'left' ? s.firstTitle : s.secondTitle}: {plural(lang, c.repeats, repeats[side])}
+              </Status>
+            </p>
+          ),
+      )}
 
       {/* Prose here is set in the body face, not the engraved legend one: the
           legend style is small caps for two-word labels, and a full sentence
@@ -446,7 +426,6 @@ export default function JsonDiff({
       ) : (
         <p className="ud-legend flex flex-wrap items-center gap-x-4 gap-y-1 text-faint">
           <Legend strings={s} />
-          {result?.truncated && <Status tone="warn">{s.truncated}</Status>}
           <span className="ml-auto hidden sm:inline">{s.keyboardHint}</span>
         </p>
       )}
@@ -456,7 +435,7 @@ export default function JsonDiff({
 
 function useMarkers(sideError: SideError, side: Side, text: string): Marker[] {
   return useMemo(() => {
-    if (!sideError || sideError.side !== side) return [];
+    if (!sideError || sideError.side !== side || sideError.error.fault) return [];
     const { error } = sideError;
     const from = editorOffsets(text)(error.offset ?? positionToOffset(text, error.line, error.column));
     return [{ from: Math.max(0, from - 1), to: from + 1, message: error.message }];
@@ -468,7 +447,6 @@ function SideHeader({
   title,
   text,
   onFile,
-  onTidy,
   onClear,
   strings,
   divided = false,
@@ -476,12 +454,10 @@ function SideHeader({
   title: string;
   text: string;
   onFile: (text: string) => void;
-  onTidy: () => void;
   onClear: () => void;
   strings: IslandStrings;
   divided?: boolean;
 }) {
-  const s = strings.diff;
   const c = strings.common;
   return (
     <div
@@ -492,13 +468,6 @@ function SideHeader({
       <h2 className="ud-legend text-chalk">{title}</h2>
       <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
         <FileButton onText={onFile} label={c.load} title={c.loadTitle} />
-        <Button
-          icon="braces"
-          onClick={onTidy}
-          disabled={!text.trim()}
-          aria-label={s.tidyOne}
-          title={s.tidyOne}
-        />
         <Button
           icon="trash"
           variant="danger"
@@ -513,17 +482,39 @@ function SideHeader({
 }
 
 function SideFooter({
+  title,
   text,
   error,
+  tidy,
+  auto,
+  onAuto,
+  showSwitch,
+  lang,
   strings,
   divided = false,
 }: {
+  title: string;
   text: string;
   error: JsonError | null;
+  tidy: Tidy;
+  auto: boolean;
+  onAuto: (auto: boolean) => void;
+  showSwitch?: boolean;
+  lang: string;
   strings: IslandStrings;
   divided?: boolean;
 }) {
+  const s = strings.diff;
   const c = strings.common;
+  const { removed } = tidy;
+  /* What a tidy took out, for as long as it can be put back. */
+  const gone = removed
+    ? [
+        removed.comments ? plural(lang, c.commentsRemoved, removed.comments) : '',
+        removed.trailingCommas ? plural(lang, c.trailingCommasRemoved, removed.trailingCommas) : '',
+        removed.nulls ? plural(lang, c.nullsRemoved, removed.nulls) : '',
+      ].filter(Boolean)
+    : [];
   return (
     <div
       className={`flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 ${
@@ -531,11 +522,17 @@ function SideFooter({
       }`}
     >
       <span>{formatBytes(new Blob([text]).size)}</span>
-      {error && (
-        <Status tone="error">
-          {fill(c.errorAt, { line: error.line, column: error.column, message: error.message })}
-        </Status>
-      )}
+      {error && <Status tone="error">{errorText(c, error)}</Status>}
+      {gone.length > 0 && <span className="text-warn">{gone.join(' · ')}</span>}
+      <TidyControl
+        tidy={tidy}
+        auto={auto}
+        onAuto={onAuto}
+        showSwitch={showSwitch}
+        name={title}
+        titles={{ tidy: s.tidySideTitle, auto: s.autoTidyTitle }}
+        strings={strings}
+      />
     </div>
   );
 }

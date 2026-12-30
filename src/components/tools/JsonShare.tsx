@@ -1,10 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ReactCodeMirrorRef } from '@uiw/react-codemirror';
 
 import { Icon } from '../Icon';
 import { JsonEditor, type Marker } from '../JsonEditor';
+import { TidyControl } from '../Tidy';
 import { Button, CopyButton, FileButton, Panel, Select, Status, Toggle } from '../ui';
 import { downloadText, useDebounced, useFileDrop, usePersistentState } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
+import { useTidy } from '../../lib/useTidy';
 import {
   canEncrypt,
   encodePlain,
@@ -17,7 +20,7 @@ import {
 } from '../../lib/jsonShare';
 import { normalizePassphrase, rateStrength } from '../../lib/passphrase';
 import { LONG_LINK, MAX_LINK, SHARE_PREFIX } from '../../lib/share';
-import { looseNotice } from '../../lib/json/notice';
+import { errorText, looseNotice } from '../../lib/json/notice';
 import { SAMPLE_DOCUMENT } from '../../lib/json/samples';
 import { formatBytes, positionToOffset } from '../../lib/json/types';
 import type { ValidationResult } from '../../lib/json/validate';
@@ -135,11 +138,23 @@ function Maker({
   const s = strings.jsonShare;
   const c = strings.common;
   const [input, setInput] = usePersistentState('utildock:json-share:input', '');
+  const [autoTidy, setAutoTidy] = usePersistentState('utildock:json-share:autotidy', true);
   const [wantsLock, setWantsLock] = usePersistentState('utildock:json-share:protect', false);
   const [passphrase, setPassphrase] = useState('');
   const [expiry, setExpiry] = useState<Expiry>('never');
 
   /* --- the document --- */
+
+  const editor = useRef<ReactCodeMirrorRef>(null);
+  const tidy = useTidy({
+    text: input,
+    setText: setInput,
+    view: () => editor.current?.view,
+    run,
+    lane: 'draft',
+    auto: autoTidy,
+    options: { indent: '2' },
+  });
 
   const debouncedInput = useDebounced(input, 180);
   const [checked, setChecked] = useState<{ input: string; result: ValidationResult } | null>(null);
@@ -151,28 +166,27 @@ function Maker({
     );
   }, [debouncedInput, run]);
 
-  const { isOver, dropHandlers } = useFileDrop(setInput);
+  const { isOver, dropHandlers } = useFileDrop(tidy.load);
 
   const isEmpty = !input.trim();
   const result = checked?.input === input ? checked.result : null;
   const error = result && !result.syntax.ok ? result.syntax.error : null;
-  const errorText = error
-    ? fill(c.errorAt, { line: error.line, column: error.column, message: error.message })
-    : '';
+  const problem = error ? errorText(c, error) : '';
 
   const markers: Marker[] = useMemo(() => {
-    if (!error) return [];
+    if (!error || error.fault) return [];
     // The editor holds every line end as one character.
     const text = input.replace(/\r\n?/g, '\n');
     const at = Math.max(0, Math.min(positionToOffset(text, error.line, error.column), text.length - 1));
-    return [{ from: at, to: at + 1, message: errorText, severity: 'warning' }];
-  }, [error, input, errorText]);
+    return [{ from: at, to: at + 1, message: problem, severity: 'warning' }];
+  }, [error, input, problem]);
 
   // A broken document can still be shared, so nothing here is worse than a warning.
   const verdict = (() => {
     if (isEmpty) return { tone: 'idle' as const, text: strings.formatter.idle };
+    if (tidy.error) return { tone: 'warn' as const, text: errorText(c, tidy.error) };
     if (!result) return { tone: 'idle' as const, text: strings.validator.checking };
-    if (error) return { tone: 'warn' as const, text: errorText };
+    if (error) return { tone: 'warn' as const, text: problem };
     const notice = looseNotice(lang, c, result.extras);
     if (notice) return { tone: 'warn' as const, text: notice };
     return { tone: 'ok' as const, text: c.validJson };
@@ -223,14 +237,15 @@ function Maker({
         highlighted={isOver}
         dropHandlers={dropHandlers}
         dropLabel={c.dropHere}
+        strikeKey={tidy.landed}
         className="min-h-[300px]"
         actions={
           <>
-            <FileButton onText={setInput} label={c.load} title={c.loadTitle} />
-            <Button icon="sparkle" onClick={() => setInput(SAMPLE_DOCUMENT)} title={c.sampleTitle}>
+            <FileButton onText={tidy.load} label={c.load} title={c.loadTitle} />
+            <Button icon="sparkle" onClick={() => tidy.change(SAMPLE_DOCUMENT)} title={c.sampleTitle}>
               {c.sample}
             </Button>
-            <Button icon="trash" variant="danger" onClick={() => setInput('')} disabled={!input}>
+            <Button icon="trash" variant="danger" onClick={() => tidy.replace('')} disabled={!input}>
               {c.clear}
             </Button>
           </>
@@ -239,13 +254,16 @@ function Maker({
           <>
             <span>{formatBytes(new Blob([input]).size)}</span>
             <Status tone={verdict.tone}>{verdict.text}</Status>
+            <TidyControl tidy={tidy} auto={autoTidy} onAuto={setAutoTidy} strings={strings} />
           </>
         }
       >
         <JsonEditor
           label={strings.formatter.inputLabel}
           value={input}
-          onChange={setInput}
+          onChange={tidy.change}
+          onWholePaste={tidy.pasted}
+          editorRef={editor}
           markers={markers}
           placeholder={strings.formatter.placeholder}
         />

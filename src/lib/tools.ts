@@ -118,7 +118,7 @@ export const TOOLS: Tool[] = [
       },
       {
         q: 'Why would I sort the keys?',
-        a: 'Two documents that describe the same thing but list their keys in a different order produce a noisy text diff. Sorting keys alphabetically makes them byte-identical where they agree, so only real changes appear in version control.',
+        a: 'Two documents that describe the same thing but list their keys in a different order produce a noisy text diff. Sorting keys alphabetically puts them in the same order in both, so moved keys no longer hide the real changes in version control.',
       },
       {
         q: 'Can it handle very large files?',

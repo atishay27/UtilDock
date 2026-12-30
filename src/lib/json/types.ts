@@ -14,6 +14,8 @@ export interface JsonError {
   line: number;
   /** 1-based. */
   column: number;
+  /** Not a mistake in the document: it is too large or too deeply nested to work on. */
+  fault?: 'too-deep';
 }
 
 /** What a document holds that strict JSON does not allow. */
@@ -73,6 +75,10 @@ export function editorOffsets(text: string): (offset: number) => number {
     return offset - low;
   };
 }
+
+/** The editors hold every line end as one character, and so does what the formatter writes. */
+export const toLineFeeds = (text: string) =>
+  text.includes('\r') ? text.replace(/\r\n?/g, '\n') : text;
 
 /** Human-readable size, used in the tool status bars. */
 export function formatBytes(bytes: number): string {

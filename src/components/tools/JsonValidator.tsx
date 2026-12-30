@@ -4,11 +4,13 @@ import type { ReactCodeMirrorRef } from '@uiw/react-codemirror';
 import { FixList } from '../FixList';
 import { Icon } from '../Icon';
 import { Share } from '../Share';
+import { TidyControl } from '../Tidy';
 import { JsonEditor, type Marker } from '../JsonEditor';
 import { Button, Empty, FileButton, Panel, Status, Toggle } from '../ui';
 import { useDebounced, useFileDrop, usePersistentState } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
-import { looseNotice } from '../../lib/json/notice';
+import { useTidy } from '../../lib/useTidy';
+import { errorText, looseNotice } from '../../lib/json/notice';
 import { editorOffsets, formatBytes, positionToOffset, type JsonError } from '../../lib/json/types';
 import type { SchemaIssue, ValidationResult } from '../../lib/json/validate';
 import type { RepairResult } from '../../lib/json/repair';
@@ -31,23 +33,45 @@ export default function JsonValidator({
     'utildock:json-validator:use-schema',
     false,
   );
-  const [result, setResult] = useState<ValidationResult | null>(null);
+  // One setting for both editors.
+  const [autoTidy, setAutoTidy] = usePersistentState('utildock:json-validator:autotidy', true);
+  const [checked, setChecked] = useState<{ source: string; result: ValidationResult } | null>(null);
+  const result = checked?.result ?? null;
 
   const run = useJsonWorker();
   const editor = useRef<ReactCodeMirrorRef>(null);
+  const schemaEditor = useRef<ReactCodeMirrorRef>(null);
+  const tidy = useTidy({
+    text: input,
+    setText: setInput,
+    view: () => editor.current?.view,
+    run,
+    lane: 'document',
+    auto: autoTidy,
+    options: { indent: '2' },
+  });
+  const schemaTidy = useTidy({
+    text: schema,
+    setText: setSchema,
+    view: () => schemaEditor.current?.view,
+    run,
+    lane: 'schema',
+    auto: autoTidy,
+    options: { indent: '2' },
+  });
   const debouncedInput = useDebounced(input, 180);
   const debouncedSchema = useDebounced(schema, 300);
 
   useEffect(() => {
     if (!debouncedInput.trim()) {
-      setResult(null);
+      setChecked(null);
       return;
     }
     void run({
       op: 'validate',
       text: debouncedInput,
       schema: useSchema ? debouncedSchema : undefined,
-    }).then((response) => setResult(response.result));
+    }).then((response) => setChecked({ source: debouncedInput, result: response.result }));
   }, [debouncedInput, debouncedSchema, useSchema, run]);
 
   const syntaxError: JsonError | null =
@@ -56,7 +80,10 @@ export default function JsonValidator({
 
   const toEditor = useMemo(() => editorOffsets(input), [input]);
 
+  const isCurrent = checked?.source === input;
   const markers: Marker[] = useMemo(() => {
+    // The places are in the text that was checked, and Tidy can halve or double it.
+    if (!isCurrent || syntaxError?.fault) return [];
     if (syntaxError) {
       const from = toEditor(
         syntaxError.offset ?? positionToOffset(input, syntaxError.line, syntaxError.column),
@@ -70,7 +97,7 @@ export default function JsonValidator({
         to: toEditor(issue.to!.offset),
         message: `${issue.path} ${issue.message}`,
       }));
-  }, [syntaxError, issues, input, toEditor]);
+  }, [isCurrent, syntaxError, issues, input, toEditor]);
 
   /** Jump the editor to an issue and put the cursor on it. */
   const revealIssue = useCallback((issue: SchemaIssue) => {
@@ -87,7 +114,7 @@ export default function JsonValidator({
     view.focus();
   }, [toEditor]);
 
-  const { isOver, dropHandlers } = useFileDrop((text) => setInput(text));
+  const { isOver, dropHandlers } = useFileDrop(tidy.load);
   const isEmpty = !input.trim();
   const notice = isEmpty ? null : looseNotice(lang, c, result?.extras);
 
@@ -100,26 +127,20 @@ export default function JsonValidator({
     );
   };
   const applyFix = () => {
-    if (repair?.ok) setInput(repair.output);
+    if (repair?.ok) tidy.change(repair.output);
     setProposal(null);
   };
 
   const makeStrict = () => {
-    void run({ op: 'strict', text: input }).then((response) => setInput(response.output));
+    void run({ op: 'strict', text: input }).then((response) => tidy.change(response.output));
   };
 
   const verdict = (() => {
     if (isEmpty) return { tone: 'idle' as const, text: s.idle };
+    if (tidy.error) return { tone: 'error' as const, text: errorText(c, tidy.error, s.invalidAt) };
     if (!result) return { tone: 'idle' as const, text: s.checking };
     if (syntaxError) {
-      return {
-        tone: 'error' as const,
-        text: fill(s.invalidAt, {
-          line: syntaxError.line,
-          column: syntaxError.column,
-          message: syntaxError.message,
-        }),
-      };
+      return { tone: 'error' as const, text: errorText(c, syntaxError, s.invalidAt) };
     }
     if (result.schema?.status === 'schema-error') {
       return { tone: 'warn' as const, text: result.schema.message };
@@ -142,6 +163,14 @@ export default function JsonValidator({
       : { tone: 'ok' as const, text: c.validJson };
   })();
 
+  /** What the list or the verdict below does not say by itself. */
+  const notes = isEmpty
+    ? []
+    : [
+        isCurrent && issues.length && tidy.status === 'tidied' ? s.tidiedLines : '',
+        result?.inexact ? plural(lang, s.inexact, result.inexact) : '',
+      ].filter(Boolean);
+
   return (
     <div className="grid gap-4 lg:h-[calc(100vh-19rem)] lg:min-h-[460px] lg:grid-cols-2">
       <Panel
@@ -149,6 +178,7 @@ export default function JsonValidator({
         highlighted={isOver}
         dropHandlers={dropHandlers}
         dropLabel={c.dropHere}
+        strikeKey={tidy.landed}
         className="min-h-[320px]"
         actions={
           <>
@@ -157,7 +187,7 @@ export default function JsonValidator({
                 {s.makeStrict}
               </Button>
             )}
-            {syntaxError && (
+            {syntaxError && !syntaxError.fault && (
               <Button icon="sparkle" variant="primary" onClick={smartFix} title={s.smartFixTitle}>
                 {s.smartFix}
               </Button>
@@ -165,24 +195,24 @@ export default function JsonValidator({
             <Share
               current={{ a: input, b: useSchema && schema.trim() ? schema : undefined }}
               onLoad={(d) => {
-                setInput(d.a);
+                tidy.replace(d.a);
                 setUseSchema(d.b !== undefined);
-                if (d.b !== undefined) setSchema(d.b);
+                if (d.b !== undefined) schemaTidy.replace(d.b);
               }}
               ready={inputReady && schemaReady && useSchemaReady}
               strings={strings}
             />
-            <FileButton onText={(text) => setInput(text)} label={c.load} title={c.loadTitle} />
-            <Button icon="sparkle" onClick={() => setInput(SAMPLE_DOCUMENT)} title={s.sampleValidTitle}>
+            <FileButton onText={tidy.load} label={c.load} title={c.loadTitle} />
+            <Button icon="sparkle" onClick={() => tidy.change(SAMPLE_DOCUMENT)} title={s.sampleValidTitle}>
               {c.sample}
             </Button>
-            <Button onClick={() => setInput(SAMPLE_BROKEN)} title={s.brokenTitle}>
+            <Button onClick={() => tidy.change(SAMPLE_BROKEN)} title={s.brokenTitle}>
               {s.broken}
             </Button>
             <Button
               icon="trash"
               variant="danger"
-              onClick={() => setInput('')}
+              onClick={() => tidy.replace('')}
               disabled={isEmpty}
               aria-label={c.clear}
               title={c.clear}
@@ -193,13 +223,21 @@ export default function JsonValidator({
           <>
             <span>{formatBytes(new Blob([input]).size)}</span>
             <Status tone={verdict.tone}>{verdict.text}</Status>
+            <TidyControl
+              tidy={tidy}
+              auto={autoTidy}
+              onAuto={setAutoTidy}
+              name={useSchema ? s.documentTitle : undefined}
+              strings={strings}
+            />
           </>
         }
       >
         <JsonEditor
           label={s.documentLabel}
           value={input}
-          onChange={setInput}
+          onChange={tidy.change}
+          onWholePaste={tidy.pasted}
           markers={markers}
           editorRef={editor}
           placeholder={s.placeholder}
@@ -210,20 +248,36 @@ export default function JsonValidator({
         {useSchema && (
           <Panel
             title={s.schemaTitle}
+            strikeKey={schemaTidy.landed}
             className="min-h-[220px]"
             actions={
               <>
-                <FileButton onText={(text) => setSchema(text)} label={c.load} title={c.loadTitle} />
-                <Button icon="sparkle" onClick={() => setSchema(SAMPLE_SCHEMA)} title={c.sampleTitle}>
+                <FileButton onText={schemaTidy.load} label={c.load} title={c.loadTitle} />
+                <Button icon="sparkle" onClick={() => schemaTidy.change(SAMPLE_SCHEMA)} title={c.sampleTitle}>
                   {c.sample}
                 </Button>
                 <Button
                   icon="trash"
                   variant="danger"
-                  onClick={() => setSchema('')}
+                  onClick={() => schemaTidy.replace('')}
                   disabled={!schema.trim()}
                   aria-label={c.clear}
                   title={c.clear}
+                />
+              </>
+            }
+            footer={
+              <>
+                <span>{formatBytes(new Blob([schema]).size)}</span>
+                {schemaTidy.error && (
+                  <Status tone="error">{errorText(c, schemaTidy.error)}</Status>
+                )}
+                <TidyControl
+                  tidy={schemaTidy}
+                  auto={autoTidy}
+                  onAuto={setAutoTidy}
+                  name={s.schemaTitle}
+                  strings={strings}
                 />
               </>
             }
@@ -231,7 +285,9 @@ export default function JsonValidator({
             <JsonEditor
               label={s.schemaTitle}
               value={schema}
-              onChange={setSchema}
+              onChange={schemaTidy.change}
+              onWholePaste={schemaTidy.pasted}
+              editorRef={schemaEditor}
               placeholder={s.schemaPlaceholder}
             />
           </Panel>
@@ -255,14 +311,27 @@ export default function JsonValidator({
               strings={strings}
             />
           ) : (
-          <ResultBody
-            isEmpty={isEmpty}
-            syntaxError={syntaxError}
-            result={result}
-            issues={issues}
-            onSelectIssue={revealIssue}
-            strings={s}
-          />
+            <div className="flex h-full flex-col">
+              {notes.map((note) => (
+                <p
+                  key={note}
+                  className="shrink-0 border-b border-scribe px-4 py-2 text-sm leading-relaxed text-temper"
+                >
+                  {note}
+                </p>
+              ))}
+              <div className="min-h-0 flex-1">
+                <ResultBody
+                  isEmpty={isEmpty}
+                  syntaxError={syntaxError}
+                  result={result}
+                  issues={issues}
+                  onSelectIssue={revealIssue}
+                  strings={s}
+                  common={c}
+                />
+              </div>
+            </div>
           )}
         </Panel>
       </div>
@@ -277,6 +346,7 @@ interface ResultBodyProps {
   issues: SchemaIssue[];
   onSelectIssue: (issue: SchemaIssue) => void;
   strings: IslandStrings['validator'];
+  common: IslandStrings['common'];
 }
 
 function ResultBody({
@@ -286,10 +356,21 @@ function ResultBody({
   issues,
   onSelectIssue,
   strings,
+  common,
 }: ResultBodyProps) {
   if (isEmpty) {
     return (
       <Empty icon="check-shield">{strings.emptyBody}</Empty>
+    );
+  }
+
+  if (syntaxError?.fault) {
+    return (
+      <div className="h-full overflow-auto p-4">
+        <p className="border border-fault/40 bg-fault/8 p-3 text-sm text-chalk">
+          {errorText(common, syntaxError)}
+        </p>
+      </div>
     );
   }
 

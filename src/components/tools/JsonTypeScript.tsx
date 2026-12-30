@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactCodeMirrorRef } from '@uiw/react-codemirror';
 
 import { JsonEditor, type Marker } from '../JsonEditor';
 import { Share } from '../Share';
+import { TidyControl } from '../Tidy';
 import { Button, CopyButton, FileButton, Panel, Status, Toggle, Segmented } from '../ui';
 import { downloadText, useDebounced, useFileDrop, usePersistentState } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
-import { looseNotice } from '../../lib/json/notice';
+import { useTidy } from '../../lib/useTidy';
+import { errorText, looseNotice } from '../../lib/json/notice';
 import type { TypeScriptOptions, TypeScriptResult } from '../../lib/json/typescript';
 import { SAMPLE_TYPES } from '../../lib/json/samples';
 import { formatBytes, positionToOffset } from '../../lib/json/types';
-import { fill, plural } from '../../lib/i18n/format';
+import { plural } from '../../lib/i18n/format';
 import type { IslandStrings } from '../../lib/i18n/ui/en';
 
 const DEFAULTS: TypeScriptOptions = { root: 'Root', style: 'interface', export: true };
@@ -42,6 +45,7 @@ export default function JsonTypeScript({ lang, strings }: { lang: string; string
     'utildock:json-typescript:options',
     DEFAULTS,
   );
+  const [autoTidy, setAutoTidy] = usePersistentState('utildock:json-typescript:autotidy', true);
   const options = useMemo(() => readOptions(stored), [stored]);
   const set = (change: Partial<TypeScriptOptions>) => setStored({ ...options, ...change });
 
@@ -50,6 +54,16 @@ export default function JsonTypeScript({ lang, strings }: { lang: string; string
   const [latest, setLatest] = useState<{ job: typeof job; result: TypeScriptResult } | null>(null);
 
   const run = useJsonWorker();
+  const editor = useRef<ReactCodeMirrorRef>(null);
+  const tidy = useTidy({
+    text: input,
+    setText: setInput,
+    view: () => editor.current?.view,
+    run,
+    lane: 'input',
+    auto: autoTidy,
+    options: { indent: '2' },
+  });
 
   useEffect(() => {
     if (!debounced.input.trim()) {
@@ -61,7 +75,7 @@ export default function JsonTypeScript({ lang, strings }: { lang: string; string
     );
   }, [debounced, run]);
 
-  const { isOver, dropHandlers } = useFileDrop(setInput);
+  const { isOver, dropHandlers } = useFileDrop(tidy.load);
 
   const isEmpty = !input.trim();
   /* The last result stays up while the next is worked out, but is never described
@@ -76,11 +90,7 @@ export default function JsonTypeScript({ lang, strings }: { lang: string; string
   const failureText = !failure
     ? ''
     : failure.fault === 'syntax'
-      ? fill(c.errorAt, {
-          line: failure.error.line,
-          column: failure.error.column,
-          message: failure.error.message,
-        })
+      ? errorText(c, failure.error)
       : s.tooLarge;
 
   const markers: Marker[] = useMemo(() => {
@@ -95,6 +105,7 @@ export default function JsonTypeScript({ lang, strings }: { lang: string; string
   const notice = looseNotice(lang, c, done?.extras);
   const verdict = (() => {
     if (isEmpty) return { tone: 'idle' as const, text: strings.formatter.idle };
+    if (tidy.error) return { tone: 'error' as const, text: errorText(c, tidy.error) };
     if (!settled) return { tone: 'idle' as const, text: strings.validator.checking };
     if (failure) return { tone: 'error' as const, text: failureText };
     if (notice) return { tone: 'warn' as const, text: notice };
@@ -147,6 +158,7 @@ export default function JsonTypeScript({ lang, strings }: { lang: string; string
           highlighted={isOver}
           dropHandlers={dropHandlers}
           dropLabel={c.dropHere}
+          strikeKey={tidy.landed}
           className="min-h-[300px] lg:gap-y-0"
           actions={
             <>
@@ -154,17 +166,17 @@ export default function JsonTypeScript({ lang, strings }: { lang: string; string
                 /* No settings with an empty document: they are not work to give back. */
                 current={{ a: input, b: isEmpty ? undefined : JSON.stringify(options) }}
                 onLoad={(d) => {
-                  setInput(d.a);
+                  tidy.replace(d.a);
                   if (d.b) setStored(parseOptions(d.b));
                 }}
                 ready={inputReady && optionsReady}
                 strings={strings}
               />
-              <FileButton onText={setInput} label={c.load} title={c.loadTitle} />
-              <Button icon="sparkle" onClick={() => setInput(SAMPLE_TYPES)} title={c.sampleTitle}>
+              <FileButton onText={tidy.load} label={c.load} title={c.loadTitle} />
+              <Button icon="sparkle" onClick={() => tidy.change(SAMPLE_TYPES)} title={c.sampleTitle}>
                 {c.sample}
               </Button>
-              <Button icon="trash" variant="danger" onClick={() => setInput('')} disabled={!input}>
+              <Button icon="trash" variant="danger" onClick={() => tidy.replace('')} disabled={!input}>
                 {c.clear}
               </Button>
             </>
@@ -173,13 +185,16 @@ export default function JsonTypeScript({ lang, strings }: { lang: string; string
             <>
               <span>{formatBytes(new Blob([input]).size)}</span>
               <Status tone={verdict.tone}>{verdict.text}</Status>
+              <TidyControl tidy={tidy} auto={autoTidy} onAuto={setAutoTidy} strings={strings} />
             </>
           }
         >
           <JsonEditor
             label={strings.formatter.inputLabel}
             value={input}
-            onChange={setInput}
+            onChange={tidy.change}
+            onWholePaste={tidy.pasted}
+            editorRef={editor}
             markers={markers}
             placeholder={strings.formatter.placeholder}
           />

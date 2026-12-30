@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror';
-import { linter, lintGutter, type Diagnostic } from '@codemirror/lint';
+import { lintGutter } from '@codemirror/lint';
 import { EditorView } from '@codemirror/view';
 
+import { DocSync, onWholePaste, replayMarkers } from '../lib/editorDoc';
 import { editorHighlighting, editorTheme } from '../lib/editorTheme';
 import { jsonc } from '../lib/jsoncLanguage';
 
@@ -20,6 +21,8 @@ export interface Marker {
 interface JsonEditorProps {
   value: string;
   onChange?: (value: string) => void;
+  /** A paste that replaced everything there was. Called as well as `onChange`. */
+  onWholePaste?: (value: string) => void;
   markers?: Marker[];
   placeholder?: string;
   readOnly?: boolean;
@@ -35,6 +38,7 @@ interface JsonEditorProps {
 export function JsonEditor({
   value,
   onChange,
+  onWholePaste: onPaste,
   markers = NO_MARKERS,
   placeholder = '',
   readOnly = false,
@@ -45,23 +49,37 @@ export function JsonEditor({
   editorRef,
 }: JsonEditorProps) {
   const isJson = language === 'json';
-  const extensions = useMemo(() => {
-    const diagnostics: Diagnostic[] = markers.map((marker) => ({
-      from: marker.from,
-      to: Math.max(marker.to, marker.from + 1),
-      severity: marker.severity ?? 'error',
-      message: marker.message,
-    }));
 
+  /* The text is written into the editor here and not by the wrapper, which would
+     let a late render overwrite what was typed after it. So the wrapper is given
+     the first text and never another. */
+  const [initial] = useState(value);
+  const [view, setView] = useState<EditorView | null>(null);
+  const sync = useRef(new DocSync()).current;
+  useEffect(() => {
+    if (view) sync.receive(view, value);
+  }, [view, value, sync]);
+
+  // A new function would make the editor rebuild all of its extensions.
+  const latest = useRef({ onChange, onPaste });
+  latest.current = { onChange, onPaste };
+  const report = useCallback(
+    (text: string) => {
+      sync.report(text);
+      latest.current.onChange?.(text);
+    },
+    [sync],
+  );
+
+  const extensions = useMemo(() => {
     const list = [
       ...(isJson ? [jsonc()] : []),
       editorTheme,
       editorHighlighting,
       lintGutter(),
-      // The diagnostics are computed outside the editor (in the worker), so the
-      // linter just replays whatever the tool handed us.
-      linter(() => diagnostics, { delay: 0 }),
+      replayMarkers(markers),
       EditorView.contentAttributes.of({ 'aria-label': label }),
+      onWholePaste((text) => latest.current.onPaste?.(text)),
     ];
     if (wrap) list.push(EditorView.lineWrapping);
     return list;
@@ -70,8 +88,9 @@ export function JsonEditor({
   return (
     <CodeMirror
       ref={editorRef}
-      value={value}
-      onChange={onChange}
+      value={initial}
+      onChange={report}
+      onCreateEditor={setView}
       readOnly={readOnly}
       placeholder={placeholder}
       extensions={extensions}
