@@ -67,8 +67,17 @@ Astro 7 static output + React 19 islands + Tailwind 4 (CSS-first, no config file
   `parse.ts` pulls in a second JSON parser for error positions and must stay worker-only.
 - **Comments and trailing commas are accepted everywhere JSON is read.** `src/lib/json/comments.ts`
   blanks them without moving any offset, so parse errors and schema markers still line up. A
-  document that has them is never reported as plain "Valid JSON". `formatComments.ts` is a second
-  formatter that keeps comments, and `src/lib/jsoncLanguage.ts` teaches the editor to skip them.
+  document that has them is never reported as plain "Valid JSON". `src/lib/jsoncLanguage.ts` teaches
+  the editor to skip them.
+- `src/lib/json/document.ts` and `format.ts` — a document as ranges of its source text, and the one
+  formatter, which keeps comments. **No JSON page may show or save text rebuilt from parsed values**:
+  `JSON.stringify(JSON.parse(...))` rounds long numbers, drops repeated keys and reorders others.
+  `numbers.ts` compares numbers by exact value. `document.ts` and `numbers.ts` stay free of
+  dependencies, because the viewer loads `document.ts` on the main thread.
+- `src/lib/useTidy.ts` — Tidy and Undo tidy for one editor. Every change to that editor's text goes
+  through the functions it returns. **Never persist the original it holds for undo.**
+- `src/lib/editorDoc.ts` — writes whole documents into the editors. `DocSync` does this, not the
+  `@uiw` wrapper, so a late render cannot overwrite newer typing.
 - **Share links** (`src/lib/share.ts`, `src/components/Share.tsx`) carry the document in the URL
   fragment, which browsers do not send to a server. The inline script at the top of
   `BaseLayout.astro` takes it out of the address and hands it to the island. These links are not
