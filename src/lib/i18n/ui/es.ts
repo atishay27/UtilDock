@@ -260,7 +260,7 @@ export const es: UIStrings = {
       'Tanto el documento como el esquema se quedan en esta pestaña. Ninguno se sube, que es justo lo que importa cuando el esquema es interno y el documento es real.',
     ],
     'json-fix': [
-      'Pega un documento que no se puede analizar, o cárgalo desde un archivo. La versión reparada aparece mientras escribes, con una lista de **cada corrección** y la línea en que se hizo. Se conserva tu formato, y el texto que pegaste no se altera nunca.',
+      'Pega un documento que no se puede analizar, o cárgalo desde un archivo. La versión reparada aparece mientras escribes, con una lista de **cada corrección** y la línea en que se hizo. El resultado sale con la sangría rehecha; **Deshacer formato** lo muestra con tu propio formato. El texto que pegaste no se altera nunca.',
       'Una corrección que obligó a suponer lo que querías decir se marca como **supuesto**: una palabra puesta entre comillas, `NaN` convertido en `null` o los corchetes cerrados al final de un documento cortado. Léelas antes de usar el resultado.',
       'Cuando la reparación no puede seguir el documento, no cambia nada y te da la línea y la columna donde se detuvo. Para comprobar el resultado contra un JSON Schema, llévalo al [validador](/json/validator).',
     ],

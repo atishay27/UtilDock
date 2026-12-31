@@ -253,7 +253,7 @@ export const fr: UIStrings = {
       'Le document comme le schéma restent dans cet onglet. Ni l’un ni l’autre n’est envoyé, ce qui est bien le sujet quand le schéma est interne et le document réel.',
     ],
     'json-fix': [
-      'Collez un document impossible à analyser, ou chargez-le depuis un fichier. La version réparée apparaît pendant que vous tapez, avec la liste de **chaque correction** et sa ligne. Votre mise en page est conservée, et le texte collé n’est jamais modifié.',
+      'Collez un document impossible à analyser, ou chargez-le depuis un fichier. La version réparée apparaît pendant que vous tapez, avec la liste de **chaque correction** et sa ligne. Le résultat est réindenté ; **Annuler le rangement** l’affiche dans votre propre mise en page. Le texte collé n’est jamais modifié.',
       'Une correction qui a obligé à supposer votre intention est marquée **supposé** : un mot mis entre guillemets, `NaN` devenu `null`, ou des crochets fermés à la fin d’un document tronqué. Lisez-les avant d’utiliser le résultat.',
       'Quand la réparation ne parvient pas à suivre le document, elle ne change rien et vous donne la ligne et la colonne où elle s’est arrêtée. Pour vérifier le résultat avec un JSON Schema, passez-le au [validateur](/json/validator).',
     ],

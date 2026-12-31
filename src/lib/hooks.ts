@@ -41,8 +41,11 @@ export function useDebounced<T>(value: T, delay = 200): T {
   return debounced;
 }
 
+/** How long a button says what it just did: "Copied", "Already tidy". */
+export const CONFIRM_TIME = 1_600;
+
 /** Copy to clipboard with a short-lived "copied" acknowledgement. */
-export function useCopy(resetAfter = 1600) {
+export function useCopy(resetAfter = CONFIRM_TIME) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 

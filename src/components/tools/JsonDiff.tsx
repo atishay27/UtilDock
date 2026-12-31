@@ -517,13 +517,17 @@ function SideFooter({
     : [];
   return (
     <div
-      className={`flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 wrap-anywhere ${
+      className={`flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 ${
         divided ? 'border-l border-scribe' : ''
       }`}
     >
       <span>{formatBytes(new Blob([text]).size)}</span>
-      {error && <Status tone="error">{errorText(c, error)}</Status>}
-      {gone.length > 0 && <span className="text-warn">{gone.join(' · ')}</span>}
+      {error && (
+        <span className="min-w-0 wrap-anywhere">
+          <Status tone="error">{errorText(c, error)}</Status>
+        </span>
+      )}
+      {gone.length > 0 && <span className="min-w-0 wrap-anywhere text-warn">{gone.join(' · ')}</span>}
       <TidyControl
         tidy={tidy}
         auto={auto}

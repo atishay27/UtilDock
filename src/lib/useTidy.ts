@@ -2,12 +2,10 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { EditorView } from '@codemirror/view';
 
 import { editorHolds, moveCaret, writeDoc } from './editorDoc';
+import { CONFIRM_TIME } from './hooks';
 import type { Removed, TidyOptions } from './json/ops';
 import { toLineFeeds, type JsonError } from './json/types';
 import type { useJsonWorker } from './useJsonWorker';
-
-/** How long "Already tidy" stays, the same as "Copied". */
-const ALREADY_TIME = 1_600;
 
 /** What one Tidy did. In memory only: it holds the visitor's document. */
 interface Record {
@@ -124,7 +122,7 @@ export function useTidy({
         setAlready(source);
         setAnnounced('already');
         clearTimeout(timer.current);
-        timer.current = setTimeout(() => setAlready(null), ALREADY_TIME);
+        timer.current = setTimeout(() => setAlready(null), CONFIRM_TIME);
         return;
       }
 
@@ -150,7 +148,8 @@ export function useTidy({
 
   const undo = useCallback(() => {
     const known = props.current.record;
-    if (!known) return;
+    // On a long document the button can be a moment behind the typing.
+    if (!known || latest.current !== known.after) return;
     flight.current++;
     write(known.before);
     setAnnounced('restored');

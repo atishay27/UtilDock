@@ -285,7 +285,7 @@ export const en = {
       'Both the document and the schema stay in this tab. Neither is uploaded, which is the point when the schema is internal and the document is real.',
     ],
     'json-fix': [
-      'Paste a document that will not parse, or load one from a file. The repaired version appears as you type, with a list of **every fix** and the line it was made on. Your layout is kept, and the text you pasted is never altered.',
+      'Paste a document that will not parse, or load one from a file. The repaired version appears as you type, with a list of **every fix** and the line it was made on. The result is re-indented; **Undo tidy** shows it in your own layout. The text you pasted is never altered.',
       'A fix that had to assume what you meant is marked **guess**: a word wrapped in quotes, `NaN` turned into `null`, or brackets closed at the end of a document that was cut off. Read those before you use the result.',
       'When the repair cannot follow the document it changes nothing and gives you the line and column where it stopped. To check the result against a JSON Schema, take it to the [validator](/json/validator).',
     ],
