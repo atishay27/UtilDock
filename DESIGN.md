@@ -424,7 +424,9 @@ The primary working container, and the frame every tool is assembled from.
   `cherry` when the panel is a live drop target
 - **Header:** `bench` field, `48px` minimum height, `.ud-legend` title with an optional faint
   "station" suffix, actions pushed right
-- **Footer:** `bench` field, `32px` minimum height, `.ud-legend`, holds gauges and status
+- **Footer:** `bench` field, `32px` minimum height, `.ud-legend`, holds gauges and status. It can also
+  hold one borderless text action on the right, as Tidy does: a row of its own below `sm`, and a
+  target `24px` high, `44px` on touch
 - **Shadow strategy:** none; see Elevation
 - **Signature behaviour:** when a result lands, a 2px `cherry` bar draws across the top of the body
   (`.ud-draw`)

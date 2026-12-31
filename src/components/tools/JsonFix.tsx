@@ -5,7 +5,7 @@ import { JsonEditor, type Marker } from '../JsonEditor';
 import { Share } from '../Share';
 import { TidyButton } from '../Tidy';
 import { Button, CopyButton, Empty, FileButton, Panel, Status, Toggle } from '../ui';
-import { downloadText, useDebounced, useFileDrop, usePersistentState } from '../../lib/hooks';
+import { CONFIRM_TIME, downloadText, useDebounced, useFileDrop, usePersistentState } from '../../lib/hooks';
 import { useJsonWorker } from '../../lib/useJsonWorker';
 import { looseNotice } from '../../lib/json/notice';
 import type { ResponseFor } from '../../lib/json/ops';
@@ -66,7 +66,7 @@ export default function JsonFix({ lang, strings }: { lang: string; strings: Isla
     setTidy(next);
     setAnnounced(!next ? 'restored' : tidied === null ? 'already' : 'tidied');
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setAnnounced(null), 1_600);
+    timer.current = setTimeout(() => setAnnounced(null), CONFIRM_TIME);
   };
 
   const extras = repaired ? outcome!.extras : null;

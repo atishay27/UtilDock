@@ -183,9 +183,14 @@ function run(request: Request): Response {
       const both = Boolean(request.left.trim() && request.right.trim());
       for (const side of ['left', 'right'] as const) {
         if (!request[side].trim()) continue;
-        const parsed = parseJson(request[side]);
-        if (parsed.ok) docs[side] = readDocument(toLineFeeds(request[side])).doc;
-        else if (both) return { op: 'diff', ok: false, side, error: parsed.error };
+        try {
+          const parsed = parseJson(request[side]);
+          if (parsed.ok) docs[side] = readDocument(toLineFeeds(request[side])).doc;
+          else if (both) return { op: 'diff', ok: false, side, error: parsed.error };
+        } catch (cause) {
+          report(cause);
+          return { op: 'diff', ok: false, side, error: tooDeep() };
+        }
       }
       const { left, right } = docs;
       return {
@@ -201,6 +206,11 @@ function run(request: Request): Response {
   }
 }
 
+/** Leave a trace of an exception. Never its message, which can quote the document. */
+function report(cause: unknown) {
+  if (cause instanceof Error) console.error(cause.name, cause.stack?.replace(cause.message, ''));
+}
+
 /**
  * Always answers. An operation that throws ran out of stack, of memory or of
  * string length, and without an answer the page would go on showing the result
@@ -209,7 +219,8 @@ function run(request: Request): Response {
 export function runOperation(request: Request): Response {
   try {
     return run(request);
-  } catch {
+  } catch (cause) {
+    report(cause);
     const error = tooDeep();
     switch (request.op) {
       case 'validate':

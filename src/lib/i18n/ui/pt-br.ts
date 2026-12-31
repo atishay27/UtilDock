@@ -257,7 +257,7 @@ export const ptbr: UIStrings = {
       'Tanto o documento quanto o esquema ficam nesta aba. Nenhum dos dois é enviado, que é exatamente o que importa quando o esquema é interno e o documento é real.',
     ],
     'json-fix': [
-      'Cole um documento que não pode ser analisado, ou carregue-o de um arquivo. A versão corrigida aparece enquanto você digita, com uma lista de **cada correção** e a linha em que foi feita. Seu layout é mantido, e o texto que você colou nunca é alterado.',
+      'Cole um documento que não pode ser analisado, ou carregue-o de um arquivo. A versão corrigida aparece enquanto você digita, com uma lista de **cada correção** e a linha em que foi feita. O resultado é reindentado; **Desfazer arrumação** o mostra no seu próprio layout. O texto que você colou nunca é alterado.',
       'Uma correção que exigiu supor o que você queria dizer é marcada como **suposição**: uma palavra colocada entre aspas, `NaN` transformado em `null` ou colchetes fechados no fim de um documento cortado. Leia essas antes de usar o resultado.',
       'Quando o reparo não consegue seguir o documento, ele não muda nada e informa a linha e a coluna em que parou. Para verificar o resultado contra um JSON Schema, leve-o ao [validador](/json/validator).',
     ],

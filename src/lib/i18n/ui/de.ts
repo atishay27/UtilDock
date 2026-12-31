@@ -250,7 +250,7 @@ export const de: UIStrings = {
       'Sowohl das Dokument als auch das Schema bleiben in diesem Tab. Keines wird hochgeladen, und genau darauf kommt es an, wenn das Schema intern und das Dokument echt ist.',
     ],
     'json-fix': [
-      'Füge ein Dokument ein, das sich nicht parsen lässt, oder lade es aus einer Datei. Die reparierte Fassung erscheint beim Tippen, zusammen mit einer Liste **jeder Korrektur** und ihrer Zeile. Dein Layout bleibt erhalten, und der eingefügte Text wird nie verändert.',
+      'Füge ein Dokument ein, das sich nicht parsen lässt, oder lade es aus einer Datei. Die reparierte Fassung erscheint beim Tippen, zusammen mit einer Liste **jeder Korrektur** und ihrer Zeile. Das Ergebnis wird neu eingerückt; **Aufräumen rückgängig** zeigt es in deinem eigenen Layout. Der eingefügte Text wird nie verändert.',
       'Korrekturen, für die eine Annahme nötig war, sind mit **vermutet** markiert: ein in Anführungszeichen gesetztes Wort, `NaN`, das zu `null` wird, oder Klammern, die am Ende eines abgeschnittenen Dokuments geschlossen werden. Lies diese Stellen, bevor du das Ergebnis verwendest.',
       'Kann die Reparatur dem Dokument nicht folgen, ändert sie nichts und nennt dir Zeile und Spalte, an der sie stehen geblieben ist. Um das Ergebnis gegen ein JSON Schema zu prüfen, nimm den [Validator](/json/validator).',
     ],
@@ -343,7 +343,7 @@ export const de: UIStrings = {
       tidied: 'Aufgeräumt',
       tidyRestored: 'Ursprünglicher Text wiederhergestellt',
       notTidied: 'Nicht aufgeräumt. {reason}',
-      tooDeep: 'Zu tief verschachtelt oder zu groß, um hier gelesen zu werden',
+      tooDeep: 'Zu tief verschach\u00ADtelt oder zu groß, um hier gelesen zu werden',
       repeats: p({ one: '{count} wiederholter Schlüssel · die meisten Programme nutzen nur den letzten', other: '{count} wiederholte Schlüssel · die meisten Programme nutzen nur den letzten' }),
     },
 
