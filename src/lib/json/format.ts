@@ -93,13 +93,16 @@ export function writeDocument(source: string, options: WriteOptions): Written {
   const comment = ({ text }: Comment, pad: string) =>
     text.replace(/\n[ \t]*(?=\*)/g, `\n${pad} `);
 
-  /** Same-line comments; nothing may follow a `//` on its line. */
+  /**
+   * Same-line comments; nothing may follow a `//` on its line. Each one after that
+   * gets its own, as it will when this is read again and belongs to what follows.
+   */
   const beside = (found: Comment[] | undefined, pad: string) => {
     let out = '';
     let ended = false;
     for (const item of found ?? []) {
       out += `${ended ? `\n${pad}` : ' '}${comment(item, pad)}`;
-      ended = item.line;
+      ended ||= item.line;
     }
     return out;
   };
@@ -164,9 +167,10 @@ export function writeDocument(source: string, options: WriteOptions): Written {
     if (doc.keyTo[member]) {
       parts.push(doc.text.slice(doc.keyFrom[member], doc.keyTo[member]));
       if (comments && (loose.afterKey.has(member) || loose.beforeValue.has(member))) {
-        const deeper = padAt(depth + 1);
-        parts.push(between(loose.afterKey.get(member), deeper, ''), ':');
-        parts.push(between(loose.beforeValue.get(member), deeper, ' '));
+        // Not for a bracket, which has to line up with the one that closes it.
+        const hang = isContainer(doc, member) ? pad : padAt(depth + 1);
+        parts.push(between(loose.afterKey.get(member), hang, ''), ':');
+        parts.push(between(loose.beforeValue.get(member), hang, ' '));
       } else parts.push(colon);
     }
     begin(member);

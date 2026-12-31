@@ -517,7 +517,7 @@ function SideFooter({
     : [];
   return (
     <div
-      className={`flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 ${
+      className={`flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 wrap-anywhere ${
         divided ? 'border-l border-scribe' : ''
       }`}
     >

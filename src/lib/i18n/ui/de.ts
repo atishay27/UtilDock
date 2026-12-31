@@ -330,7 +330,8 @@ export const de: UIStrings = {
       comments: p({ one: '{count} Kommentar', other: '{count} Kommentare' }),
       trailingCommas: p({ one: '{count} abschließendes Komma', other: '{count} abschließende Kommas' }),
       commentsRemoved: p({ one: '{count} Kommentar entfernt', other: '{count} Kommentare entfernt' }),
-      trailingCommasRemoved: p({ one: '{count} abschließendes Komma entfernt', other: '{count} abschließende Kommas entfernt' }),
+      // \u00AD shows as a hyphen only where the word has to break, as it does on a phone.
+      trailingCommasRemoved: p({ one: '{count} ab\u00ADschließendes Komma entfernt', other: '{count} ab\u00ADschließende Kommas entfernt' }),
       showMore: '{count} weitere von {total} anzeigen',
       tidy: 'Aufräumen',
       undoTidy: 'Aufräumen rückgängig',
